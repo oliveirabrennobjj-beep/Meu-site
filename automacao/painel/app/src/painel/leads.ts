@@ -1041,6 +1041,25 @@ const FAMILIAS: RamoId[][] = [
   ["lavajato", "oficina"],
   ["construcao", "servicos"],
 ];
+const FAMILIAS_ZAP: RamoId[][] = [
+  ...FAMILIAS,
+  ["restaurante", "hamburgueria", "pizzaria", "padaria", "acai"],
+  ["oficina", "servicos", "lavajato"],
+];
+
+/**
+ * O WhatsApp Business desse número tem nome de OUTRO tipo de negócio (a manicure cujo número do Google
+ * responde "Escritório Sardenberg Advocacia"): mandar a mensagem de venda seria falar com a pessoa errada.
+ * Devolve o ramo que o nome do WhatsApp aponta, ou null (sem conta Business, mesmo tipo ou tipo parecido).
+ */
+export function numeroDeOutroNegocio(lead: Lead): Ramo | null {
+  if (situacaoZap(lead) !== "outroNome" || !lead.zap?.nome) return null;
+  const doZap = ramoDe({ nome: lead.zap.nome, tipo: "" });
+  const daLoja = ramoDe(lead);
+  if (doZap.id === "geral" || doZap.id === daLoja.id) return null;
+  if (FAMILIAS_ZAP.some((f) => f.includes(doZap.id) && f.includes(daLoja.id))) return null;
+  return doZap;
+}
 
 function fraseSite(lead: Lead) {
   const ramo = ramoDe(lead);

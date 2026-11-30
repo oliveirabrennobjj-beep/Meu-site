@@ -21,7 +21,7 @@ const saida = buildSync({
 }).outputFiles[0].text;
 const arquivo = path.join(mkdtempSync(path.join(tmpdir(), "ramos-")), "leads.cjs");
 writeFileSync(arquivo, saida);
-const { ramoDe, ramoSuspeito } = require(arquivo);
+const { ramoDe, ramoSuspeito, numeroDeOutroNegocio } = require(arquivo);
 
 // [nome, tipo do Google, ramo esperado]
 const CASOS = [
@@ -64,5 +64,22 @@ assert.equal(ramoSuspeito({ nome: "Dog House", tipo: "Pet Shop", ramo: "pet" }),
 assert.equal(ramoSuspeito({ nome: "Zezé's Lanchonete & Pizzaria", tipo: "Lanchonete" }), null, "nome misto não avisa");
 assert.equal(ramoSuspeito({ nome: "Clínica Unamais", tipo: "Cirurgião dentista" }), null, "'Clínica' não decide");
 assert.equal(ramoSuspeito({ nome: "Cs beauty studio", tipo: "Esteticista" }), null, "mesma família não avisa");
+
+// Número cujo WhatsApp Business é de OUTRO tipo de negócio (caso Ateliê Motta Nails × Sardenberg Advocacia, 30/11)
+const zap = (nome) => ({ nome, confere: false, em: "2026-11-20T00:00:00.000Z" });
+const outro = (nome, tipo, zapNome) => numeroDeOutroNegocio({ nome, tipo, whatsapp: "5522900000000", zap: zap(zapNome) })?.id ?? null;
+assert.equal(outro("Ateliê Motta Nails", "Manicure", "Sardenberg Advocacia"), "escritorio");
+assert.equal(outro("Borracharia top 10", "Borracharia", "Mh kits Pegue e Monte e festa na mesa"), "festa");
+assert.equal(outro("Barbearia do Ziel", "Barbearia", "Moto taxi 24 hrs"), "oficina");
+assert.equal(outro("Boah Pele", "Centro de saúde e beleza", "Estetica E Saude"), null, "beleza e estética são parecidas");
+assert.equal(outro("Mr Lanches e Salgadinhos", "Delivery", "M/R Hamburgueria delivery Casimiro de Abreu Rj"), null, "comida e comida");
+assert.equal(outro("Dra. Elaine Pires", "Fisioterapeuta", "Spine Pilates e Quiropraxia"), null, "fisio e pilates");
+assert.equal(outro("Loja X", "Loja", "Maria"), null, "nome de pessoa não diz nada");
+assert.equal(numeroDeOutroNegocio({ nome: "Ateliê Motta Nails", tipo: "Manicure", whatsapp: "5522900000000" }), null, "sem conferência não trava");
+assert.equal(
+  numeroDeOutroNegocio({ nome: "Ateliê Motta Nails", tipo: "Manicure", whatsapp: "5522900000000", whatsappCerto: "5522911112222", zap: zap("Sardenberg Advocacia") }),
+  null,
+  "número corrigido destrava",
+);
 
 console.log(`ramos ok: ${CASOS.length} nomes conferidos`);

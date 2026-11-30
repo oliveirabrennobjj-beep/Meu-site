@@ -24,6 +24,7 @@ import {
   fmtInt,
   fmtNota,
   motivoTirada,
+  numeroDeOutroNegocio,
   pesoZap,
   situacaoZap,
   statusDe,
@@ -261,10 +262,16 @@ export function TabelaLeads({
                           {" "}· WhatsApp ✓
                         </span>
                       )}
-                      {(situacaoZap(lead) === "outroNome" || situacaoZap(lead) === "semBusiness") && (
-                        <span className="font-medium" style={{ color: "var(--blk-warning)" }}>
-                          {" "}· conferir número
+                      {numeroDeOutroNegocio(lead) ? (
+                        <span className="font-medium" style={{ color: "var(--blk-error)" }}>
+                          {" "}· número de outro negócio
                         </span>
+                      ) : (
+                        (situacaoZap(lead) === "outroNome" || situacaoZap(lead) === "semBusiness") && (
+                          <span className="font-medium" style={{ color: "var(--blk-warning)" }}>
+                            {" "}· conferir número
+                          </span>
+                        )
                       )}
                       {motivoTirada(lead) && ` · ${MOTIVO_TIRADA[motivoTirada(lead)!].frase}`}
                       {lead.compromisso && (

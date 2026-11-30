@@ -127,13 +127,15 @@ const PESCA = "Oficina da Pesca Teste";
 const SUPL = "Barão Suplementos Teste";
 // Nome de lanchonete cadastrado como pet shop: a regra não pega, então a ficha avisa e deixa o Brenno trocar.
 const DOG = "Dog House Teste";
-for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia"], [5, DENTISTA, "Dentista"], [6, AQUARIO, "Loja de ração"], [7, FRANGO, "Restaurante"], [8, QUEIJO, "Fabricante de queijo"], [9, PIZZA, "Delivery"], [10, PESCA, "Loja de artigos para pesca"], [11, SUPL, "Festas e eventos"], [12, DOG, "Pet Shop"]]) {
+// Caso real de 30/11: o número do Google da manicure é de um escritório de advocacia.
+const MANI = "Manicure Zap Teste";
+for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia"], [5, DENTISTA, "Dentista"], [6, AQUARIO, "Loja de ração"], [7, FRANGO, "Restaurante"], [8, QUEIJO, "Fabricante de queijo"], [9, PIZZA, "Delivery"], [10, PESCA, "Loja de artigos para pesca"], [11, SUPL, "Festas e eventos"], [12, DOG, "Pet Shop"], [13, MANI, "Manicure"]]) {
   leads.push({
     id: `w552290000000${i}`,
     nome,
     tipo,
     // Cidade só delas: ficam numa tabela própria, sem mexer na paginação das outras.
-    cidade: nome === SUPL || nome === DOG ? "Cidade Suplemento" : "Cidade de Teste",
+    cidade: nome === SUPL || nome === DOG || nome === MANI ? "Cidade Suplemento" : "Cidade de Teste",
     whatsapp: `552290000000${i}`,
     nota: 5,
     avaliacoes: 999990 + i,
@@ -146,6 +148,7 @@ for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia
       ? { zap: { nome: "", confere: false, em: "2026-11-20T00:00:00.000Z" }, whatsappInsta: "5522999990077" }
       : {}),
     // Caso Raffus (22/11): número do Google sem WhatsApp Business; o certo estava no Instagram.
+    ...(nome === MANI ? { zap: { nome: "Escritório Teste Advocacia", confere: false, em: "2026-11-20T00:00:00.000Z" } } : {}),
     ...(nome === PESCA
       ? { zap: { nome: "", confere: false, em: "2026-11-20T00:00:00.000Z" }, link: "https://www.instagram.com/pesca_teste/" }
       : {}),
@@ -630,6 +633,23 @@ try {
     await ficha.getByRole("button", { name: "Usar lanchonete e hamburgueria" }).click();
     assert.equal((await p.evaluate(() => window.__escritas)).at(-1).dados.ramo, "hamburgueria");
     await ficha.getByRole("button", { name: "Fechar ficha" }).click();
+    await p.evaluate(() => (window.__escritas.length = 0));
+  }
+
+  // Número de outro negócio: aviso vermelho, sem botão de enviar até "Mandar mesmo assim"; "Tirar da lista" grava o motivo número de outra pessoa.
+  {
+    await p.evaluate(() => (window.__escritas.length = 0));
+    await p.getByRole("button", { name: MANI, exact: true }).click();
+    const ficha = p.getByRole("dialog");
+    await ficha.getByText(/Esse número é de outro negócio: no WhatsApp, .* aparece como "Escritório Teste Advocacia"/).waitFor();
+    assert.equal(await ficha.getByRole("link", { name: "Enviar no WhatsApp" }).count(), 0, "não oferece enviar antes de liberar");
+    await ficha.getByRole("button", { name: "Mandar mesmo assim" }).click();
+    await ficha.getByRole("link", { name: "Enviar no WhatsApp" }).waitFor();
+    await ficha.getByRole("button", { name: "Tirar da lista", exact: true }).click();
+    const tirada = (await p.evaluate(() => window.__escritas)).at(-1).dados.tirada;
+    assert.equal(tirada.motivo, "numeroErrado");
+    // Tirar abre a próxima loja da lista: fecha a ficha que sobrou.
+    await p.getByRole("dialog").getByRole("button", { name: "Fechar ficha" }).click();
     await p.evaluate(() => (window.__escritas.length = 0));
   }
 

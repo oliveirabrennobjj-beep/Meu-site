@@ -53,6 +53,7 @@ import {
   numeroDaLoja,
   numeroVisivel,
   zapDoLink,
+  numeroDeOutroNegocio,
   ramoDe,
   ramoSuspeito,
   recebeuPedidoDeVisita,
@@ -108,15 +109,19 @@ function DonoDoCnpj({ lead }: { lead: Lead }) {
 function ConferenciaZap({
   lead,
   onSalvar,
+  onTirar,
   avisar,
 }: {
   lead: Lead;
   onSalvar: (id: string, mudanca: Partial<Lead>) => void;
+  onTirar: () => void;
   avisar: (texto: string) => void;
 }) {
   const [corrigindo, setCorrigindo] = useState(false);
   const [digitado, setDigitado] = useState("");
   const situacao = situacaoZap(lead);
+  /** O nome da conta do WhatsApp é de outro tipo de negócio: não é "confira", é "não mande". */
+  const outro = numeroDeOutroNegocio(lead);
   const numero = numeroVisivel(numeroDaLoja(lead));
   const nome = lead.zap?.nome ?? "";
   const duvida = situacao === "outroNome" || situacao === "semBusiness";
@@ -137,6 +142,13 @@ function ConferenciaZap({
                   ? `${numero} é o WhatsApp que a própria loja põe na ficha do Google.`
                   : `${numero} está no cadastro do CNPJ da loja.`,
             ] as const)
+          : situacao === "outroNome" && outro
+            ? ([
+                "var(--blk-error)",
+                "var(--blk-error-soft)",
+                TriangleAlert,
+                `Esse número é de outro negócio: no WhatsApp, ${numero} aparece como "${nome}" (${outro.nome.toLowerCase()}). A mensagem de ${ramoDe(lead).nome.toLowerCase()} iria pra pessoa errada.`,
+              ] as const)
           : situacao === "outroNome"
             ? ([
                 "var(--blk-warning)",
@@ -182,6 +194,11 @@ function ConferenciaZap({
             <Pencil aria-hidden="true" />
             {situacao === "corrigido" ? "Trocar número" : "Corrigir número"}
           </BlockButton>
+          {outro && (
+            <BlockButton variant="secondary" size="sm" onClick={onTirar}>
+              Tirar da lista
+            </BlockButton>
+          )}
           {situacao === "corrigido" && (
             <BlockButton
               variant="ghost"
@@ -351,6 +368,9 @@ function Conteudo({
   const [escolhida, setOferta] = useState<Oferta>(() => ofertaInicial(lead));
   const [demo, setDemo] = useState(false);
   const [verSistema, setVerSistema] = useState(false);
+  // Número de outro negócio: os botões de enviar só aparecem depois de "Mandar mesmo assim" (vale só nesta abertura da ficha).
+  const [liberado, setLiberado] = useState(false);
+  const bloqueado = numeroDeOutroNegocio(lead) !== null && !liberado;
   // Fora de Casimiro a oferta é o site; nos ramos com sistema, também o sistema.
   const agendaOk = sistemaDe(lead) !== null;
   const sis = textosSistema(lead);
@@ -510,7 +530,7 @@ function Conteudo({
           )}
         </dl>
 
-        <ConferenciaZap lead={lead} onSalvar={onSalvar} avisar={avisar} />
+        <ConferenciaZap lead={lead} onSalvar={onSalvar} onTirar={() => tirar("numeroErrado")} avisar={avisar} />
 
         {tirada && (
           <div className="flex flex-col gap-2 rounded-[12px] border border-[color:var(--bjork-border-strong)] bg-[var(--bjork-surface)] p-3">
@@ -681,6 +701,13 @@ function Conteudo({
               </p>
             )}
             {comDono && <DonoDoCnpj lead={lead} />}
+            {bloqueado ? (
+              <BlockButton size="lg" variant="secondary" className="w-full" onClick={() => setLiberado(true)}>
+                <TriangleAlert aria-hidden="true" style={{ color: "var(--blk-error)" }} />
+                Mandar mesmo assim
+              </BlockButton>
+            ) : (
+              <>
             {celularDono && (
               <a
                 href={linkWhatsApp(lead, mensagem, celularDono)}
@@ -707,6 +734,8 @@ function Conteudo({
               <Send aria-hidden="true" />
               {celularDono ? "Mandar pra loja" : enviada ? "Enviar de novo" : "Enviar no WhatsApp"}
             </a>
+              </>
+            )}
             <div className="flex flex-wrap gap-2">
               {daqui && !enviada && (
                 <BlockButton
