@@ -37,6 +37,7 @@ on:
       - "maison-valere/**"
       - "x-coco-lanches/**"
       - "brasa-77/**"
+      - "hotel-patropi/**"
       - "demos/**"
       - "your-peel/dist/**"
       - "index.html"
@@ -92,7 +93,7 @@ jobs:
           mkdir -p _site/prospeccao
           cp bn-digital/prospeccao/index.html _site/prospeccao/
           # Portfólio e os sites que ele mostra
-          for p in portfolio padaria hortifruti hamburgueria-modelo bela-cafeteria otica-ximenes maison-valere x-coco-lanches brasa-77 demos; do
+          for p in portfolio padaria hortifruti hamburgueria-modelo bela-cafeteria otica-ximenes maison-valere x-coco-lanches brasa-77 hotel-patropi demos; do
             mkdir -p "_site/$p"
             cp -r "$p/." "_site/$p/"
           done

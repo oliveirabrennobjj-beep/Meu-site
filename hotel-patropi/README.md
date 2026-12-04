@@ -1,0 +1,65 @@
+# Hotel Patropi — site
+
+Site estático (HTML, CSS e JS, sem build) do Hotel Patropi e da Churrascaria Patropi,
+Rodovia BR-101, Km 206, Casimiro de Abreu (RJ).
+
+**Fase atual: prévia para o dono.** Com `previa: true`, os botões de WhatsApp e de ligar
+não chamam ninguém: mostram um aviso explicando o que vão fazer quando o site estiver no ar.
+
+No ar: <https://oliveirabrennobjj-beep.github.io/Meu-site/hotel-patropi/>
+
+## Ver no computador
+
+```bash
+cd hotel-patropi
+python3 -m http.server 8000
+```
+
+Abra <http://localhost:8000>.
+
+## Onde mudar as coisas
+
+Quase tudo fica em `assets/js/config.js`:
+
+| O que | Campo |
+|---|---|
+| Modo prévia (etiquetas "a confirmar" e cliques sem efeito) | `previa` (`true` agora; `false` para publicar de verdade) |
+| WhatsApp da recepção (hoje provisório: `5522000000000`) | `whatsapp` (55 + DDD + número, só dígitos) |
+| Mensagem padrão do WhatsApp | `mensagemWhatsApp` |
+| Telefones, e-mail, endereço | `telefones`, `email`, `endereco`, `cidade` |
+| Check-in, check-out, total de quartos, pagamento | `checkin`, `checkout`, `totalQuartos`, `formasPagamento` |
+| Horário da churrascaria | `churrascaria.horarios` |
+| Quartos (nome, capacidade, itens) | `quartos` |
+| Avaliações do Google (só aparecem as que têm texto) | `avaliacoes` |
+| Mapa e link "Ver todas no Google" | `mapaUrl`, `avaliacoesUrl` |
+
+O `index.html` já vem com os mesmos textos escritos, para o Google ler mesmo sem JavaScript.
+Ao trocar um dado importante (telefone, horário), troque também no `index.html` e nos dados
+estruturados (`application/ld+json`, no `<head>`).
+
+## Fotos
+
+Em `assets/img/`, cada foto em dois tamanhos WebP (`-1200` e `-640`), com o mesmo tratamento
+de luz (um pouco mais quente e com mais contraste). Para trocar, salve a nova foto com o
+mesmo nome nos dois tamanhos.
+
+| Arquivo | Onde aparece |
+|---|---|
+| `01-fachada-hotel` | Banner do topo |
+| `02-entrada-jardim` | O hotel |
+| `03-quarto` | Quartos e suítes |
+| `04-buffet-restaurante`, `05-salao-restaurante` | Churrascaria |
+| `06-cafe-da-manha` | Faixa do café da manhã (a original é pequena: 800 px) |
+| `07-estacionamento` | "O que já vem com a sua estadia" (rosto de uma pessoa desfocado) |
+| `compartilhar.jpg` | Imagem que aparece ao mandar o link no WhatsApp (1200×630) |
+
+## Pendências com o dono
+
+1. Número do WhatsApp da recepção.
+2. Horário de check-in (12h?) e check-out (10h?).
+3. Quantidade de quartos (cerca de 25?).
+4. Nomes, capacidade e camas de cada tipo de quarto (hoje: Standard, Suíte, Suíte Família, provisórios).
+5. Formas de pagamento.
+6. 3 avaliações reais do Google para colar em `avaliacoes`.
+7. Uma foto de cada tipo de quarto (hoje há uma foto só).
+8. Quando aprovar: `previa: false` no `config.js`.
