@@ -1,10 +1,10 @@
 import { Reveal } from "@/components/reveal";
 
 const etapas = [
-  { titulo: "Conversa", texto: "Você conta sobre o seu negócio pelo WhatsApp e recebe o orçamento." },
-  { titulo: "Criação", texto: "Montamos o visual com as suas cores, fotos, produtos e preços." },
+  { titulo: "Conversa", texto: "Você conta sobre o seu negócio pelo WhatsApp e recebe uma prévia para ver antes de decidir." },
+  { titulo: "Criação", texto: "Montamos o visual com as suas cores, fotos, produtos e preços. Vale também para a placa." },
   { titulo: "Ajustes", texto: "Você vê no seu celular e pede as mudanças que quiser." },
-  { titulo: "No ar", texto: "Site publicado e link pronto para a bio do Instagram e o Google." },
+  { titulo: "No ar", texto: "Site publicado, placa entregue e link pronto para a bio do Instagram e o Google." },
 ];
 
 export function Process() {
@@ -14,7 +14,7 @@ export function Process() {
         <Reveal className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">Como funciona</p>
           <h2 id="processo-titulo" className="display mt-4 text-[42px] md:text-[64px]">
-            Do primeiro “oi” ao site <span className="italic text-primary">no ar.</span>
+            Do primeiro “oi” ao seu negócio <span className="italic text-primary">no ar.</span>
           </h2>
         </Reveal>
 

@@ -7,7 +7,9 @@ import { linkWhatsApp, mensagens } from "@/data/site";
 const links = [
   { href: "#trabalhos", label: "Trabalhos" },
   { href: "#sites", label: "Sites" },
-  { href: "#nfc", label: "Placas NFC" },
+  { href: "#nfc", label: "Placas" },
+  { href: "#horario", label: "Horário" },
+  { href: "#marketing", label: "Marketing" },
   { href: "#precos", label: "Preços" },
   { href: "#duvidas", label: "Dúvidas" },
 ];

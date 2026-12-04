@@ -2,9 +2,12 @@ import { MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
 import { FinalCta, FloatingWhatsApp, Footer } from "@/components/sections/cta-footer";
 import { Faq } from "@/components/sections/faq";
+import { Horario } from "@/components/sections/horario";
 import { Header } from "@/components/sections/header";
 import { Hero } from "@/components/sections/hero";
+import { Marketing } from "@/components/sections/marketing";
 import { Nfc } from "@/components/sections/nfc";
+import { Placas } from "@/components/sections/placas";
 import { Pricing } from "@/components/sections/pricing";
 import { Process } from "@/components/sections/process";
 import { Sites } from "@/components/sections/sites";
@@ -34,6 +37,9 @@ export default function App() {
         <Works />
         <Sites />
         <Nfc />
+        <Placas />
+        <Horario />
+        <Marketing />
         <Process />
         <Pricing />
         <Faq />

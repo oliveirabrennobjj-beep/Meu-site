@@ -19,13 +19,25 @@ export function FinalCta() {
           <p className="relative mx-auto mt-5 max-w-lg text-[17px] leading-relaxed text-white/80 md:text-[19px]">
             Mande uma mensagem e conte o que você precisa. Orçamento e preços pelo próprio WhatsApp.
           </p>
+          <p className="relative mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-white/65">
+            A BN Digital é do Brenno, aqui de Casimiro de Abreu. Atendemos o comércio da cidade e da região e, quando dá,
+            passamos pessoalmente para mostrar.
+          </p>
           <div className="relative mt-9 flex flex-col items-center gap-3">
             <Button asChild variant="contrast" size="lg" className="w-full sm:w-auto">
-              <a href={linkWhatsApp(mensagens.geral)} target="_blank" rel="noopener noreferrer">
+              <a href={linkWhatsApp(mensagens.previa)} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon className="text-whatsapp" />
-                Chamar no WhatsApp
+                Receber uma prévia no WhatsApp
               </a>
             </Button>
+            <a
+              href={linkWhatsApp(mensagens.geral)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-md py-1 text-[15px] text-white/80 underline-offset-4 hover:text-white hover:underline"
+            >
+              Ou chamar para pedir orçamento
+            </a>
             <span className="text-[15px] tabular-nums text-white/70">{empresa.whatsappExibicao}</span>
           </div>
         </Reveal>
@@ -41,7 +53,7 @@ export function Footer() {
         <div>
           <Logo size={48} />
           <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-soft">
-            Soluções digitais para empresas. Sites, cardápios digitais e placas NFC para avaliações no Google.
+            Soluções digitais para empresas. Sites, cardápios digitais, placas personalizadas, horário marcado, marketing e tráfego pago.
           </p>
           <p className="mt-2 text-[14px] text-soft">{empresa.cidade}</p>
         </div>

@@ -1,6 +1,6 @@
 # BN Digital — site
 
-Site da BN Digital (sites, cardápios digitais e placas NFC para avaliações no Google), Casimiro de Abreu (RJ).
+Site da BN Digital (sites, cardápios digitais, placas personalizadas de avaliação, Wi-Fi, Pix, cardápio e atendimento, sistema de horário marcado, marketing e tráfego pago), Casimiro de Abreu (RJ).
 
 Feito com React + TypeScript + Tailwind CSS v4, na estrutura do shadcn/ui (`components.json`, `src/components/ui`, `src/lib/utils.ts`).
 Direção visual inspirada na Apple: seções alternando branco e preto, títulos em serifa (Playfair Display), texto em Inter e o azul da logo como destaque.
@@ -24,7 +24,7 @@ Depois de mudar algo, rode `npm run build` de novo antes de publicar.
 
 | O que | Arquivo |
 |---|---|
-| WhatsApp, Instagram, cidade e textos das mensagens do WhatsApp | `src/data/site.ts` |
+| WhatsApp, Instagram, cidade e textos das mensagens do WhatsApp (geral, site, placas, horário, marketing, prévia) | `src/data/site.ts` |
 | Trabalhos do carrossel (ordem, nome, legenda) | `src/data/site.ts` → `trabalhos` |
 | Prints dos trabalhos | `public/trabalhos/*.webp` (celular em pé, ~640 px de largura) |
 | Logo | `public/logo-bn-digital.webp` (e `favicon.png`) |
@@ -57,3 +57,9 @@ A fonte, o fundo e as cores básicas ficam fora de `@layer` no CSS de propósito
 Única mudança: cada imagem aceita `title` e `subtitle` opcionais, mostrados como legenda no slide.
 O tamanho dos slides e as cores das setas e bolinhas são ajustados em `src/index.css` (bloco "Carrossel de trabalhos").
 A versão gratuita da Skiper UI exige atribuição; ela está no rodapé ("Carrossel por Skiper UI").
+
+## Seções (na ordem da página)
+
+Hero, Trabalhos, Sites, Placas NFC (avaliação), Placas personalizadas (`placas.tsx`), Horário marcado (`horario.tsx`, usa os prints `public/trabalhos/horario-marcado-*.webp` da demonstração `automacao/horario-marcado`), Marketing e tráfego pago (`marketing.tsx`), Como funciona, Preços, Dúvidas e chamada final.
+
+Regras de conteúdo: sem depoimento nem resultado inventado, sem preço na página (valores combinados pelo WhatsApp) e sem promessa de número de clientes. Os prints do horário marcado são de exemplo e a legenda diz isso.
