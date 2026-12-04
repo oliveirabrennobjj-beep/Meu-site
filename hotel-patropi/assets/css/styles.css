@@ -144,6 +144,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   transform: translateY(var(--barra));
   transition: transform .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease), color .45s var(--ease);
 }
+.cab.subiu { transform: none; }
 .cab.solido {
   transform: none; color: var(--tinta);
   background: rgba(242, 235, 221, .95);
@@ -200,21 +201,32 @@ body.menu-aberto { overflow: hidden; }
 .menu-aberto .menu-movel li:nth-child(5) a { transition-delay: .16s; }
 .menu-aberto .cab { transform: none; background: transparent; box-shadow: none; color: var(--creme); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-/* ---------- Hero ---------- */
-.hero {
+/* ---------- Hero: entrada guiada pela rolagem ---------- */
+/* Sem JS ou com movimento reduzido: só a fachada, como um hero comum. */
+.passeio { position: relative; background: #0d0f0c; color: var(--creme); }
+.passeio__palco {
   position: relative; isolation: isolate; overflow: hidden;
-  min-height: max(660px, 100svh);
+  height: max(660px, 100svh);
   display: flex; align-items: flex-end;
-  background: var(--mata-escura); color: var(--creme);
 }
-.hero__foto { position: absolute; inset: 0; z-index: -2; }
-.hero__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-.hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+.cena { position: absolute; inset: 0; z-index: -3; overflow: hidden; }
+.cena img {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: 50% 62%;
+  filter: brightness(.9) contrast(1.06) saturate(.9) sepia(.12);
+  will-change: transform;
+}
+.cena + .cena { opacity: 0; }
+.cena:nth-child(3) img { filter: brightness(1) contrast(1.05) saturate(.95) sepia(.22); }
+.passeio__veu {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(13, 21, 16, .66) 0%, rgba(13, 21, 16, .22) 26%, rgba(13, 21, 16, .34) 52%, rgba(13, 21, 16, .9) 100%),
-    linear-gradient(90deg, rgba(13, 21, 16, .62) 0%, rgba(13, 21, 16, 0) 68%);
+    radial-gradient(120% 90% at 50% 45%, rgba(10, 9, 7, 0) 40%, rgba(10, 9, 7, .55) 100%),
+    linear-gradient(180deg, rgba(12, 11, 9, .62) 0%, rgba(12, 11, 9, .12) 26%, rgba(12, 11, 9, .22) 55%, rgba(12, 11, 9, .86) 100%),
+    linear-gradient(90deg, rgba(12, 11, 9, .55) 0%, rgba(12, 11, 9, 0) 62%);
 }
+.passeio__escuro { position: absolute; inset: 0; z-index: -1; background: #0a0907; opacity: 0; pointer-events: none; }
+
 .hero__in { padding-top: calc(var(--barra) + var(--cab) + 56px); padding-bottom: clamp(132px, 17vh, 184px); }
 .hero__titulo {
   margin-top: 24px; max-width: 11.5ch;
@@ -223,15 +235,69 @@ body.menu-aberto { overflow: hidden; }
 .hero__texto { max-width: 42ch; margin-top: 26px; font-size: clamp(1.05rem, 1.35vw, 1.2rem); color: rgba(241, 232, 216, .9); }
 .hero__acoes { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 38px; }
 
+/* Frases que aparecem no meio do caminho */
+.passeio__frase, .passeio__fim, .pontos, .passeio__base { display: none; }
+.passeio__grande {
+  margin-top: 20px; max-width: 13ch;
+  font: 500 clamp(2.6rem, 6.4vw, 5.6rem)/.98 var(--serif); letter-spacing: -.02em;
+  font-variant-numeric: lining-nums; text-wrap: balance;
+}
+.passeio__sub { margin-top: 20px; max-width: 36ch; font-size: clamp(1rem, 1.3vw, 1.15rem); color: rgba(241, 232, 216, .88); }
+.link-seta--claro { color: var(--creme); font-size: .8rem; }
+
+/* Pontos no quarto */
+.ponto {
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: center; gap: 12px;
+  font: 500 .8125rem/1.2 var(--sans); letter-spacing: .02em; white-space: nowrap;
+  opacity: 0; visibility: hidden;
+  transition: opacity .5s var(--ease), visibility .5s;
+}
+.ponto::before {
+  content: ""; flex: none; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid rgba(241, 232, 216, .9);
+  background: radial-gradient(circle, var(--creme) 0 3px, rgba(12, 11, 9, .35) 3.5px);
+  box-shadow: 0 0 0 6px rgba(241, 232, 216, .12);
+}
+.ponto span {
+  padding: 8px 12px; background: rgba(14, 13, 10, .66);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-left: 1px solid var(--telha-clara);
+}
+.ponto.esq { flex-direction: row-reverse; }
+.ponto.on { opacity: 1; visibility: visible; }
+
+/* Base: capítulos, linha de progresso e aviso de rolar */
+.passeio__base {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  align-items: center; gap: 28px; padding-bottom: 26px;
+  font: 500 .6875rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase;
+}
+.passeio__caps { display: flex; gap: 26px; list-style: none; padding: 0; color: rgba(241, 232, 216, .45); }
+.passeio__caps li { transition: color .4s var(--ease); }
+.passeio__caps li.atual { color: var(--creme); }
+.passeio__linha { flex: 1; height: 1px; background: rgba(241, 232, 216, .2); }
+.passeio__linha span { display: block; height: 100%; background: var(--creme); transform-origin: 0 50%; transform: scaleX(0); }
+.passeio__rolar { color: rgba(241, 232, 216, .75); transition: opacity .4s var(--ease); }
+
+/* Ligado pelo main.js quando dá para animar */
+.passeio-on .passeio { height: 420svh; }
+.passeio-on .passeio__palco { position: sticky; top: 0; height: 100svh; min-height: 560px; }
+.passeio-on .passeio__frase,
+.passeio-on .passeio__fim { display: block; position: absolute; left: 0; right: 0; bottom: clamp(96px, 14vh, 150px); opacity: 0; visibility: hidden; }
+.passeio-on .passeio__fim { bottom: 76px; }
+.passeio-on .pontos { display: block; position: absolute; inset: 0; list-style: none; padding: 0; margin: 0; pointer-events: none; }
+.passeio-on .passeio__base { display: flex; }
+.passeio-on .passeio__abertura { will-change: opacity, transform; }
+.passeio-on .reserva { margin-top: 0; padding-top: clamp(40px, 5vw, 64px); }
+
 @media (prefers-reduced-motion: no-preference) {
   .js [data-enter] { animation: entra 1.1s var(--ease) both; }
   .js .hero__in > :nth-child(2) { animation-delay: .1s; }
   .js .hero__in > :nth-child(3) { animation-delay: .22s; }
   .js .hero__in > :nth-child(4) { animation-delay: .34s; }
-  .js .hero__foto img { animation: assenta 2.2s var(--ease) both; }
 }
 @keyframes entra { from { opacity: 0; transform: translateY(22px); } }
-@keyframes assenta { from { transform: scale(1.07); } }
 
 /* ---------- Barra de reserva ---------- */
 .reserva { position: relative; z-index: 2; margin-top: -72px; }
@@ -524,7 +590,10 @@ body.menu-aberto { overflow: hidden; }
 @media (max-width: 720px) {
   :root { --barra: 0px; }
   .barra { display: none; }
-  .hero { min-height: max(600px, 100svh); }
+  .passeio__palco { height: max(600px, 100svh); }
+  .passeio__caps li:not(.atual) { display: none; }
+  .passeio__rolar { display: none; }
+  .ponto { font-size: .75rem; }
   .hero__in { padding-bottom: 56px; }
   .hero__acoes { flex-direction: column; align-items: stretch; }
   .reserva { margin-top: 0; }

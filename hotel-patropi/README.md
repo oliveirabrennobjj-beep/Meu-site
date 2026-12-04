@@ -37,6 +37,18 @@ O `index.html` já vem com os mesmos textos escritos, para o Google ler mesmo se
 Ao trocar um dado importante (telefone, horário), troque também no `index.html` e nos dados
 estruturados (`application/ld+json`, no `<head>`).
 
+## Topo com entrada guiada
+
+Ao rolar, a página leva da fachada (`01`) para a entrada (`02`) e para dentro do quarto (`03`),
+e marca o que aparece na foto do quarto. Está no começo do `index.html` (seção `passeio`).
+
+- Marcações do quarto: os `<li class="ponto">`. `data-xy="0.23 0.15"` é a posição na foto
+  (0 a 1, da esquerda e de cima). Só marque o que aparece na foto.
+- Enquadramento de cada foto: `data-ancora` (computador), `data-ancora-m` (celular),
+  `data-foco` (para onde a câmera vai) e `data-zoom` (zoom inicial e final).
+- Quem pede menos movimento no celular vê só a fachada, como um topo comum.
+- Vídeos da rolagem: `docs/capturas/hotel-patropi/rolagem-computador.mp4` e `rolagem-celular.mp4`.
+
 ## Fotos
 
 Em `assets/img/`, cada foto em dois tamanhos WebP (`-1200` e `-640`), com o mesmo tratamento

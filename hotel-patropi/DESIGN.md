@@ -41,6 +41,12 @@ cartão, círculos coloridos atrás de ícone ou estrelas decorativas.
 
 ## Movimento
 
+Topo com entrada guiada pela rolagem (referência: hero "Aurelia Hospitality", corredor → porta → quarto):
+a seção fica presa na tela por cerca de 4 alturas de tela e a rolagem move a câmera pela fachada,
+pela entrada e para dentro do quarto, com escurecimento rápido entre as fotos, frases grandes
+em serifa no caminho, linha de progresso com os capítulos (Chegada, Entrada, Quarto) e marcações
+no quarto. Fotos com tratamento mais escuro e quente só nesse trecho.
+
 Cabeçalho transparente que fica sólido ao rolar; fade suave das seções ao entrar na tela;
 zoom leve na foto ao passar o mouse. Tudo desliga com `prefers-reduced-motion`.
 

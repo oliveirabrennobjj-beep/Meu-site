@@ -205,13 +205,131 @@
     });
   }
 
+  /* Entrada guiada: a rolagem leva da fachada até dentro do quarto */
+  var passeio = $(".passeio");
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var tour = null;
+  var lim = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var suave = function (v) { v = lim(v); return v * v * (3 - 2 * v); };
+  var curva = function (v) { v = lim(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+  var mix = function (a, b, t) { return a + (b - a) * t; };
+
+  function montaPasseio() {
+    if (!passeio || calmo.matches) return null;
+    root.classList.add("passeio-on");
+    var palco = $(".passeio__palco", passeio);
+    var nums = function (el, at) { return (el.getAttribute(at) || "").split(" ").map(Number); };
+    var cenas = $$(".cena", passeio).map(function (c) {
+      var img = c.querySelector("img");
+      return {
+        el: c, img: img, an: nums(c, "data-ancora"),
+        anM: c.hasAttribute("data-ancora-m") ? nums(c, "data-ancora-m") : null,
+        foco: nums(c, "data-foco"), zoom: nums(c, "data-zoom"),
+        iw: +img.getAttribute("width"), ih: +img.getAttribute("height")
+      };
+    });
+    var faixas = [[0, .36], [.29, .7], [.63, .86]];
+    var pontos = $$(".ponto", passeio).map(function (li) { return { el: li, xy: nums(li, "data-xy") }; });
+    var trechos = $$("[data-trecho]", passeio).map(function (el) { return { el: el, f: nums(el, "data-trecho") }; });
+    var abertura = $(".passeio__abertura", passeio);
+    var escuro = $(".passeio__escuro", passeio);
+    var veu = $(".passeio__veu", passeio);
+    var caps = $$(".passeio__caps li", passeio);
+    var linha = $(".passeio__linha span", passeio);
+    var rolar = $(".passeio__rolar", passeio);
+    var W = 0, H = 0, ini = 0, fim = 1, pedido = false;
+
+    function medir() {
+      W = palco.clientWidth; H = palco.clientHeight;
+      var retrato = H > W;
+      ini = passeio.getBoundingClientRect().top + window.scrollY;
+      fim = ini + passeio.offsetHeight - H;
+      cenas.forEach(function (c) {
+        var s0 = Math.max(W / c.iw, H / c.ih);
+        var a = retrato && c.anM ? c.anM : c.an;
+        c.dw = c.iw * s0; c.dh = c.ih * s0;
+        c.left = (W - c.dw) * a[0]; c.top = (H - c.dh) * a[1];
+        c.img.style.cssText = "width:" + c.dw + "px;height:" + c.dh + "px;left:" + c.left + "px;top:" + c.top + "px;transform-origin:0 0";
+      });
+    }
+
+    /* Põe o ponto de foco da foto no lugar certo, sem deixar borda vazia */
+    function posiciona(c, t) {
+      var z = mix(c.zoom[0], c.zoom[1], t);
+      var natX = c.left + c.foco[0] * c.dw, natY = c.top + c.foco[1] * c.dh;
+      var afasta = c.zoom[0] > c.zoom[1];
+      var fx = afasta ? mix(W / 2, natX, t) : mix(natX, W / 2, t);
+      var fy = afasta ? mix(H / 2, natY, t) : mix(natY, H / 2, t);
+      var tx = fx - c.left - c.foco[0] * c.dw * z;
+      var ty = fy - c.top - c.foco[1] * c.dh * z;
+      tx = Math.min(-c.left, Math.max(W - c.dw * z - c.left, tx));
+      ty = Math.min(-c.top, Math.max(H - c.dh * z - c.top, ty));
+      c.z = z; c.tx = tx; c.ty = ty;
+      c.img.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + z.toFixed(4) + ")";
+    }
+
+    function mostra(el, o, dy) {
+      el.style.opacity = o.toFixed(3);
+      el.style.visibility = o > .02 ? "visible" : "hidden";
+      if (dy != null) el.style.transform = "translate3d(0," + dy.toFixed(1) + "px,0)";
+    }
+
+    function desenha() {
+      pedido = false;
+      var p = lim(((window.scrollY || window.pageYOffset) - ini) / Math.max(1, fim - ini));
+      cenas.forEach(function (c, i) {
+        var f = faixas[i];
+        posiciona(c, curva((p - f[0]) / (f[1] - f[0])));
+        var o = i === 0 ? 1 : suave((p - f[0]) / .07);
+        if (i < cenas.length - 1) o *= 1 - suave((p - faixas[i + 1][0]) / .07);
+        c.el.style.opacity = o.toFixed(3);
+      });
+      var bump = function (c) { return Math.max(0, 1 - Math.abs(p - c) / .05); };
+      escuro.style.opacity = (Math.max(bump(.325), bump(.665)) * .5).toFixed(3);
+      veu.style.opacity = (1 - suave((p - .66) / .2) * .4).toFixed(3);
+
+      var a = 1 - suave((p - .02) / .12);
+      mostra(abertura, a, (1 - a) * -40);
+      trechos.forEach(function (t) {
+        var o = suave((p - t.f[0]) / .05) * (1 - suave((p - (t.f[1] - .05)) / .05));
+        mostra(t.el, o, (1 - o) * 18);
+      });
+
+      var q = cenas[cenas.length - 1];
+      pontos.forEach(function (pt, i) {
+        var x = q.left + q.tx + pt.xy[0] * q.dw * q.z;
+        var y = q.top + q.ty + pt.xy[1] * q.dh * q.z;
+        var dentro = x > 24 && x < W - 24 && y > 120 && y < H - 150;
+        var liga = dentro && p > .84 + i * .025;
+        pt.el.classList.toggle("on", liga);
+        pt.el.classList.toggle("esq", x > W * .6);
+        pt.el.style.transform = "translate3d(" + (x > W * .6 ? "calc(" + x.toFixed(0) + "px - 100% + 11px)" : (x - 11).toFixed(0) + "px") + "," + (y - 11).toFixed(0) + "px,0)";
+      });
+
+      var cap = p < .325 ? 0 : p < .665 ? 1 : 2;
+      caps.forEach(function (li, i) { li.classList.toggle("atual", i === cap); });
+      linha.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      rolar.style.opacity = (1 - suave(p / .03)).toFixed(3);
+    }
+
+    function pede() { if (!pedido) { pedido = true; requestAnimationFrame(desenha); } }
+    medir(); desenha();
+    window.addEventListener("scroll", pede, { passive: true });
+    window.addEventListener("resize", function () { medir(); pede(); });
+    window.addEventListener("load", function () { medir(); pede(); });
+    return { fim: function () { return fim; } };
+  }
+  tour = montaPasseio();
+
   /* Cabeçalho sólido ao rolar + botão flutuante */
   var cab = $("#cab");
   var botaoWa = $(".wa");
   var rolou = function () {
     var y = window.scrollY || window.pageYOffset;
-    cab.classList.toggle("solido", y > 12);
-    if (botaoWa) botaoWa.classList.toggle("visivel", y > window.innerHeight * 0.55);
+    var limite = tour ? tour.fim() - 8 : 12;
+    cab.classList.toggle("subiu", y > 30);
+    cab.classList.toggle("solido", y > limite);
+    if (botaoWa) botaoWa.classList.toggle("visivel", y > (tour ? limite : window.innerHeight * 0.55));
   };
   window.addEventListener("scroll", rolou, { passive: true });
   rolou();

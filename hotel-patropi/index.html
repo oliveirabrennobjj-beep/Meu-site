@@ -146,20 +146,66 @@
   </div>
 
   <main id="conteudo">
-    <section class="hero" id="inicio" aria-labelledby="hero-titulo">
-      <div class="hero__foto">
-        <img src="assets/img/01-fachada-hotel-1200.webp"
-             srcset="assets/img/01-fachada-hotel-640.webp 640w, assets/img/01-fachada-hotel-1200.webp 1200w"
-             sizes="100vw" width="1200" height="900" fetchpriority="high"
-             alt="Fachada do Hotel Patropi, com telhado de telha colonial e a placa vertical do hotel">
-      </div>
-      <div class="wrap hero__in">
-        <p class="rotulo rotulo--claro" data-enter>Casimiro de Abreu • RJ</p>
-        <h1 class="hero__titulo" id="hero-titulo" data-enter>Descanso e boa mesa na BR-101</h1>
-        <p class="hero__texto" data-enter>Hotel com café da manhã incluso e a Churrascaria Patropi no mesmo endereço, no Km&nbsp;206 da rodovia.</p>
-        <div class="hero__acoes" data-enter>
-          <a class="btn btn--telha" href="#reserva" data-wa><svg class="ico" aria-hidden="true"><use href="#i-whats"/></svg>Reservar pelo WhatsApp</a>
-          <a class="btn btn--claro" href="#acomodacoes">Ver acomodações<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+    <section class="passeio" id="inicio" aria-labelledby="hero-titulo">
+      <div class="passeio__palco">
+        <div class="cena" data-ancora="0.47 0.62" data-foco="0.467 0.8" data-zoom="1 2.5">
+          <img src="assets/img/01-fachada-hotel-1200.webp"
+               srcset="assets/img/01-fachada-hotel-640.webp 640w, assets/img/01-fachada-hotel-1200.webp 1200w"
+               sizes="100vw" width="1200" height="900" fetchpriority="high"
+               alt="Fachada do Hotel Patropi, com telhado de telha colonial e a placa vertical do hotel">
+        </div>
+        <div class="cena" data-ancora="0.575 0.55" data-foco="0.575 0.58" data-zoom="1.15 2.3" aria-hidden="true">
+          <img src="assets/img/02-entrada-jardim-1200.webp"
+               srcset="assets/img/02-entrada-jardim-640.webp 640w, assets/img/02-entrada-jardim-1200.webp 1200w"
+               sizes="100vw" width="1200" height="1200" decoding="async" alt="">
+        </div>
+        <div class="cena" data-ancora="0.5 0.04" data-ancora-m="0.4 0.45" data-foco="0.5 0.47" data-zoom="1.7 1" aria-hidden="true">
+          <img src="assets/img/03-quarto-1200.webp"
+               srcset="assets/img/03-quarto-640.webp 640w, assets/img/03-quarto-1200.webp 1200w"
+               sizes="100vw" width="1200" height="1200" decoding="async" alt="">
+        </div>
+        <div class="passeio__veu" aria-hidden="true"></div>
+        <div class="passeio__escuro" aria-hidden="true"></div>
+
+        <ul class="pontos" aria-label="O que aparece na foto do quarto">
+          <li class="ponto" data-xy="0.233 0.155"><span>TV de tela plana</span></li>
+          <li class="ponto" data-xy="0.085 0.4"><span>Espelho</span></li>
+          <li class="ponto" data-xy="0.56 0.425"><span>Mesa de trabalho e telefone</span></li>
+          <li class="ponto" data-xy="0.905 0.24"><span>Janela com cortina</span></li>
+          <li class="ponto" data-xy="0.94 0.012"><span>Ar-condicionado split</span></li>
+        </ul>
+
+        <div class="wrap hero__in passeio__abertura">
+          <p class="rotulo rotulo--claro" data-enter>Casimiro de Abreu • RJ</p>
+          <h1 class="hero__titulo" id="hero-titulo" data-enter>Descanso e boa mesa na BR-101</h1>
+          <p class="hero__texto" data-enter>Hotel com café da manhã incluso e a Churrascaria Patropi no mesmo endereço, no Km&nbsp;206 da rodovia.</p>
+          <div class="hero__acoes" data-enter>
+            <a class="btn btn--telha" href="#reserva" data-wa><svg class="ico" aria-hidden="true"><use href="#i-whats"/></svg>Reservar pelo WhatsApp</a>
+            <a class="btn btn--claro" href="#acomodacoes">Ver acomodações<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+          </div>
+        </div>
+
+        <div class="wrap passeio__frase" data-trecho="0.38 0.6" aria-hidden="true">
+          <p class="rotulo rotulo--claro">A entrada</p>
+          <p class="passeio__grande">Hotel e churrascaria no mesmo endereço.</p>
+        </div>
+        <div class="wrap passeio__frase passeio__frase--quarto" data-trecho="0.7 0.86" aria-hidden="true">
+          <p class="rotulo rotulo--claro">O quarto</p>
+          <p class="passeio__grande">Seu até o check&#8209;out.</p>
+          <p class="passeio__sub">Ar-condicionado split, TV de tela plana e frigobar.</p>
+        </div>
+        <div class="wrap passeio__fim" data-trecho="0.88 1.2">
+          <a class="link-seta link-seta--claro" href="#acomodacoes">Ver quartos e suítes<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+        </div>
+
+        <div class="wrap passeio__base" aria-hidden="true">
+          <ol class="passeio__caps">
+            <li>01 Chegada</li>
+            <li>02 Entrada</li>
+            <li>03 Quarto</li>
+          </ol>
+          <span class="passeio__linha"><span></span></span>
+          <p class="passeio__rolar">Role para entrar</p>
         </div>
       </div>
     </section>
