@@ -1,3 +1,12 @@
+# Vídeos "mesa" (04/12)
+
+Referências: TikTok @voscartesnfc (adesivo NFC de cardápio na mesa: sem QR feio, sem papel manchado ou reimpresso, sem aplicativo, cardápio atualizável) e @chamaiibr (mesa com NFC e QR code: cardápio, chamar o garçom, pedir a conta). Só as ideias; nada copiado, sem citar marca de terceiros, sem teste grátis e sem vídeo de prato.
+
+- **A. Cardápio na mesa (19,2 s):** "Cardápio de papel manchado? Reimprimindo todo mês?" (0–3,4) → "Uma placa na mesa resolve." (3,4–6,2) → placa de exemplo com ondas NFC e o cardápio real do X Cocó, "Sem baixar aplicativo · QR code junto, pra qualquer celular" (6,2–12,4) → "Mudou um preço? A placa continua a mesma." (12,4–15,6) → contato (15,6–19,2).
+- **B. O cliente chama, a equipe atende (25,4 s):** "Levantar a mão pra pedir a conta?" (0–3,6) → "A placa na mesa chama por ele." (3,6–6,2) → placa "Mesa 5" de exemplo e WhatsApp do restaurante com 3 mensagens prontas: ver o cardápio, chamar o garçom, pedir a conta (6,2–17,0) → "O cliente pede sem levantar a mão. A equipe vê no WhatsApp." (17–21) → "Quer uma placa por mesa?" e contato (21–25,4).
+
+---
+
 # Brag plan — BN Digital
 
 > Versão 3 (`brag-v3.mp4`, 30 s) mostra só o que entrou no site depois da versão 2: placas, horário marcado, marketing e a prévia. A versão 2 (`brag.mp4`) e a 1 (`brag-v1.mp4`) continuam abaixo.

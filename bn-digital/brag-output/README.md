@@ -1,5 +1,7 @@
 # Vídeo de divulgação da BN Digital
 
+- **Pasta `mesa/`:** dois vídeos curtos, "Cardápio na mesa" (19 s) e "O cliente chama, a equipe atende" (25 s), a partir de TikToks de referência. Ver `mesa/README.md`.
+
 - **`brag-v3.mp4` (versão 3, 30 s):** só o que entrou depois: placas (avaliação, Wi-Fi, Pix, cardápio, atendimento), horário marcado, marketing e tráfego pago, e o convite pra receber uma prévia. Capa: `brag-v3.jpg`. Legenda: `share-copy-v3.txt`. Como foi feita: `fonte/v3/` (`index.html`, `capture.cjs`, `synth.py`).
 
 Feito com a skill `/brag` (no modo `/brag-slim`): vídeo vertical para Reels/TikTok, 1080×1920, 30 fps.
