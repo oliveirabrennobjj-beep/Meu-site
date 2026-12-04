@@ -321,6 +321,66 @@
   }
   tour = montaPasseio();
 
+  /* Movimento das seções ao rolar (desliga com movimento reduzido) */
+  if (!calmo.matches && "IntersectionObserver" in window) {
+    /* Títulos sobem palavra por palavra */
+    $$("h2.rv").forEach(function (h) {
+      var palavras = h.textContent.trim().split(/\s+/);
+      h.setAttribute("aria-label", h.textContent.trim());
+      h.innerHTML = palavras.map(function (p, i) {
+        return '<span class="pal" aria-hidden="true"><span style="--i:' + i + '">' + esc(p) + "</span></span>";
+      }).join(" ");
+      h.classList.add("palavras");
+    });
+    /* Itens de lista entram em sequência */
+    $$(".comod__lista li, .placa li, .faq details").forEach(function (el, i, todos) {
+      var irmaos = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.classList.add("rv");
+      el.style.transitionDelay = (irmaos * 70) + "ms";
+    });
+
+    var vivos = [];
+    var fotos = $$(".foto").filter(function (f) { return !f.closest(".passeio"); }).map(function (f) {
+      f.classList.add("mov");
+      return { el: f, img: f.querySelector("img"), vel: +(f.getAttribute("data-vel") || 0) };
+    });
+    var nota = $(".rest__nota");
+    if (nota) fotos.push({ el: nota, img: null, vel: -36 });
+    var rest = $(".rest");
+    var pedidoSec = false;
+    var ioMov = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var item = fotos.filter(function (f) { return f.el === e.target; })[0];
+        if (!item) return;
+        var i = vivos.indexOf(item);
+        if (e.isIntersecting && i < 0) vivos.push(item);
+        if (!e.isIntersecting && i > -1) vivos.splice(i, 1);
+      });
+      pedeSec();
+    }, { rootMargin: "120px 0px" });
+    fotos.forEach(function (f) { ioMov.observe(f.el); });
+
+    var desenhaSec = function () {
+      pedidoSec = false;
+      var vh = window.innerHeight;
+      vivos.forEach(function (f) {
+        var r = f.el.getBoundingClientRect();
+        var t = lim((vh - r.top) / (vh + r.height));
+        if (f.img) f.img.style.transform = "translate3d(0," + ((.5 - t) * 8).toFixed(2) + "%,0) scale(" + (1.2 - .12 * t).toFixed(4) + ")";
+        if (f.vel) f.el.style.transform = "translate3d(0," + ((.5 - t) * f.vel).toFixed(1) + "px,0)";
+      });
+      if (rest) {
+        var rr = rest.getBoundingClientRect();
+        var e = suave((vh - rr.top) / (vh * .7));
+        rest.style.clipPath = e >= 1 ? "" : "inset(0 " + ((1 - e) * 5).toFixed(2) + "vw)";
+      }
+    };
+    var pedeSec = function () { if (!pedidoSec) { pedidoSec = true; requestAnimationFrame(desenhaSec); } };
+    window.addEventListener("scroll", pedeSec, { passive: true });
+    window.addEventListener("resize", pedeSec);
+    pedeSec();
+  }
+
   /* Cabeçalho sólido ao rolar + botão flutuante */
   var cab = $("#cab");
   var botaoWa = $(".wa");

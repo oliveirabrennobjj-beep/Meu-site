@@ -47,6 +47,10 @@ pela entrada e para dentro do quarto, com escurecimento rápido entre as fotos, 
 em serifa no caminho, linha de progresso com os capítulos (Chegada, Entrada, Quarto) e marcações
 no quarto. Fotos com tratamento mais escuro e quente só nesse trecho.
 
+Nas seções (referência: site "Lotus Paris"): fotos com zoom de saída e parallax leve ligados à rolagem,
+títulos que sobem palavra por palavra, itens de lista em sequência, churrascaria que se abre
+das laterais para a largura toda ao entrar, e colagem desencontrada no mosaico do restaurante.
+
 Cabeçalho transparente que fica sólido ao rolar; fade suave das seções ao entrar na tela;
 zoom leve na foto ao passar o mouse. Tudo desliga com `prefers-reduced-motion`.
 
