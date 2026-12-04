@@ -993,6 +993,10 @@ export const SUBNICHOS: Subnicho[] = [
     noSite: "os móveis com foto, os preços e um botão que já abre o WhatsApp", ondePlaca: " no caixa" },
   { id: "floricultura", ramo: "geral", nome: "Floricultura", tipo: /flor/i, nomeLoja: /floricultura|\bflores\b|\bflora\b/i, quem: "floricultura",
     noSite: "os buquês e arranjos com foto e um botão pra encomendar pelo WhatsApp", ondePlaca: " no caixa" },
+  // "Magazine Elena" (tipo "Loja") abria com mãos pagando no celular: loja de variedades tem prévia própria.
+  { id: "variedades", ramo: "geral", nome: "Variedades", tipo: /variedades|artigos dom[eé]sticos|utens[ií]lios|presentes|\bbazar|magazine/i,
+    nomeLoja: /\bmagazine|\bvariedades|\bbazar\b|\butilidades|\butens[ií]lios|artigos dom[eé]sticos|\bpresentes\b|\btem.?tudo/i, quem: "loja de variedades",
+    noSite: "os produtos com foto, as novidades e um botão que já abre o WhatsApp", ondePlaca: " no caixa" },
 ];
 
 for (const r of [...RAMOS, GERAL]) {

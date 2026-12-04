@@ -129,13 +129,15 @@ const SUPL = "Barão Suplementos Teste";
 const DOG = "Dog House Teste";
 // Caso real de 30/11: o número do Google da manicure é de um escritório de advocacia.
 const MANI = "Manicure Zap Teste";
-for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia"], [5, DENTISTA, "Dentista"], [6, AQUARIO, "Loja de ração"], [7, FRANGO, "Restaurante"], [8, QUEIJO, "Fabricante de queijo"], [9, PIZZA, "Delivery"], [10, PESCA, "Loja de artigos para pesca"], [11, SUPL, "Festas e eventos"], [12, DOG, "Pet Shop"], [13, MANI, "Manicure"]]) {
+// Caso real de 04/12: "Magazine Elena" (tipo "Loja") abriu com mãos pagando no celular. Loja de variedades tem prévia própria.
+const MAGA = "Magazine Teste";
+for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia"], [5, DENTISTA, "Dentista"], [6, AQUARIO, "Loja de ração"], [7, FRANGO, "Restaurante"], [8, QUEIJO, "Fabricante de queijo"], [9, PIZZA, "Delivery"], [10, PESCA, "Loja de artigos para pesca"], [11, SUPL, "Festas e eventos"], [12, DOG, "Pet Shop"], [13, MANI, "Manicure"], [14, MAGA, "Loja"]]) {
   leads.push({
     id: `w552290000000${i}`,
     nome,
     tipo,
     // Cidade só delas: ficam numa tabela própria, sem mexer na paginação das outras.
-    cidade: nome === SUPL || nome === DOG || nome === MANI ? "Cidade Suplemento" : "Cidade de Teste",
+    cidade: nome === SUPL || nome === DOG || nome === MANI || nome === MAGA ? "Cidade Suplemento" : "Cidade de Teste",
     whatsapp: `552290000000${i}`,
     nota: 5,
     avaliacoes: 999990 + i,
@@ -538,6 +540,8 @@ try {
     [PESCA, "Cidade de Teste", "pesca-1.webp"],
     // Suplemento no nome vence o tipo "Festas e eventos" do Google: prévia de farmácia, sem falar de festa.
     [SUPL, "Cidade Suplemento", "farmacia-1.webp"],
+    // Loja de variedades (tipo "Loja" + nome "Magazine"): prévia própria, não a foto de mãos pagando.
+    [MAGA, "Cidade Suplemento", "variedades-1.webp"],
   ]) {
     await p.getByRole("button", { name: loja, exact: true }).click();
     await p.getByRole("dialog").first().getByRole("button", { name: "Mostrar demonstração do site" }).click();

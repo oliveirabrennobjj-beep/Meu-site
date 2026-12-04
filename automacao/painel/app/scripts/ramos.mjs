@@ -21,7 +21,7 @@ const saida = buildSync({
 }).outputFiles[0].text;
 const arquivo = path.join(mkdtempSync(path.join(tmpdir(), "ramos-")), "leads.cjs");
 writeFileSync(arquivo, saida);
-const { ramoDe, ramoSuspeito, numeroDeOutroNegocio } = require(arquivo);
+const { ramoDe, ramoSuspeito, numeroDeOutroNegocio, subnichoDe } = require(arquivo);
 
 // [nome, tipo do Google, ramo esperado]
 const CASOS = [
@@ -81,5 +81,13 @@ assert.equal(
   null,
   "número corrigido destrava",
 );
+
+// Sub-nicho: loja de variedades tem prévia própria (caso Magazine Elena, 04/12)
+const sub = (nome, tipo) => subnichoDe({ nome, tipo })?.id ?? null;
+assert.equal(sub("Magazine Elena", "Loja"), "variedades");
+assert.equal(sub("Bazar Menta Rio", "Loja de variedades"), "variedades");
+assert.equal(sub("Artmanha", "Loja de artigos domésticos"), "variedades");
+assert.equal(sub("Bazar da construção", "Loja de materiais de construção"), null, "bazar de construção continua construção");
+assert.equal(ramoDe({ nome: "Magazine Elena", tipo: "Loja" }).id, "geral");
 
 console.log(`ramos ok: ${CASOS.length} nomes conferidos`);

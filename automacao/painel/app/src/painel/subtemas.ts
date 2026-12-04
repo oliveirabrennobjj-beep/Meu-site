@@ -689,6 +689,15 @@ export const SUBTEMAS: Record<string, SubTema> = {
       ["Wi-Fi", "Em todos os quartos", Wifi], ["Localização", "Perto de tudo", House]],
     sobre: ["Hospedagem", "com cara de casa"], cta: ["Vai viajar?", "Reserve seu quarto pelo WhatsApp."],
   },
+  // Foto 1 vitrine, 2 utilidades, 3 casa e cozinha, 4 cama e banho. Sem preço e sem produto inventado.
+  variedades: {
+    destaques: [["Casa e cozinha", "Pro dia a dia"], ["Novidades", "Chegam toda semana"]],
+    roteiro: "Pertinho de casa", titulo: ["Tudo o que você", "precisa, aqui"],
+    chamada: "Veja o que tem na loja e fale direto pelo WhatsApp.", botao: "Ver a loja",
+    servicos: [["Casa e cozinha", "Utensílios e utilidades", Utensils], ["Cama e banho", "Pra deixar a casa pronta", BedDouble],
+      ["Utilidades", "Limpeza e organização", Package], ["Novidades", "Chegam toda semana", Sparkles]],
+    sobre: ["Variedade", "num lugar só"], cta: ["Procurando alguma coisa?", "Mande o que você precisa e a gente responde pelo WhatsApp."],
+  },
 
 };
 
