@@ -379,6 +379,15 @@ try {
         await p.waitForTimeout(400);
         // Página inteira da prévia (o artigo), não só a parte que cabe na tela.
         await previa.locator("article").screenshot({ path: path.join(saida, `previa-${id.replace("/", "_")}.png`) });
+        // FOTO=1: também gera a foto que vai pro WhatsApp (confere as fontes embutidas).
+        if (process.env.FOTO) {
+          await previa.getByRole("button", { name: "Mandar foto" }).click();
+          const g = previa.getByRole("img", { name: `Foto da prévia do site de ${nomeExtra}` });
+          await g.waitFor({ timeout: 30000 });
+          const s = await g.getAttribute("src");
+          writeFileSync(path.join(saida, `foto-${id.replace("/", "_")}.jpg`), Buffer.from(s.split(",")[1], "base64"));
+          await previa.getByRole("button", { name: "Voltar para a prévia" }).click();
+        }
       }
       assert.deepEqual(cel.erros, []);
       console.log(`Prévias de ${process.env.RAMOS} em ${saida}`);

@@ -96,18 +96,21 @@ export function ModeloCuidado({ lead, t, capa, onCapaErro, ramoNome, cidade, dem
       {/* Serviços */}
       <section className="px-4 pb-12 pt-8">
         <h2 className="px-1 text-[32px] leading-[1.05]" style={display}>Como a gente pode ajudar</h2>
-        <ul className="mt-6 grid grid-cols-2 gap-3">
-          {cartoes.map((c) => {
+        {/* Lista de consultório (uma folha só, linhas finas), no lugar de 4 cartões iguais */}
+        <ul className="mt-6 overflow-hidden rounded-[20px]" style={{ background: t.cartao, boxShadow: `inset 0 0 0 1px ${linha}` }}>
+          {cartoes.map((c, i) => {
             const Icone = c.icone;
             return (
-              <li key={c.nome} className="flex flex-col rounded-[18px] p-4" style={{ background: t.cartao, boxShadow: `inset 0 0 0 1px ${linha}` }}>
-                <span className="grid size-11 place-items-center rounded-full" style={{ background: t.mancha, color: t.destaque }}>
+              <li key={c.nome} className="flex items-center gap-3.5 px-4 py-4" style={i ? { borderTop: `1px solid ${linha}` } : undefined}>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full" style={{ background: t.mancha, color: t.destaque }}>
                   <Icone aria-hidden="true" className="size-5" strokeWidth={1.8} />
                 </span>
-                <span className="mt-4 text-[16px] font-bold leading-tight">{c.nome}</span>
-                <span className="mt-1 flex-1 text-[12.5px] leading-snug" style={{ color: t.suave }}>{c.linha}</span>
-                <button type="button" onClick={agendar} className="mt-3 inline-flex items-center gap-1 self-start text-[12px] font-bold" style={{ color: t.destaque }}>
-                  Saiba mais <ArrowRight aria-hidden="true" className="size-3.5" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[18px] leading-tight" style={display}>{c.nome}</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-snug" style={{ color: t.suave }}>{c.linha}</span>
+                </span>
+                <button type="button" onClick={agendar} aria-label={`Falar sobre ${c.nome}`} className="grid size-9 shrink-0 place-items-center rounded-full" style={{ boxShadow: `inset 0 0 0 1.5px ${t.destaque}`, color: t.destaque }}>
+                  <ArrowRight aria-hidden="true" className="size-4" />
                 </button>
               </li>
             );
