@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { ArrowRight, MapPin, Menu, MessageCircle, Package, Search, ShoppingBag } from "lucide-react";
 import type { Subnicho } from "../leads";
-import { Botao, Diferenciais, Rodape, cartoesDe, fatosBasicos, fotoDe, iniciais, realce, someCartao, enderecoDe, type PropsModelo } from "./partes";
+import { Botao, Diferenciais, Rodape, cartoesDe, fatosBasicos, fotoDe, iniciais, luz, realce, someCartao, enderecoDe, type PropsModelo } from "./partes";
 
 // Mercado, depósito de bebidas, gás e água, açougue, hortifrúti. Base: o site do Depósito do Gordinho
 // (v3 editorial): barra escura no topo, marca em serifa caixa alta, capa em duas fotos, diferenciais
@@ -15,13 +15,14 @@ const LINHA = "#e2ddd3";
 const GRAFITE = "#161412";
 const NAV = ["Início", "Categorias", "Como pedir", "Onde fica"];
 
-/** Bebidas, gás e água usam o dourado do Gordinho; os outros, a cor do próprio tema. */
+/** Mercado, bebidas, gás e água usam o dourado do Gordinho; os outros, a cor do próprio tema. */
 const DOURADOS = ["bebidas", "gasagua"];
+export const douradoDe = (ramo: string, sub: Subnicho | null) => ramo === "mercado" && (!sub || DOURADOS.includes(sub.id));
 
-export function ModeloBebidas({ lead, t, capa, onCapaErro, ramoNome, cidade, demo, sub }: PropsModelo & { sub: Subnicho | null }) {
-  const dourado = !sub || DOURADOS.includes(sub.id);
+export function ModeloBebidas({ lead, t, capa, onCapaErro, ramoNome, cidade, demo, dourado }: PropsModelo & { dourado: boolean }) {
   const ouro = dourado ? "#c9a03d" : t.destaque;
-  const ouroTexto = dourado ? "#86671b" : t.destaque;
+  // Cor clara (amarelo de obra) não dá pra ler no creme: escurece só o texto.
+  const ouroTexto = dourado ? "#86671b" : luz(t.destaque) > 0.4 ? `color-mix(in srgb, ${t.destaque} 55%, #000)` : t.destaque;
   const ouroEscuro = dourado ? "#d9b65a" : realce(t.destaque, 0.3);
   const serif: CSSProperties = { fontFamily: `"Cormorant Garamond", Georgia, serif`, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.01em" };
   const olho = "text-[10.5px] font-bold uppercase tracking-[0.24em]";

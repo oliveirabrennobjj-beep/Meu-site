@@ -1,37 +1,46 @@
 import type { RamoId, Subnicho } from "../leads";
 import type { Tema } from "../Demonstracao";
 import { ESCRITA, PaginaPremium, familiaDe } from "../SitePremium";
-import { ModeloBebidas } from "./ModeloBebidas";
+import { ModeloBarbearia } from "./ModeloBarbearia";
+import { ModeloBebidas, douradoDe } from "./ModeloBebidas";
+import { ModeloCuidado } from "./ModeloCuidado";
 import { ModeloComida } from "./ModeloComida";
 import { ModeloEditorial } from "./ModeloEditorial";
+import { ModeloServico } from "./ModeloServico";
 import { ModeloTreino } from "./ModeloTreino";
 import type { PropsModelo } from "./partes";
 
 // Qual desenho de prévia cada ramo usa. Os ramos que ainda não ganharam modelo próprio
 // continuam no "clássico" (PaginaPremium) até a próxima rodada.
 
-export type Modelo = "comida" | "bebidas" | "treino" | "editorial" | "noite" | "classico";
+export type Modelo = "comida" | "bebidas" | "treino" | "editorial" | "noite" | "barbearia" | "servico" | "cuidado" | "classico";
 
 const COMIDA: RamoId[] = ["acai", "pizzaria", "hamburgueria", "padaria", "restaurante"];
 const TREINO: RamoId[] = ["academia", "crossfit", "luta", "danca", "natacao"];
-const EDITORIAL: RamoId[] = ["moda", "otica", "papelaria", "salao", "pilates", "yoga"];
+const EDITORIAL: RamoId[] = ["moda", "otica", "papelaria", "salao", "pilates", "yoga", "festa", "geral"];
 const NOITE: RamoId[] = ["estetica", "massagem"];
-const SUB_EDITORIAL = ["cosmeticos", "floricultura", "variedades", "moveis", "unhas", "cilios"];
-const SUB_CLASSICO = ["tatuagem", "grafica", "pesca"];
+const SERVICO: RamoId[] = ["oficina", "construcao", "servicos", "lavajato"];
+const CUIDADO: RamoId[] = ["saude", "dentista", "fisioterapia", "pet", "escola", "escritorio", "farmacia"];
+const SUB_EDITORIAL = ["cosmeticos", "floricultura", "variedades", "moveis", "unhas", "cilios", "fotografia"];
 
 export function modeloDe(ramo: RamoId, sub: Subnicho | null): Modelo {
   if (sub) {
     if (COMIDA.includes(sub.ramo)) return "comida";
     if (sub.id === "pousada") return "noite";
     if (SUB_EDITORIAL.includes(sub.id)) return "editorial";
-    if (SUB_CLASSICO.includes(sub.id)) return "classico";
-    if (sub.ramo === "mercado") return "bebidas";
+    if (sub.id === "tatuagem") return "barbearia";
+    if (sub.id === "grafica") return "servico";
+    if (["pesca", "autopecas"].includes(sub.id) || sub.ramo === "mercado") return "bebidas";
   }
   if (COMIDA.includes(ramo)) return "comida";
-  if (ramo === "mercado") return "bebidas";
+  // Loja de material de construção é depósito, não serviço (as subs dela, serralheria etc., são serviço)
+  if (ramo === "mercado" || (ramo === "construcao" && !sub)) return "bebidas";
   if (TREINO.includes(ramo)) return "treino";
   if (EDITORIAL.includes(ramo)) return "editorial";
   if (NOITE.includes(ramo)) return "noite";
+  if (ramo === "barbearia") return "barbearia";
+  if (SERVICO.includes(ramo)) return "servico";
+  if (CUIDADO.includes(ramo)) return "cuidado";
   return "classico";
 }
 
@@ -43,6 +52,12 @@ export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema): str
       return ["Anton", "Fraunces", "Kaushan Script"];
     case "treino":
       return ["Anton"];
+    case "barbearia":
+      return ["Oswald"];
+    case "servico":
+      return ["Bricolage Grotesque"];
+    case "cuidado":
+      return doTema ? [doTema] : [];
     case "bebidas":
     case "editorial":
     case "noite":
@@ -56,10 +71,13 @@ export function Previa(props: PropsModelo & { ramo: RamoId; sub: Subnicho | null
   const { ramo, sub, ...p } = props;
   const modelo = modeloDe(ramo, sub);
   if (modelo === "comida") return <ModeloComida {...p} />;
-  if (modelo === "bebidas") return <ModeloBebidas {...p} sub={sub} />;
+  if (modelo === "bebidas") return <ModeloBebidas {...p} dourado={douradoDe(ramo, sub)} />;
   if (modelo === "treino") return <ModeloTreino {...p} />;
   if (modelo === "editorial" || modelo === "noite") {
     return <ModeloEditorial {...p} noite={modelo === "noite"} hospedagem={sub?.id === "pousada"} />;
   }
+  if (modelo === "barbearia") return <ModeloBarbearia {...p} />;
+  if (modelo === "servico") return <ModeloServico {...p} />;
+  if (modelo === "cuidado") return <ModeloCuidado {...p} />;
   return <PaginaPremium {...p} familia={familiaDe(ramo, sub)} />;
 }
