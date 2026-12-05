@@ -24,6 +24,7 @@ import {
   Hammer,
   HeartPulse,
   IceCreamCone,
+  Image as ImageIcon,
   Leaf,
   Loader2,
   MessageCircle,
@@ -64,12 +65,13 @@ import {
 } from "lucide-react";
 import { RAMOS_ESCOLHA, SUBNICHOS, lugarDe, ramoDe, subnichoDe, type Lead, type RamoId, numeroConversa } from "./leads";
 import { SUBTEMAS } from "./subtemas";
+import { linkPrevia, rotuloRamo } from "./previaLink";
 import { Previa, fontesDaPrevia } from "./previas/modelo";
 
 // Prévia de como ficaria o site da loja, no nível de um site pronto (referência: shots do
 // Pinterest que o Brenno mandou). Só usa o que é verdade (nome, ramo, cidade, nota do Google);
 // fotos são de banco livre (Unsplash e Pexels) por ramo, e produtos, preços e horários ficam como espaço
-// para os da loja. O botão "Mandar foto" gera uma imagem da página para mandar no WhatsApp.
+// para os da loja. "Mandar prévia" manda o link público da prévia no WhatsApp; "Mandar foto" gera uma imagem.
 
 type Servico = [nome: string, linha: string, icone: LucideIcon];
 
@@ -561,7 +563,9 @@ export function Demonstracao({
     return () => window.clearTimeout(timer);
   }, [aviso]);
 
-  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
+  // A mensagem leva o link público da prévia: o cliente abre no celular, sem foto nem print.
+  const textoComLink = `${mensagem}\n${linkPrevia(lead)}`;
+  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(textoComLink)}`;
 
   /** Desenha a página inteira numa foto JPG (sem o botão flutuante). */
   async function gerarFoto() {
@@ -581,7 +585,7 @@ export function Demonstracao({
     if (gerando) return;
     setGerando(true);
     try {
-      const r = await compartilharFoto(await gerarFoto(), arquivo(lead.nome), mensagem);
+      const r = await compartilharFoto(await gerarFoto(), arquivo(lead.nome), textoComLink);
       if (r === "compartilhou") setAviso("Escolha o WhatsApp e a conversa da loja.");
       else if (r !== "cancelou") setFoto(r);
     } catch {
@@ -595,10 +599,8 @@ export function Demonstracao({
   // Capa: a foto da própria loja no Google Maps; se não carregar, a foto do sub-nicho.
   const capa = lead.foto && fotoReal ? `${lead.foto}=w720-h900-k-no` : `img/demo/${t.foto}-1.webp`;
   const ramoDaLoja = ramoDe(lead);
-  // O tipo do Google só aparece quando é do ramo que está na tela.
-  const tipo = lead.tipo?.trim();
   const sub = subnichoDe(lead);
-  const ramo = sub?.nome ?? (tipo && (ramoDaLoja.id === "geral" || ramoDaLoja.tipo.test(tipo)) ? tipo : ramoDaLoja.nome);
+  const ramo = rotuloRamo(lead);
   const demo = (oque: string) => () => setAviso(`No site de verdade, ${oque}`);
 
   return createPortal(
@@ -623,11 +625,20 @@ export function Demonstracao({
           type="button"
           onClick={mandarFoto}
           disabled={gerando}
-          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bjork-fill px-4 text-[13.5px] font-semibold text-[color:var(--blk-accent-fill-ink)] disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-white"
+          aria-label="Mandar foto"
+          title="Mandar foto"
+          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--bjork-surface-active)] disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-[color:var(--bjork-accent)]"
         >
-          {gerando ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
-          {gerando ? "Gerando foto…" : "Mandar foto"}
+          {gerando ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ImageIcon aria-hidden="true" className="size-[18px]" />}
         </button>
+        <a
+          href={linkConversa}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bjork-fill px-4 text-[13.5px] font-semibold text-[color:var(--blk-accent-fill-ink)] focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <Send aria-hidden="true" className="size-4" /> Mandar prévia
+        </a>
       </div>
 
       <label className="flex shrink-0 items-center gap-2.5 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 py-2 text-[13px] text-[color:var(--bjork-text-muted)]">

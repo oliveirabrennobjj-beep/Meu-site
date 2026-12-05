@@ -8,6 +8,7 @@
 #   Best Bull (best-bull)        → https://oliveirabrennobjj-beep.github.io/Meu-site/best-bull/
 #   Barão Classic (barao-suplementos) → https://oliveirabrennobjj-beep.github.io/Meu-site/barao-suplementos/
 #   Prospecção (bn-digital/prospeccao/index.html) → https://oliveirabrennobjj-beep.github.io/Meu-site/prospeccao/
+#   Prévia do painel (automacao/painel/previa + img/demo) → https://oliveirabrennobjj-beep.github.io/Meu-site/previa/
 # Requer, uma vez: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Publicar sites (BN Digital, BR Team e Raio-X)
 
@@ -26,6 +27,8 @@ on:
       - "best-bull/**"
       - "barao-suplementos/**"
       - "bn-digital/prospeccao/index.html"
+      - "automacao/painel/previa/**"
+      - "automacao/painel/img/demo/**"
       - ".github/workflows/publicar-bn-digital.yml"
   workflow_dispatch:
 
@@ -78,6 +81,9 @@ jobs:
           rm -f _site/construtora/README.md _site/construtora/assets/video/LEIA.md
           mkdir -p _site/prospeccao
           cp bn-digital/prospeccao/index.html _site/prospeccao/
+          mkdir -p _site/previa/img
+          cp automacao/painel/previa/index.html _site/previa/
+          cp -r automacao/painel/img/demo _site/previa/img/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

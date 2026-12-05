@@ -740,8 +740,59 @@ try {
   assert.match(srcFoto, /^data:image\/jpeg;base64,/);
   writeFileSync(path.join(saida, "foto-previa.jpg"), Buffer.from(srcFoto.split(",")[1], "base64"));
   await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
+  // Mandar prévia: abre a conversa da loja com a mensagem e o link público da prévia.
+  const hrefPrevia = await demo.getByRole("link", { name: "Mandar prévia" }).getAttribute("href");
+  assert.match(hrefPrevia, /^https:\/\/wa\.me\/55\d{10,11}\?text=/);
+  const textoPrevia = decodeURIComponent(hrefPrevia.split("?text=")[1]);
+  assert.ok(textoPrevia.includes(`site da ${nome}`), textoPrevia);
+  const urlPrevia = textoPrevia.match(/https:\/\/oliveirabrennobjj-beep\.github\.io\/Meu-site\/previa\/\?\S+/)?.[0];
+  assert.ok(urlPrevia, "a mensagem leva o link da prévia");
   await demo.getByRole("button", { name: "Fechar demonstração" }).click();
   await demo.waitFor({ state: "detached" });
+  // A página pública abre com o nome da loja, as fotos do estilo e o botão pra falar com o Brenno.
+  {
+    const pub = await cel.contexto.newPage();
+    const errosPub = [];
+    pub.on("pageerror", (e) => errosPub.push(String(e)));
+    pub.on("console", (m) => m.type() === "error" && errosPub.push(m.text()));
+    await pub.route("**/cdnjs.cloudflare.com/**", (rota) =>
+      rota.fulfill({
+        contentType: "application/javascript",
+        body: rota.request().url().includes("react-dom")
+          ? umd("react-dom", "react-dom.production.min.js")
+          : umd("react", "react.production.min.js"),
+      }),
+    );
+    await pub.route("**/lh3.googleusercontent.com/**", (rota) => rota.abort());
+    await pub.route("https://oliveirabrennobjj-beep.github.io/Meu-site/**", (rota) => {
+      const caminho = new URL(rota.request().url()).pathname.replace("/Meu-site/previa/", "");
+      if (!caminho) return rota.fulfill({ contentType: "text/html", body: readFileSync(path.join(raiz, "../previa/index.html"), "utf8") });
+      if (caminho.startsWith("img/")) {
+        return rota.fulfill({
+          contentType: caminho.endsWith(".woff2") ? "font/woff2" : "image/webp",
+          body: readFileSync(path.join(raiz, "..", caminho)),
+        });
+      }
+      return rota.fulfill({ status: 404, body: "" });
+    });
+    await pub.goto(urlPrevia);
+    await pub.getByText(`Prévia do site · ${nome}`).waitFor();
+    await pub.getByRole("heading", { level: 1 }).waitFor();
+    await pub.locator('img[src*="img/demo/"]').first().waitFor();
+    assert.match(
+      await pub.getByRole("link", { name: "Quero o meu" }).getAttribute("href"),
+      /^https:\/\/wa\.me\/5522997052912\?text=/,
+    );
+    assert.ok(await semTransbordo(pub), "a prévia pública não pode rolar para o lado");
+    await pub.waitForTimeout(400);
+    await pub.screenshot({ path: path.join(saida, "celular-previa-publica.png") });
+    // Link cortado: aviso em vez de página quebrada.
+    await pub.goto("https://oliveirabrennobjj-beep.github.io/Meu-site/previa/?n=");
+    await pub.getByText("Esse link de prévia veio incompleto.").waitFor();
+    // A foto do Google bloqueada no teste cai na foto do estilo, sem erro de página.
+    assert.deepEqual(errosPub.filter((e) => !/googleusercontent|ERR_FAILED/.test(e)), []);
+    await pub.close();
+  }
   const href = await ficha.getByRole("link", { name: "Enviar no WhatsApp" }).getAttribute("href");
   assert.match(href, /^https:\/\/wa\.me\/55\d{10,11}\?text=/);
   // Atalhos da loja: mapa pelo nome, Instagram (perfil ou busca) e WhatsApp sem mensagem.

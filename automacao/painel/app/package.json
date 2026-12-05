@@ -4,7 +4,7 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build && node scripts/montar-artifact.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/montar-artifact.mjs && vite build -c vite.previa.config.ts && node scripts/montar-previa.mjs",
     "teste": "node scripts/ramos.mjs && node scripts/testar.mjs"
   },
   "dependencies": {

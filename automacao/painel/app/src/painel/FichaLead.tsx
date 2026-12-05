@@ -841,7 +841,7 @@ function Conteudo({
 
 /** Vai junto com a foto da prévia: sem preço e sem prometer visita. */
 function textoPrevia(lead: Lead) {
-  return `Fiz uma prévia de como ficaria o site da ${lead.nome}. Dá uma olhada na foto! Se gostar, eu monto a versão completa com as fotos, os produtos e os horários de vocês.`;
+  return `Fiz uma prévia de como ficaria o site da ${lead.nome}. Se gostar, eu monto a versão completa com as fotos, os produtos e os horários de vocês. É só abrir:`;
 }
 
 /** Lembrete curto da abordagem presencial (roteiro completo em bn-digital/prospeccao). */
