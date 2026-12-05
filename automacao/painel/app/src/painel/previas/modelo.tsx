@@ -7,6 +7,7 @@ import { ModeloBebidas, douradoDe } from "./ModeloBebidas";
 import { ModeloCuidado } from "./ModeloCuidado";
 import { ModeloComida } from "./ModeloComida";
 import { ModeloEditorial } from "./ModeloEditorial";
+import { ModeloFeira } from "./ModeloFeira";
 import { ModeloPadaria } from "./ModeloPadaria";
 import { ModeloServico } from "./ModeloServico";
 import { ModeloTreino } from "./ModeloTreino";
@@ -15,7 +16,7 @@ import type { PropsModelo } from "./partes";
 // Qual desenho de prévia cada ramo usa. Os ramos que ainda não ganharam modelo próprio
 // continuam no "clássico" (PaginaPremium) até a próxima rodada.
 
-export type Modelo = "padaria" | "acai" | "comida" | "bebidas" | "treino" | "editorial" | "noite" | "barbearia" | "servico" | "cuidado" | "classico";
+export type Modelo = "feira" | "padaria" | "acai" | "comida" | "bebidas" | "treino" | "editorial" | "noite" | "barbearia" | "servico" | "cuidado" | "classico";
 
 const COMIDA: RamoId[] = ["acai", "pizzaria", "hamburgueria", "padaria", "restaurante"];
 const TREINO: RamoId[] = ["academia", "crossfit", "luta", "danca", "natacao"];
@@ -27,6 +28,7 @@ const SUB_EDITORIAL = ["cosmeticos", "floricultura", "variedades", "moveis", "un
 
 export function modeloDe(ramo: RamoId, sub: Subnicho | null): Modelo {
   if (sub) {
+    if (["hortifruti", "naturais"].includes(sub.id)) return "feira";
     if (sub.ramo === "padaria") return "padaria";
     if (sub.ramo === "acai") return "acai";
     if (COMIDA.includes(sub.ramo)) return "comida";
@@ -56,6 +58,8 @@ export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema): str
   switch (modeloDe(ramo, sub)) {
     case "padaria":
       return ["Fraunces", "Caveat"];
+    case "feira":
+      return ["Outfit"];
     case "acai":
       return ["Outfit", "Yellowtail"];
     case "comida":
@@ -80,11 +84,12 @@ export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema): str
 export function Previa(props: PropsModelo & { ramo: RamoId; sub: Subnicho | null }) {
   const { ramo, sub, ...p } = props;
   const modelo = modeloDe(ramo, sub);
+  if (modelo === "feira") return <ModeloFeira {...p} />;
   if (modelo === "padaria") return <ModeloPadaria {...p} />;
   if (modelo === "acai") return <ModeloAcai {...p} />;
   if (modelo === "comida") return <ModeloComida {...p} />;
   if (modelo === "bebidas") return <ModeloBebidas {...p} dourado={douradoDe(ramo, sub)} />;
-  if (modelo === "treino") return <ModeloTreino {...p} />;
+  if (modelo === "treino") return <ModeloTreino {...p} faixa={ramo === "luta"} />;
   if (modelo === "editorial" || modelo === "noite") {
     return <ModeloEditorial {...p} noite={modelo === "noite"} hospedagem={sub?.id === "pousada"} />;
   }

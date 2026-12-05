@@ -10,7 +10,7 @@ const FUNDO = "#0d0e11";
 const CARTAO = "#16181d";
 const NAV = ["Início", "Modalidades", "Sobre", "Contato"];
 
-export function ModeloTreino({ lead, t, capa, onCapaErro, ramoNome, cidade, demo }: PropsModelo) {
+export function ModeloTreino({ lead, t, capa, onCapaErro, ramoNome, cidade, demo, faixa = false }: PropsModelo & { faixa?: boolean }) {
   const cor = t.destaque;
   const naCor = tintaSobre(cor);
   const corTexto = luz(cor) >= 0.2 ? cor : realce(cor, 0.24);
@@ -49,6 +49,14 @@ export function ModeloTreino({ lead, t, capa, onCapaErro, ramoNome, cidade, demo
             <span className="block">{t.titulo[0].replace(/,$/, "")}</span>
             <span className="block" style={{ color: corTexto }}>{t.titulo[1]}</span>
           </h1>
+          {/* Luta: a faixa preta com a ponta vermelha, como no site do BR Team */}
+          {faixa && (
+            <span aria-hidden="true" className="relative mt-5 block h-[18px] w-full" style={{ background: "#0a0a0a", boxShadow: "inset 0 1px 0 #ffffff1a, inset 0 -1px 0 #ffffff1a" }}>
+              <span className="absolute inset-y-0 right-[8%] flex w-[22%] items-center justify-end gap-[5px] pr-[10%]" style={{ background: "#c81e1e" }}>
+                <span className="h-full w-[5px] bg-white" /><span className="h-full w-[5px] bg-white" />
+              </span>
+            </span>
+          )}
           <p className="mt-4 max-w-[32ch] text-[15px] leading-relaxed" style={{ color: "#ffffffd0" }}>{t.chamada}</p>
           <div className="mt-6 grid gap-2.5">
             <Botao onClick={zap} fundo={cor} cor={naCor} className="w-full justify-between">{t.botao}</Botao>
