@@ -8,7 +8,14 @@ import { Check, Copy, Download, Loader2, MessageCircle, Share2, X } from "lucide
 
 /** Altura máxima da foto, em larguras (tela de celular em pé). */
 const PROPORCAO = 2.1;
-const QUALIDADE = 0.9;
+const QUALIDADE = 0.92;
+/** Nitidez: a densidade da tela do celular (2 a 3). */
+const densidade = () => Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+/**
+ * O clone leva o estilo calculado da página. Com tela mais larga que a página, a margem automática
+ * vira margem fixa e empurra tudo pro lado (a foto saía torta, com a sombra à esquerda).
+ */
+const SEM_MARGEM = { margin: "0", boxShadow: "none" };
 
 export type Foto = { url: string; jpeg: Blob; canvas: HTMLCanvasElement };
 type Downloads = { save: (r: { filename: string; data: Blob }) => Promise<unknown> };
@@ -45,7 +52,7 @@ export async function printDaTela({
 }): Promise<Foto> {
   await Promise.all([...conteudo.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
   await document.fonts.ready;
-  const pr = 2;
+  const pr = densidade();
   const caixa = conteudo.getBoundingClientRect();
   const janela = rolagem.getBoundingClientRect();
   const largura = Math.round(caixa.width);
@@ -62,7 +69,7 @@ export async function printDaTela({
     fontEmbedCSS,
     filter: semFlutuante,
     // A página inteira continua no tamanho dela; o recorte (largura x alto) mostra só o pedaço visível.
-    style: { height: `${Math.round(caixa.height)}px`, marginTop: `-${topo}px` },
+    style: { ...SEM_MARGEM, height: `${Math.round(caixa.height)}px`, marginTop: `-${topo}px` },
   });
   const cima = emCima
     ? await toCanvas(emCima, {
@@ -73,6 +80,7 @@ export async function printDaTela({
         // Sem isso a biblioteca tenta ler as fontes do Google (bloqueado) e enche o console de erro.
         fontEmbedCSS,
         filter: semFlutuante,
+        style: SEM_MARGEM,
       })
     : null;
 
@@ -92,7 +100,7 @@ export async function printDaTela({
 /** Foto de um bloco inteiro e curto (a cena do sistema: notebook e celular). */
 export async function fotoInteira(el: HTMLElement, { fundo, fontEmbedCSS }: { fundo: string; fontEmbedCSS: string }): Promise<Foto> {
   await document.fonts.ready;
-  const canvas = await toCanvas(el, { pixelRatio: 2.5, backgroundColor: fundo, fontEmbedCSS });
+  const canvas = await toCanvas(el, { pixelRatio: Math.max(2.5, densidade()), backgroundColor: fundo, fontEmbedCSS, style: SEM_MARGEM });
   const url = canvas.toDataURL("image/jpeg", QUALIDADE);
   return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
 }

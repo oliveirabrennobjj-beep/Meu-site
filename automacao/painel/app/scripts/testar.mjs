@@ -781,6 +781,31 @@ try {
   await p.screenshot({ path: path.join(saida, "celular-foto-pronta.png") });
   await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
   assert.equal(await demo.getByRole("link", { name: "Mandar prévia" }).count(), 0);
+  // Tela mais larga que a página (460 px, centrada): a foto não pode sair deslocada, com a sombra
+  // à esquerda e o lado direito cortado. O canto esquerdo do topo tem a mesma cor do meio do topo.
+  await p.setViewportSize({ width: 560, height: 915 });
+  await demo.locator("article").evaluate((el) => el.parentElement.scrollTo(0, 0));
+  await demo.getByRole("button", { name: "Mandar foto" }).click();
+  {
+    const larga = demo.getByRole("img", { name: `Foto da prévia do site de ${nome}` });
+    await larga.waitFor({ timeout: 20000 });
+    const [largura, esquerda, meio] = await larga.evaluate(async (img) => {
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const px = (x) => [...ctx.getImageData(x, 4, 1, 1).data.slice(0, 3)];
+      return [img.naturalWidth, px(4), px(Math.round(img.naturalWidth / 2))];
+    });
+    assert.ok(largura >= 460 * 2 && largura <= 460 * 3, `foto da página de 460 px: ${largura}`);
+    const dif = Math.max(...esquerda.map((v, i) => Math.abs(v - meio[i])));
+    assert.ok(dif < 40, `foto torta: canto ${esquerda} x meio ${meio}`);
+    writeFileSync(path.join(saida, "foto-previa-larga.jpg"), Buffer.from((await larga.getAttribute("src")).split(",")[1], "base64"));
+  }
+  await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
+  await p.setViewportSize({ width: 412, height: 915 });
   await demo.getByRole("button", { name: "Fechar demonstração" }).click();
   await demo.waitFor({ state: "detached" });
   // A página pública (não vai mais nas mensagens) continua abrindo pelo endereço.
