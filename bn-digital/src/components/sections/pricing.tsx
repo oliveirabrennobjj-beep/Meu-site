@@ -18,10 +18,22 @@ const planos = [
     mensagem: "Olá! Vim pelo site da BN Digital e quero saber o preço de um cardápio digital.",
   },
   {
-    nome: "Placa NFC",
-    para: "Para receber mais avaliações no Google.",
-    itens: ["Configurada com o link de avaliação do seu negócio", "Versão preta e branca ou azul", "O cliente não precisa baixar aplicativo"],
-    mensagem: "Olá! Vim pelo site da BN Digital e quero saber o preço das placas NFC.",
+    nome: "Placas personalizadas",
+    para: "Para avaliações, Wi-Fi, Pix, cardápio e atendimento.",
+    itens: ["Avaliação no Google, Wi-Fi, pagamento, cardápio ou WhatsApp", "Com a sua logo, as suas cores e o formato que preferir", "O cliente encosta o celular ou lê o QR code"],
+    mensagem: "Olá! Vim pelo site da BN Digital e quero saber o preço das placas personalizadas.",
+  },
+  {
+    nome: "Horário marcado",
+    para: "Para barbearias, salões, clínicas e estúdios.",
+    itens: ["O cliente escolhe o serviço, o profissional e o horário", "Os horários aparecem na sua agenda", "Resumo do mês para você acompanhar"],
+    mensagem: "Olá! Vim pelo site da BN Digital e quero saber o preço do sistema de horário marcado.",
+  },
+  {
+    nome: "Marketing e tráfego pago",
+    para: "Para mais gente chamar no seu WhatsApp.",
+    itens: ["Anúncios no Instagram, Facebook e Google", "Artes e perfil do Instagram organizados", "Relatório simples do que deu resultado"],
+    mensagem: "Olá! Vim pelo site da BN Digital e quero saber o preço de marketing e tráfego pago.",
   },
 ];
 
@@ -40,15 +52,15 @@ export function Pricing() {
           </p>
         </Reveal>
 
-        <ul className="mt-14 grid gap-4 lg:grid-cols-3">
+        <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
           {planos.map((p, i) => (
             <Reveal
               as="li"
               key={p.nome}
               delay={i * 0.08}
-              className="flex flex-col rounded-[var(--radius-tile)] bg-card p-7 text-card-fg md:p-8"
+              className={`flex flex-col rounded-[var(--radius-tile)] bg-card p-7 text-card-fg md:p-8 lg:col-span-2 ${i === 3 ? "lg:col-start-2" : ""}`}
             >
-              <h3 className="display text-[30px]">{p.nome}</h3>
+              <h3 className="display text-[30px] lg:min-h-[2.2em]">{p.nome}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-[#55555e]">{p.para}</p>
 
               <div className="mt-6 border-y border-[#e3e3e8] py-5">
@@ -75,7 +87,7 @@ export function Pricing() {
           ))}
         </ul>
 
-        <p className="mt-8 text-center text-[14px] text-soft">Orçamento sem compromisso. Pode pedir site e placa juntos.</p>
+        <p className="mt-8 text-center text-[14px] text-soft">Orçamento sem compromisso. Dá para pedir site, placa e divulgação juntos. A verba dos anúncios é paga direto à plataforma.</p>
       </div>
     </section>
   );

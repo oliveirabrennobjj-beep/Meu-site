@@ -18,7 +18,7 @@ export function Hero() {
 
       <div className="container-page relative text-center">
         <motion.p className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }}>
-          Sites · Cardápios digitais · Placas NFC
+          Sites · Placas personalizadas · Horário marcado · Marketing
         </motion.p>
         <motion.h1
           className="display mx-auto mt-5 max-w-4xl text-[54px] text-fg sm:text-[72px] md:text-[96px]"
@@ -34,8 +34,8 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.16, ease }}
         >
-          Criamos sites e cardápios digitais com a cara da sua marca, e placas NFC que levam o cliente direto para a
-          avaliação no Google.
+          Criamos sites e cardápios digitais com a cara da sua marca, placas que levam o cliente direto para a avaliação,
+          o Wi-Fi ou o Pix, e cuidamos da divulgação para mais gente chamar no seu WhatsApp.
         </motion.p>
         <motion.div
           className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5"
@@ -44,9 +44,9 @@ export function Hero() {
           transition={{ duration: 0.9, delay: 0.24, ease }}
         >
           <Button asChild size="lg" className="w-full sm:w-auto">
-            <a href={linkWhatsApp(mensagens.geral)} target="_blank" rel="noopener noreferrer">
+            <a href={linkWhatsApp(mensagens.previa)} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon />
-              Pedir orçamento
+              Receber uma prévia no WhatsApp
             </a>
           </Button>
           <Button asChild variant="link" size="lg">
@@ -55,6 +55,14 @@ export function Hero() {
             </a>
           </Button>
         </motion.div>
+        <motion.p
+          className="mt-4 text-[14px] text-soft"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.9, delay: 0.32, ease }}
+        >
+          Montamos uma prévia com o seu negócio e mandamos no WhatsApp, sem compromisso.
+        </motion.p>
       </div>
 
       {/* vitrine: celular com um site + foto real da placa NFC */}

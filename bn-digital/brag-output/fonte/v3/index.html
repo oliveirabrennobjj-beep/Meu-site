@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BN Digital — brag v3</title>
+<style>
+  @font-face { font-family: "PF"; src: url("../../../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; }
+  @font-face { font-family: "PF"; src: url("../../../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; }
+  @font-face { font-family: "IN"; src: url("../../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --blue: #0a66e8; --blue-d: #4da3ff; --ink: #0a0a0f; --soft: #55555e; --soft-d: #a1a1a8; --gold: #c9a35a; --wa: #25d366; }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: "IN", sans-serif; -webkit-font-smoothing: antialiased; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .abs { position: absolute; }
+  .serif { font-family: "PF", serif; font-weight: 800; letter-spacing: -0.025em; line-height: 1.04; }
+  .cx { left: 0; right: 0; text-align: center; }
+  .word { display: inline-block; }
+  .phone { position: absolute; border-radius: 62px; background: #1c1c1e; padding: 14px; box-sizing: border-box;
+           box-shadow: 0 60px 120px -40px rgba(0,0,0,.75), 0 0 0 2px rgba(255,255,255,.14); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 48px; overflow: hidden; background: #000; }
+  .notch { position: absolute; left: 50%; top: 14px; width: 30%; height: 30px; transform: translateX(-50%); border-radius: 20px; background: #000; z-index: 50; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 18px 30px; border-radius: 999px; font-size: 36px; font-weight: 600; }
+  .row { position: absolute; left: 90px; width: 900px; height: 112px; border-radius: 28px; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.12);
+         display: flex; align-items: center; gap: 28px; padding: 0 32px; box-sizing: border-box; color: #fff; }
+  .row .ic { width: 68px; height: 68px; border-radius: 50%; background: rgba(77,163,255,.18); display: grid; place-items: center; flex: none; }
+  .row svg { width: 38px; height: 38px; fill: none; stroke: #7fbaff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .row b { font-size: 40px; font-weight: 800; display: block; }
+  .row span { font-size: 30px; color: var(--soft-d); display: block; margin-top: 2px; }
+  .card { position: absolute; left: 90px; width: 900px; height: 190px; border-radius: 34px; background: #fff; display: flex; align-items: center; gap: 34px; padding: 0 44px; box-sizing: border-box;
+          box-shadow: 0 24px 60px -24px rgba(10,40,100,.35); }
+  .card .ic { width: 96px; height: 96px; border-radius: 50%; background: rgba(10,102,232,.1); display: grid; place-items: center; flex: none; }
+  .card svg { width: 52px; height: 52px; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .card b { font-family: "PF", serif; font-weight: 800; font-size: 56px; color: var(--ink); display: block; letter-spacing: -0.02em; }
+  .card span { font-size: 34px; color: var(--soft); display: block; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. HOOK: as perguntas que o cliente faz -->
+  <section class="scene" id="s1" style="background:#fff">
+    <div class="abs cx serif" style="top:330px; font-size:120px; color:var(--ink); padding:0 60px; line-height:1.12">
+      <div class="q" id="q1">Qual é a senha do <span style="font-style:italic; color:var(--blue)">Wi-Fi?</span></div>
+      <div class="q" id="q2" style="margin-top:34px">Qual é o <span style="font-style:italic; color:var(--blue)">Pix?</span></div>
+      <div class="q" id="q3" style="margin-top:34px">Tem <span style="font-style:italic; color:var(--blue)">cardápio?</span></div>
+    </div>
+    <div class="abs cx" id="s1-a" style="top:1240px; font-size:60px; font-weight:700; color:var(--ink); line-height:1.3">O cliente pergunta.<br><span style="color:var(--blue)">A placa responde.</span></div>
+  </section>
+
+  <!-- 2. REVEAL -->
+  <section class="scene" id="s2" style="background:#000">
+    <div class="abs" style="left:-200px; top:260px; width:1480px; height:1200px; background:radial-gradient(closest-side, rgba(10,102,232,.55), transparent)"></div>
+    <img id="s2-logo" class="abs" src="../../../public/logo-bn-digital.webp" style="left:340px; top:430px; width:400px; height:400px; border-radius:50%; box-shadow:0 40px 120px rgba(10,102,232,.5)">
+    <div class="abs cx serif" id="s2-t" style="top:900px; font-size:104px; color:#fff">Agora a gente faz<br><span style="font-style:italic; color:var(--blue-d)">muito mais.</span></div>
+    <div class="abs cx" id="s2-s" style="top:1260px; font-size:40px; color:var(--soft-d); font-weight:500">Placas · Horário marcado · Marketing</div>
+  </section>
+
+  <!-- 3. PLACAS -->
+  <section class="scene" id="s3" style="background:#000">
+    <div class="abs cx serif" id="s3-t" style="top:150px; font-size:92px; color:#fff">Uma placa pra cada <span style="font-style:italic; color:var(--blue-d)">pergunta.</span></div>
+    <div class="abs" id="s3-photo" style="left:90px; top:390px; width:900px; height:470px; border-radius:40px; overflow:hidden">
+      <img id="s3-img" src="../../../public/nfc/placas-nfc-preta-e-azul.webp" style="width:100%; height:190%; object-fit:cover; margin-top:-24%; transform-origin:50% 50%">
+      <div id="s3-rings"></div>
+    </div>
+    <div class="row" id="r1" style="top:900px"><div class="ic"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div><b>Avaliação no Google</b><span>Abre a página pra avaliar</span></div></div>
+    <div class="row" id="r2" style="top:1030px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div><b>Wi-Fi</b><span>O cliente conecta sozinho</span></div></div>
+    <div class="row" id="r3" style="top:1160px"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div><div><b>Pagamento por Pix</b><span>Abre o Pix do seu negócio</span></div></div>
+    <div class="row" id="r4" style="top:1290px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></div><div><b>Cardápio</b><span>Abre no celular do cliente</span></div></div>
+    <div class="row" id="r5" style="top:1420px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div><div><b>Atendimento</b><span>Abre a conversa no WhatsApp</span></div></div>
+    <div class="abs cx" id="s3-b" style="top:1600px"><span class="chip" style="background:var(--blue); color:#fff; font-size:44px; font-weight:800; padding:28px 52px">Todas com a sua logo e as suas cores</span></div>
+    <div class="abs cx" id="s3-n" style="top:1730px; font-size:30px; color:var(--soft-d)">Encosta o celular ou lê o QR code</div>
+  </section>
+
+  <!-- 4. HORÁRIO MARCADO -->
+  <section class="scene" id="s4" style="background:#0e0c0a">
+    <div class="abs" style="left:-100px; top:-200px; width:1280px; height:900px; background:radial-gradient(closest-side, rgba(201,163,90,.22), transparent)"></div>
+    <div class="abs cx serif" id="s4-t" style="top:150px; font-size:100px; color:#f2ece2">O cliente marca.<br><span style="font-style:italic; color:var(--gold)">Você atende.</span></div>
+    <div class="phone" id="s4-phone" style="left:260px; top:470px; width:560px; height:1036px">
+      <div class="screen" id="s4-screen"><img id="s4-img" src="horario-longo.webp" style="position:absolute; left:0; top:0; width:100%; transform-origin:0 0"><div class="notch"></div></div>
+    </div>
+    <div class="abs cx" style="top:1560px; height:110px">
+      <div class="abs cx serif step4" id="c1" style="font-size:70px; color:#f2ece2">1. Escolhe o serviço</div>
+      <div class="abs cx serif step4" id="c2" style="font-size:70px; color:#f2ece2">2. Escolhe o profissional</div>
+      <div class="abs cx serif step4" id="c3" style="font-size:70px; color:#f2ece2">3. Escolhe dia e hora</div>
+      <div class="abs cx serif step4" id="c4" style="font-size:70px; color:#f2ece2">4. Pronto, <span style="font-style:italic; color:var(--gold)">na sua agenda.</span></div>
+    </div>
+    <div class="abs cx" id="s4-n" style="top:1730px"><span class="chip" style="background:rgba(201,163,90,.16); color:#e8d4a6; font-size:30px">Exemplo de sistema para barbearia</span></div>
+  </section>
+
+  <!-- 5. MARKETING -->
+  <section class="scene" id="s5" style="background:#f2f2f5">
+    <div class="abs cx" id="s5-e" style="top:200px; font-size:32px; font-weight:700; letter-spacing:.14em; color:var(--blue)">MARKETING E TRÁFEGO PAGO</div>
+    <div class="abs cx serif" id="s5-t" style="top:270px; font-size:104px; color:var(--ink); padding:0 70px">Mais gente chamando no seu <span style="font-style:italic; color:var(--blue)">WhatsApp.</span></div>
+    <div class="card" id="k1" style="top:790px"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.5-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.1 0 5.6-2.5 5.6-5.6C22 6 17.5 2 12 2z"/></svg></div><div><b>Vitrine pronta</b><span>Perfil, Google e artes</span></div></div>
+    <div class="card" id="k2" style="top:1010px"><div class="ic"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div><div><b>Anúncio no ar</b><span>Instagram, Facebook e Google</span></div></div>
+    <div class="card" id="k3" style="top:1230px"><div class="ic"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><div><b>Relatório simples</b><span>Quantas pessoas chamaram</span></div></div>
+    <div class="abs cx" id="s5-n" style="top:1490px; font-size:34px; line-height:1.45; color:var(--soft); padding:0 100px">A verba do anúncio é paga direto à plataforma.<br>O trabalho é combinado com você.</div>
+  </section>
+
+  <!-- 6. OUTRO -->
+  <section class="scene" id="s6" style="background:linear-gradient(180deg,#0b3aa8 0%,#06215f 55%,#020a1f 100%)">
+    <div class="abs" style="left:180px; top:-260px; width:720px; height:720px; border-radius:50%; background:radial-gradient(closest-side, rgba(77,163,255,.6), transparent)"></div>
+    <img id="s6-logo" class="abs" src="../../../public/logo-bn-digital.webp" style="left:420px; top:280px; width:240px; height:240px; border-radius:50%; box-shadow:0 0 0 8px rgba(255,255,255,.12)">
+    <div class="abs cx serif" id="s6-title" style="top:590px; font-size:104px; color:#fff; padding:0 60px">Quer ver uma <span style="font-style:italic">prévia</span> do seu negócio?</div>
+    <div class="abs cx" id="s6-sub" style="top:1000px; font-size:42px; line-height:1.4; color:rgba(255,255,255,.85); font-weight:500; padding:0 100px">A gente monta e manda no WhatsApp.<br>Sem compromisso.</div>
+    <div class="abs cx" id="s6-pill" style="top:1190px">
+      <div style="display:inline-flex; align-items:center; gap:26px; background:#fff; color:var(--ink); border-radius:999px; padding:32px 60px; font-size:66px; font-weight:800">
+        <svg viewBox="0 0 24 24" width="72" height="72" fill="#25d366"><use href="#wa"/></svg>(22) 99705-2912
+      </div>
+    </div>
+    <div class="abs cx" id="s6-ig" style="top:1400px; font-size:44px; color:#fff; font-weight:600">@bn_digital__sites_e_nfc</div>
+    <div class="abs cx" id="s6-city" style="top:1480px; font-size:34px; color:rgba(255,255,255,.7)">Casimiro de Abreu · RJ</div>
+  </section>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><defs><path id="wa" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 21.8h-.01a9.9 9.9 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.9 9.9 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.46-4.44 9.9-9.89 9.9zM12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.41A11.82 11.82 0 0 0 12.05 0z"/></defs></svg>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const outBack = (x) => { const c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const inOut = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, x) => a + (b - a) * x;
+
+function sceneOpacity(t, a, b, fi = 0.16, fo = 0.14) {
+  if (t < a || t > b) return 0;
+  return Math.min(fi ? prog(t, a, a + fi) : 1, fo ? 1 - prog(t, b - fo, b) : 1);
+}
+function enter(el, t, at, dur = 0.5, dy = 50, ease = outCubic) {
+  const p = ease(prog(t, at, at + dur));
+  el.style.opacity = clamp(prog(t, at, at + dur * 0.7));
+  el.style.transform = `translateY(${(1 - p) * dy}px)`;
+}
+function win(el, t, a, b, dy = 30) {
+  const pin = outCubic(prog(t, a, a + 0.35)), pout = prog(t, b - 0.22, b);
+  el.style.opacity = Math.min(prog(t, a, a + 0.25), 1 - pout);
+  el.style.transform = `translateY(${(1 - pin) * dy - pout * 20}px)`;
+}
+
+const ringsEl = $("s3-rings");
+for (let i = 0; i < 3; i++) { const r = document.createElement("div"); r.className = "abs";
+  r.style.cssText = "left:calc(50% - 110px); top:calc(50% - 110px); width:220px; height:220px; border-radius:50%; border:6px solid #4da3ff; opacity:0"; ringsEl.appendChild(r); }
+
+const T = { s1: [0, 3.6], s2: [3.6, 6.0], s3: [6.0, 14.0], s4: [14.0, 20.6], s5: [20.6, 25.6], s6: [25.6, 30.0] };
+window.DURATION = 30.0;
+
+window.render = function (t) {
+  // 1. Hook
+  $("s1").style.opacity = sceneOpacity(t, ...T.s1, 0, 0.12);
+  enter($("q1"), t, 0.05, 0.45, 60); enter($("q2"), t, 0.5, 0.45, 60); enter($("q3"), t, 0.95, 0.45, 60);
+  enter($("s1-a"), t, 1.45, 0.5, 40);
+
+  // 2. Reveal
+  $("s2").style.opacity = sceneOpacity(t, ...T.s2);
+  { const p = prog(t, 3.65, 4.3); $("s2-logo").style.opacity = clamp(p * 2); $("s2-logo").style.transform = `scale(${lerp(0.6, 1, outBack(p))})`; }
+  enter($("s2-t"), t, 4.05, 0.5, 40); enter($("s2-s"), t, 4.55, 0.45, 24);
+
+  // 3. Placas
+  $("s3").style.opacity = sceneOpacity(t, ...T.s3);
+  enter($("s3-t"), t, 6.05, 0.5, 40);
+  enter($("s3-photo"), t, 6.2, 0.6, 80);
+  $("s3-img").style.transform = `scale(${lerp(1.0, 1.1, prog(t, 6.2, 14))})`;
+  [...ringsEl.children].forEach((r, i) => { const st = 7.0 + i * 0.5, cyc = (((t - st) % 1.5) + 1.5) % 1.5 / 1.5;
+    r.style.opacity = t > st ? (1 - cyc) * 0.9 : 0; r.style.transform = `scale(${0.5 + cyc * 1.8})`; });
+  ["r1","r2","r3","r4","r5"].forEach((id, i) => enter($(id), t, 6.9 + i * 0.8, 0.45, 50));
+  { const p = prog(t, 11.0, 11.45); $("s3-b").style.opacity = clamp(p * 1.6); $("s3-b").style.transform = `scale(${lerp(0.85, 1, outBack(p))})`; }
+  enter($("s3-n"), t, 11.5, 0.4, 20);
+
+  // 4. Horário marcado
+  $("s4").style.opacity = sceneOpacity(t, ...T.s4);
+  enter($("s4-t"), t, 14.05, 0.5, 40);
+  enter($("s4-phone"), t, 14.2, 0.6, 100);
+  { // a imagem tem 560 px de largura e é mostrada em 532 px (tela do celular)
+    const k = 532 / 560, stops = [[0, 0], [16.3, 0], [16.9, 960], [17.7, 960], [18.2, 1480], [19.0, 1480], [19.5, 2000], [20.6, 2000]];
+    let y = 0; for (let i = 0; i < stops.length - 1; i++) { const [a, ya] = stops[i], [b, yb] = stops[i + 1]; if (t >= a && t <= b) y = lerp(ya, yb, inOut(prog(t, a, b))); if (t > b) y = yb; }
+    $("s4-img").style.width = "532px"; $("s4-img").style.transform = `translateY(${-y}px)`; }
+  win($("c1"), t, 14.9, 16.7); win($("c2"), t, 16.7, 18.1); win($("c3"), t, 18.1, 19.4); win($("c4"), t, 19.4, 20.8);
+  enter($("s4-n"), t, 15.2, 0.4, 20);
+
+  // 5. Marketing
+  $("s5").style.opacity = sceneOpacity(t, ...T.s5);
+  enter($("s5-e"), t, 20.65, 0.4, 16); enter($("s5-t"), t, 20.75, 0.5, 40);
+  enter($("k1"), t, 21.7, 0.5, 60); enter($("k2"), t, 22.5, 0.5, 60); enter($("k3"), t, 23.3, 0.5, 60);
+  enter($("s5-n"), t, 24.1, 0.45, 24);
+
+  // 6. Outro
+  $("s6").style.opacity = sceneOpacity(t, T.s6[0], T.s6[1] + 0.01, 0.18, 0);
+  { const p = prog(t, 25.65, 26.2); $("s6-logo").style.opacity = clamp(p * 2); $("s6-logo").style.transform = `scale(${lerp(0.7, 1, outBack(p))})`; }
+  enter($("s6-title"), t, 25.9, 0.55, 50);
+  enter($("s6-sub"), t, 26.4, 0.45, 30);
+  { const p = prog(t, 26.7, 27.2); $("s6-pill").style.opacity = clamp(p * 1.6); $("s6-pill").style.transform = `scale(${lerp(0.85, 1, outBack(p))})`; }
+  enter($("s6-ig"), t, 26.95, 0.45, 24); enter($("s6-city"), t, 27.1, 0.45, 24);
+};
+
+window.ready = (async () => {
+  for (const f of ['800 100px "PF"', 'italic 800 100px "PF"', '600 40px "IN"']) await document.fonts.load(f);
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  window.render(0);
+  return true;
+})();
+</script>
+</body>
+</html>

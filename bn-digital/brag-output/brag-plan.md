@@ -1,4 +1,32 @@
+# Vídeos "mesa" (04/12)
+
+Referências: TikTok @voscartesnfc (adesivo NFC de cardápio na mesa: sem QR feio, sem papel manchado ou reimpresso, sem aplicativo, cardápio atualizável) e @chamaiibr (mesa com NFC e QR code: cardápio, chamar o garçom, pedir a conta). Só as ideias; nada copiado, sem citar marca de terceiros, sem teste grátis e sem vídeo de prato.
+
+- **A. Cardápio na mesa (19,2 s):** "Cardápio de papel manchado? Reimprimindo todo mês?" (0–3,4) → "Uma placa na mesa resolve." (3,4–6,2) → placa de exemplo com ondas NFC e o cardápio real do X Cocó, "Sem baixar aplicativo · QR code junto, pra qualquer celular" (6,2–12,4) → "Mudou um preço? A placa continua a mesma." (12,4–15,6) → contato (15,6–19,2).
+- **B. O cliente chama, a equipe atende (25,4 s):** "Levantar a mão pra pedir a conta?" (0–3,6) → "A placa na mesa chama por ele." (3,6–6,2) → placa "Mesa 5" de exemplo e WhatsApp do restaurante com 3 mensagens prontas: ver o cardápio, chamar o garçom, pedir a conta (6,2–17,0) → "O cliente pede sem levantar a mão. A equipe vê no WhatsApp." (17–21) → "Quer uma placa por mesa?" e contato (21–25,4).
+
+---
+
 # Brag plan — BN Digital
+
+> Versão 3 (`brag-v3.mp4`, 30 s) mostra só o que entrou no site depois da versão 2: placas, horário marcado, marketing e a prévia. A versão 2 (`brag.mp4`) e a 1 (`brag-v1.mp4`) continuam abaixo.
+
+## Versão 3 — 30 s
+
+Ângulo: as perguntas que o cliente faz no balcão (senha do Wi-Fi, Pix, cardápio) e a placa que responde. Tom: polished, na identidade do site (Playfair Display + Inter, azul #0a66e8), com o dourado do sistema de horário na cena dele.
+
+| # | Tempo | Cena | Texto |
+|---|---|---|---|
+| 1 | 0.0–3.6 | Branco. Três perguntas entram uma a uma | Qual é a senha do *Wi-Fi?* / Qual é o *Pix?* / Tem *cardápio?* / O cliente pergunta. *A placa responde.* |
+| 2 | 3.6–6.0 | Preto. Logo e brilho azul | Agora a gente faz *muito mais.* / Placas · Horário marcado · Marketing |
+| 3 | 6.0–14.0 | Preto. Foto real das placas (preta e azul) com ondas NFC; cinco linhas entram: avaliação, Wi-Fi, Pix, cardápio, atendimento; faixa azul | Uma placa pra cada *pergunta.* / Todas com a sua logo e as suas cores / Encosta o celular ou lê o QR code |
+| 4 | 14.0–20.6 | Escuro com dourado. Celular rolando a tela real do sistema de exemplo (serviço, profissional, dia e hora, resumo) | O cliente marca. *Você atende.* / 1. Escolhe o serviço → 4. Pronto, na sua agenda / Exemplo de sistema para barbearia |
+| 5 | 20.6–25.6 | Cinza-claro. Três cartões entram | Mais gente chamando no seu *WhatsApp.* / Vitrine pronta · Anúncio no ar · Relatório simples / A verba do anúncio é paga direto à plataforma. O trabalho é combinado com você. |
+| 6 | 25.6–30.0 | Azul. Logo, convite, contato parado ~3 s | Quer ver uma *prévia* do seu negócio? / A gente monta e manda no WhatsApp. Sem compromisso. / (22) 99705-2912 · @bn_digital__sites_e_nfc |
+
+Regras de conteúdo: sem depoimento, sem número de resultado e sem promessa de cliente. Os prints do horário marcado são da demonstração com dados de exemplo (a cena avisa). As linhas das placas e do marketing repetem o que o site diz.
+
+---
 
 > Versão 2 (atual, `brag.mp4`) logo abaixo. A versão 1 (`brag-v1.mp4`) está no fim do arquivo.
 

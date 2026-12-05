@@ -123,13 +123,21 @@ const FRANGO = "Frango Assado Teste e Quentinha";
 const QUEIJO = "Ateliê do Queijo Teste";
 const PIZZA = "Gran Pizza Teste";
 const PESCA = "Oficina da Pesca Teste";
-for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia"], [5, DENTISTA, "Dentista"], [6, AQUARIO, "Loja de ração"], [7, FRANGO, "Restaurante"], [8, QUEIJO, "Fabricante de queijo"], [9, PIZZA, "Delivery"], [10, PESCA, "Loja de artigos para pesca"]]) {
+// Caso real de 26/11: "Barão Classic Suplementos" veio do Google como "Festas e eventos" e a mensagem saiu falando de festa.
+const SUPL = "Barão Suplementos Teste";
+// Nome de lanchonete cadastrado como pet shop: a regra não pega, então a ficha avisa e deixa o Brenno trocar.
+const DOG = "Dog House Teste";
+// Caso real de 30/11: o número do Google da manicure é de um escritório de advocacia.
+const MANI = "Manicure Zap Teste";
+// Caso real de 04/12: "Magazine Elena" (tipo "Loja") abriu com mãos pagando no celular. Loja de variedades tem prévia própria.
+const MAGA = "Magazine Teste";
+for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia"], [5, DENTISTA, "Dentista"], [6, AQUARIO, "Loja de ração"], [7, FRANGO, "Restaurante"], [8, QUEIJO, "Fabricante de queijo"], [9, PIZZA, "Delivery"], [10, PESCA, "Loja de artigos para pesca"], [11, SUPL, "Festas e eventos"], [12, DOG, "Pet Shop"], [13, MANI, "Manicure"], [14, MAGA, "Loja"]]) {
   leads.push({
     id: `w552290000000${i}`,
     nome,
     tipo,
     // Cidade só delas: ficam numa tabela própria, sem mexer na paginação das outras.
-    cidade: "Cidade de Teste",
+    cidade: nome === SUPL || nome === DOG || nome === MANI || nome === MAGA ? "Cidade Suplemento" : "Cidade de Teste",
     whatsapp: `552290000000${i}`,
     nota: 5,
     avaliacoes: 999990 + i,
@@ -142,6 +150,7 @@ for (const [i, nome, tipo] of [[3, MASSO, "Salão de beleza"], [4, CT, "Academia
       ? { zap: { nome: "", confere: false, em: "2026-11-20T00:00:00.000Z" }, whatsappInsta: "5522999990077" }
       : {}),
     // Caso Raffus (22/11): número do Google sem WhatsApp Business; o certo estava no Instagram.
+    ...(nome === MANI ? { zap: { nome: "Escritório Teste Advocacia", confere: false, em: "2026-11-20T00:00:00.000Z" } } : {}),
     ...(nome === PESCA
       ? { zap: { nome: "", confere: false, em: "2026-11-20T00:00:00.000Z" }, link: "https://www.instagram.com/pesca_teste/" }
       : {}),
@@ -362,7 +371,7 @@ try {
     // RAMOS=crossfit,pilates troca o estilo da prévia e tira um print de cada (sem gerar a foto).
     if (process.env.RAMOS) {
       // Tela bem alta: a prévia rola dentro do diálogo e o que fica fora da rolagem sai em branco no print.
-      await p.setViewportSize({ width: 412, height: 4200 });
+      await p.setViewportSize({ width: 412, height: 6000 });
       for (const id of process.env.RAMOS.split(",")) {
         await previa.getByLabel("Estilo da prévia").selectOption(id);
         const foto = id.split("/").at(-1);
@@ -370,6 +379,15 @@ try {
         await p.waitForTimeout(400);
         // Página inteira da prévia (o artigo), não só a parte que cabe na tela.
         await previa.locator("article").screenshot({ path: path.join(saida, `previa-${id.replace("/", "_")}.png`) });
+        // FOTO=1: também gera a foto que vai pro WhatsApp (confere as fontes embutidas).
+        if (process.env.FOTO) {
+          await previa.getByRole("button", { name: "Mandar foto" }).click();
+          const g = previa.getByRole("img", { name: `Foto da prévia do site de ${nomeExtra}` });
+          await g.waitFor({ timeout: 30000 });
+          const s = await g.getAttribute("src");
+          writeFileSync(path.join(saida, `foto-${id.replace("/", "_")}.jpg`), Buffer.from(s.split(",")[1], "base64"));
+          await previa.getByRole("button", { name: "Voltar para a prévia" }).click();
+        }
       }
       assert.deepEqual(cel.erros, []);
       console.log(`Prévias de ${process.env.RAMOS} em ${saida}`);
@@ -529,12 +547,17 @@ try {
     [PIZZA, "Cidade de Teste", "pizzaria-1.webp"],
     // "Oficina" no nome de loja de pesca não é mecânica.
     [PESCA, "Cidade de Teste", "pesca-1.webp"],
+    // Suplemento no nome vence o tipo "Festas e eventos" do Google: prévia de farmácia, sem falar de festa.
+    [SUPL, "Cidade Suplemento", "farmacia-1.webp"],
+    // Loja de variedades (tipo "Loja" + nome "Magazine"): prévia própria, não a foto de mãos pagando.
+    [MAGA, "Cidade Suplemento", "variedades-1.webp"],
   ]) {
     await p.getByRole("button", { name: loja, exact: true }).click();
     await p.getByRole("dialog").first().getByRole("button", { name: "Mostrar demonstração do site" }).click();
     const previa = p.getByRole("dialog", { name: `Demonstração do site de ${loja}` });
     await previa.getByText(rotulo).first().waitFor();
     assert.ok((await previa.locator(`img[src$="${foto}"]`).count()) >= 1, `${loja} usa a foto ${foto}`);
+    if (loja === SUPL) await previa.getByText(/farmácia em cidade suplemento/i).first().waitFor();
     if (loja === MASSO) {
       await p.waitForTimeout(500);
       await p.screenshot({ path: path.join(saida, "celular-previa-massagem.png") });
@@ -613,6 +636,36 @@ try {
     await ficha.getByRole("button", { name: "Fechar ficha" }).click();
   }
 
+  // Nome aponta outro ramo: a ficha avisa (sem mudar nada sozinha) e o botão grava o ramo certo.
+  {
+    await p.evaluate(() => (window.__escritas.length = 0));
+    await p.getByRole("button", { name: DOG, exact: true }).click();
+    const ficha = p.getByRole("dialog");
+    await ficha.getByText(/O nome parece de lanchonete e hamburgueria/).waitFor();
+    assert.equal(await p.evaluate(() => window.__escritas.length), 0, "o aviso não grava nada");
+    await ficha.getByRole("button", { name: "Usar lanchonete e hamburgueria" }).click();
+    assert.equal((await p.evaluate(() => window.__escritas)).at(-1).dados.ramo, "hamburgueria");
+    await ficha.getByRole("button", { name: "Fechar ficha" }).click();
+    await p.evaluate(() => (window.__escritas.length = 0));
+  }
+
+  // Número de outro negócio: aviso vermelho, sem botão de enviar até "Mandar mesmo assim"; "Tirar da lista" grava o motivo número de outra pessoa.
+  {
+    await p.evaluate(() => (window.__escritas.length = 0));
+    await p.getByRole("button", { name: MANI, exact: true }).click();
+    const ficha = p.getByRole("dialog");
+    await ficha.getByText(/Esse número é de outro negócio: no WhatsApp, .* aparece como "Escritório Teste Advocacia"/).waitFor();
+    assert.equal(await ficha.getByRole("link", { name: "Enviar no WhatsApp" }).count(), 0, "não oferece enviar antes de liberar");
+    await ficha.getByRole("button", { name: "Mandar mesmo assim" }).click();
+    await ficha.getByRole("link", { name: "Enviar no WhatsApp" }).waitFor();
+    await ficha.getByRole("button", { name: "Tirar da lista", exact: true }).click();
+    const tirada = (await p.evaluate(() => window.__escritas)).at(-1).dados.tirada;
+    assert.equal(tirada.motivo, "numeroErrado");
+    // Tirar abre a próxima loja da lista: fecha a ficha que sobrou.
+    await p.getByRole("dialog").getByRole("button", { name: "Fechar ficha" }).click();
+    await p.evaluate(() => (window.__escritas.length = 0));
+  }
+
   await p.getByRole("radio", { name: "Só Casimiro de Abreu" }).click();
   assert.equal(await p.locator("[data-tabelas] section[aria-labelledby]").count(), 1);
   await p.getByRole("region", { name: "Casimiro de Abreu" }).scrollIntoViewIfNeeded();
@@ -687,8 +740,59 @@ try {
   assert.match(srcFoto, /^data:image\/jpeg;base64,/);
   writeFileSync(path.join(saida, "foto-previa.jpg"), Buffer.from(srcFoto.split(",")[1], "base64"));
   await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
+  // Mandar prévia: abre a conversa da loja com a mensagem e o link público da prévia.
+  const hrefPrevia = await demo.getByRole("link", { name: "Mandar prévia" }).getAttribute("href");
+  assert.match(hrefPrevia, /^https:\/\/wa\.me\/55\d{10,11}\?text=/);
+  const textoPrevia = decodeURIComponent(hrefPrevia.split("?text=")[1]);
+  assert.ok(textoPrevia.includes(`site da ${nome}`), textoPrevia);
+  const urlPrevia = textoPrevia.match(/https:\/\/oliveirabrennobjj-beep\.github\.io\/Meu-site\/previa\/\?\S+/)?.[0];
+  assert.ok(urlPrevia, "a mensagem leva o link da prévia");
   await demo.getByRole("button", { name: "Fechar demonstração" }).click();
   await demo.waitFor({ state: "detached" });
+  // A página pública abre com o nome da loja, as fotos do estilo e o botão pra falar com o Brenno.
+  {
+    const pub = await cel.contexto.newPage();
+    const errosPub = [];
+    pub.on("pageerror", (e) => errosPub.push(String(e)));
+    pub.on("console", (m) => m.type() === "error" && errosPub.push(m.text()));
+    await pub.route("**/cdnjs.cloudflare.com/**", (rota) =>
+      rota.fulfill({
+        contentType: "application/javascript",
+        body: rota.request().url().includes("react-dom")
+          ? umd("react-dom", "react-dom.production.min.js")
+          : umd("react", "react.production.min.js"),
+      }),
+    );
+    await pub.route("**/lh3.googleusercontent.com/**", (rota) => rota.abort());
+    await pub.route("https://oliveirabrennobjj-beep.github.io/Meu-site/**", (rota) => {
+      const caminho = new URL(rota.request().url()).pathname.replace("/Meu-site/previa/", "");
+      if (!caminho) return rota.fulfill({ contentType: "text/html", body: readFileSync(path.join(raiz, "../previa/index.html"), "utf8") });
+      if (caminho.startsWith("img/")) {
+        return rota.fulfill({
+          contentType: caminho.endsWith(".woff2") ? "font/woff2" : "image/webp",
+          body: readFileSync(path.join(raiz, "..", caminho)),
+        });
+      }
+      return rota.fulfill({ status: 404, body: "" });
+    });
+    await pub.goto(urlPrevia);
+    await pub.getByText(`Prévia do site · ${nome}`).waitFor();
+    await pub.getByRole("heading", { level: 1 }).waitFor();
+    await pub.locator('img[src*="img/demo/"]').first().waitFor();
+    assert.match(
+      await pub.getByRole("link", { name: "Quero o meu" }).getAttribute("href"),
+      /^https:\/\/wa\.me\/5522997052912\?text=/,
+    );
+    assert.ok(await semTransbordo(pub), "a prévia pública não pode rolar para o lado");
+    await pub.waitForTimeout(400);
+    await pub.screenshot({ path: path.join(saida, "celular-previa-publica.png") });
+    // Link cortado: aviso em vez de página quebrada.
+    await pub.goto("https://oliveirabrennobjj-beep.github.io/Meu-site/previa/?n=");
+    await pub.getByText("Esse link de prévia veio incompleto.").waitFor();
+    // A foto do Google bloqueada no teste cai na foto do estilo, sem erro de página.
+    assert.deepEqual(errosPub.filter((e) => !/googleusercontent|ERR_FAILED/.test(e)), []);
+    await pub.close();
+  }
   const href = await ficha.getByRole("link", { name: "Enviar no WhatsApp" }).getAttribute("href");
   assert.match(href, /^https:\/\/wa\.me\/55\d{10,11}\?text=/);
   // Atalhos da loja: mapa pelo nome, Instagram (perfil ou busca) e WhatsApp sem mensagem.

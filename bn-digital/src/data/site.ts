@@ -17,6 +17,10 @@ export const mensagens = {
   geral: "Olá! Vim pelo site da BN Digital e quero um orçamento.",
   site: "Olá! Vim pelo site da BN Digital e quero um orçamento de site / cardápio digital.",
   nfc: "Olá! Vim pelo site da BN Digital e quero saber das placas NFC para avaliações no Google.",
+  placas: "Olá! Vim pelo site da BN Digital e quero saber das placas personalizadas (avaliação, Wi-Fi, pagamento, cardápio ou atendimento).",
+  agenda: "Olá! Vim pelo site da BN Digital e quero saber do sistema de horário marcado.",
+  marketing: "Olá! Vim pelo site da BN Digital e quero saber de marketing e tráfego pago para o meu negócio.",
+  previa: "Olá! Vim pelo site da BN Digital e quero receber uma prévia de como ficaria o site do meu negócio.",
 };
 
 export const linkInstagram = `https://www.instagram.com/${empresa.instagram}/`;

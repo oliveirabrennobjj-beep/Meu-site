@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { ArrowRight, Clock, Instagram, Leaf, MapPin, Menu, MessageCircle, ShieldCheck, Star, type LucideIcon } from "lucide-react";
 import { enderecoCurto, fmtInt, type Lead, type RamoId, type Subnicho } from "./leads";
 import type { Tema } from "./Demonstracao";
+import { realce } from "./previas/partes";
 
 // Prévia no nível de site profissional (referências do Brenno: "Tasty Bites" para comida e a loja de
 // cosméticos do vídeo de 20/11 para varejo). Três famílias com a mesma espinha:
@@ -40,29 +41,6 @@ const ROTULOS: Record<Familia, { aviso: string; nav: string[]; olho: string; tit
 };
 
 export const ESCRITA: Record<Familia, string> = { comida: "Kaushan Script", loja: "Yellowtail", servico: "Yellowtail" };
-
-/** Luminância relativa de uma cor #rrggbb (0 = preto, 1 = branco). */
-function luz(cor: string): number {
-  const m = /^#([0-9a-f]{6})/i.exec(cor);
-  if (!m) return 1;
-  const [r, g, b] = [0, 2, 4].map((i) => {
-    const c = parseInt(m[1].slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** Clareia a cor só o necessário pra ler bem sobre fundo quase preto (contraste perto de 5:1). */
-function realce(cor: string): string {
-  const m = /^#([0-9a-f]{6})/i.exec(cor);
-  if (!m) return cor;
-  const rgb = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
-  for (let p = 0; p <= 0.9; p += 0.05) {
-    const hex = `#${rgb.map((c) => Math.round(c + (255 - c) * p).toString(16).padStart(2, "0")).join("")}`;
-    if (luz(hex) >= 0.22) return hex;
-  }
-  return "#ffffff";
-}
 
 export function PaginaPremium({
   lead, t, familia, capa, onCapaErro, ramoNome, cidade, demo,

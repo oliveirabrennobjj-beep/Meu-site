@@ -53,7 +53,9 @@ import {
   numeroDaLoja,
   numeroVisivel,
   zapDoLink,
+  numeroDeOutroNegocio,
   ramoDe,
+  ramoSuspeito,
   recebeuPedidoDeVisita,
   textoCorrecao,
   fmtInt,
@@ -107,15 +109,19 @@ function DonoDoCnpj({ lead }: { lead: Lead }) {
 function ConferenciaZap({
   lead,
   onSalvar,
+  onTirar,
   avisar,
 }: {
   lead: Lead;
   onSalvar: (id: string, mudanca: Partial<Lead>) => void;
+  onTirar: () => void;
   avisar: (texto: string) => void;
 }) {
   const [corrigindo, setCorrigindo] = useState(false);
   const [digitado, setDigitado] = useState("");
   const situacao = situacaoZap(lead);
+  /** O nome da conta do WhatsApp é de outro tipo de negócio: não é "confira", é "não mande". */
+  const outro = numeroDeOutroNegocio(lead);
   const numero = numeroVisivel(numeroDaLoja(lead));
   const nome = lead.zap?.nome ?? "";
   const duvida = situacao === "outroNome" || situacao === "semBusiness";
@@ -136,6 +142,13 @@ function ConferenciaZap({
                   ? `${numero} é o WhatsApp que a própria loja põe na ficha do Google.`
                   : `${numero} está no cadastro do CNPJ da loja.`,
             ] as const)
+          : situacao === "outroNome" && outro
+            ? ([
+                "var(--blk-error)",
+                "var(--blk-error-soft)",
+                TriangleAlert,
+                `Esse número é de outro negócio: no WhatsApp, ${numero} aparece como "${nome}" (${outro.nome.toLowerCase()}). A mensagem de ${ramoDe(lead).nome.toLowerCase()} iria pra pessoa errada.`,
+              ] as const)
           : situacao === "outroNome"
             ? ([
                 "var(--blk-warning)",
@@ -181,6 +194,11 @@ function ConferenciaZap({
             <Pencil aria-hidden="true" />
             {situacao === "corrigido" ? "Trocar número" : "Corrigir número"}
           </BlockButton>
+          {outro && (
+            <BlockButton variant="secondary" size="sm" onClick={onTirar}>
+              Tirar da lista
+            </BlockButton>
+          )}
           {situacao === "corrigido" && (
             <BlockButton
               variant="ghost"
@@ -350,6 +368,9 @@ function Conteudo({
   const [escolhida, setOferta] = useState<Oferta>(() => ofertaInicial(lead));
   const [demo, setDemo] = useState(false);
   const [verSistema, setVerSistema] = useState(false);
+  // Número de outro negócio: os botões de enviar só aparecem depois de "Mandar mesmo assim" (vale só nesta abertura da ficha).
+  const [liberado, setLiberado] = useState(false);
+  const bloqueado = numeroDeOutroNegocio(lead) !== null && !liberado;
   // Fora de Casimiro a oferta é o site; nos ramos com sistema, também o sistema.
   const agendaOk = sistemaDe(lead) !== null;
   const sis = textosSistema(lead);
@@ -428,6 +449,7 @@ function Conteudo({
   };
 
   const ramo = ramoDe(lead);
+  const suspeito = ramoSuspeito(lead);
   /** "ramo" escolhido na ficha (sub-nicho volta a ser detectado) ou, na prévia, "ramo/sub-nicho" e "ramo" puro (estilo geral). */
   const mudarRamo = (valor: string, daPrevia = false) => {
     const [id, subId] = valor.split("/");
@@ -439,7 +461,14 @@ function Conteudo({
       ramo: novoRamo.id,
       subnicho,
       // O tipo do Google fica quando já é desse ramo (ex.: "Muay Thai" numa academia de luta).
-      ...(novoRamo.id === "geral" || novoRamo.tipo.test(lead.tipo ?? "") ? {} : { tipo: novoRamo.nome }),
+      // Voltar pro "geral" limpa o tipo que o próprio painel pôs ao trocar de estilo antes (senão o rótulo fica do estilo velho).
+      ...(novoRamo.id === "geral"
+        ? RAMOS.some((r) => r.id !== "geral" && r.nome === lead.tipo)
+          ? { tipo: "" }
+          : {}
+        : novoRamo.tipo.test(lead.tipo ?? "")
+          ? {}
+          : { tipo: novoRamo.nome }),
     });
     const sub = SUBNICHOS.find((x) => x.id === subId);
     avisar(`${lead.nome}: ${(sub?.nome ?? novoRamo.opcao ?? novoRamo.nome).toLowerCase()}`);
@@ -508,7 +537,7 @@ function Conteudo({
           )}
         </dl>
 
-        <ConferenciaZap lead={lead} onSalvar={onSalvar} avisar={avisar} />
+        <ConferenciaZap lead={lead} onSalvar={onSalvar} onTirar={() => tirar("numeroErrado")} avisar={avisar} />
 
         {tirada && (
           <div className="flex flex-col gap-2 rounded-[12px] border border-[color:var(--bjork-border-strong)] bg-[var(--bjork-surface)] p-3">
@@ -569,6 +598,21 @@ function Conteudo({
             ))}
           </select>
         </label>
+
+        {suspeito && (
+          <div
+            role="note"
+            className="-mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[12px] border border-[color:var(--bjork-border-strong)] bg-[var(--bjork-accent-soft)] px-3 py-2.5"
+          >
+            <p className="text-[13px] leading-snug">
+              O nome parece de <strong>{(suspeito.opcao ?? suspeito.nome).toLowerCase()}</strong>, mas o Google cadastrou
+              como {ramo.nome.toLowerCase()}.
+            </p>
+            <button type="button" onClick={() => mudarRamo(suspeito.id)} className={buttonClass("secondary", "sm")}>
+              Usar {(suspeito.opcao ?? suspeito.nome).toLowerCase()}
+            </button>
+          </div>
+        )}
 
         {ehCasimiro(lead) && (
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -664,6 +708,13 @@ function Conteudo({
               </p>
             )}
             {comDono && <DonoDoCnpj lead={lead} />}
+            {bloqueado ? (
+              <BlockButton size="lg" variant="secondary" className="w-full" onClick={() => setLiberado(true)}>
+                <TriangleAlert aria-hidden="true" style={{ color: "var(--blk-error)" }} />
+                Mandar mesmo assim
+              </BlockButton>
+            ) : (
+              <>
             {celularDono && (
               <a
                 href={linkWhatsApp(lead, mensagem, celularDono)}
@@ -690,6 +741,8 @@ function Conteudo({
               <Send aria-hidden="true" />
               {celularDono ? "Mandar pra loja" : enviada ? "Enviar de novo" : "Enviar no WhatsApp"}
             </a>
+              </>
+            )}
             <div className="flex flex-wrap gap-2">
               {daqui && !enviada && (
                 <BlockButton
@@ -788,7 +841,7 @@ function Conteudo({
 
 /** Vai junto com a foto da prévia: sem preço e sem prometer visita. */
 function textoPrevia(lead: Lead) {
-  return `Fiz uma prévia de como ficaria o site da ${lead.nome}. Dá uma olhada na foto! Se gostar, eu monto a versão completa com as fotos, os produtos e os horários de vocês.`;
+  return `Fiz uma prévia de como ficaria o site da ${lead.nome}. Se gostar, eu monto a versão completa com as fotos, os produtos e os horários de vocês. É só abrir:`;
 }
 
 /** Lembrete curto da abordagem presencial (roteiro completo em bn-digital/prospeccao). */

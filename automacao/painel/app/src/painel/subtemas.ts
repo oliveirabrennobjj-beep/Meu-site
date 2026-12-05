@@ -677,17 +677,26 @@ export const SUBTEMAS: Record<string, SubTema> = {
     destaques: [["Maquiagem", "As marcas que você ama"], ["Esmaltes", "Cores da estação"]],
     roteiro: "Pra se cuidar", titulo: ["Beleza em tudo", "que você usa"],
     chamada: "Veja as novidades e peça pelo WhatsApp.", botao: "Ver novidades",
-    servicos: [["Maquiagem", "Base, batom e mais", Palette], ["Cabelo", "Shampoo e tratamento", Sparkles],
+    servicos: [["Maquiagem", "Base, batom e mais", Palette], ["Unhas", "Esmaltes e cuidados", Sparkles],
       ["Perfumes", "Pra todos os gostos", Gem], ["Entrega", "Combine pelo WhatsApp", Truck]],
     sobre: ["Atendimento", "que entende de beleza"], cta: ["Gostou de algum produto?", "Mande o print que a gente separa."],
   },
   pousada: {
-    destaques: [["Área de lazer", "Piscina e jardim"], ["Quartos", "Limpos e confortáveis"]],
-    roteiro: "Bem-vindo", titulo: ["Seu descanso", "perto do mar"],
+    destaques: [["Área comum", "Pra descansar"], ["Quartos", "Veja as opções"]],
+    roteiro: "Bem-vindo", titulo: ["Seu descanso", "começa aqui"],
     chamada: "Veja os quartos e reserve pelo WhatsApp.", botao: "Reservar",
-    servicos: [["Quartos", "Casal e família", BedDouble], ["Café da manhã", "Incluso", Coffee],
-      ["Wi-Fi", "Em todos os quartos", Wifi], ["Localização", "Perto de tudo", House]],
+    servicos: [["Quartos", "Veja as opções", BedDouble], ["Café da manhã", "Pergunte pelo WhatsApp", Coffee],
+      ["Comodidades", "O que tem na pousada", Wifi], ["Localização", "Como chegar", House]],
     sobre: ["Hospedagem", "com cara de casa"], cta: ["Vai viajar?", "Reserve seu quarto pelo WhatsApp."],
+  },
+  // Foto 1 vitrine, 2 utilidades, 3 casa e cozinha, 4 cama e banho. Sem preço e sem produto inventado.
+  variedades: {
+    destaques: [["Casa e cozinha", "Pro dia a dia"], ["Novidades", "Chegam toda semana"]],
+    roteiro: "Pertinho de casa", titulo: ["Tudo o que você", "precisa, aqui"],
+    chamada: "Veja o que tem na loja e fale direto pelo WhatsApp.", botao: "Ver a loja",
+    servicos: [["Casa e cozinha", "Utensílios e utilidades", Utensils], ["Cama e banho", "Pra deixar a casa pronta", BedDouble],
+      ["Utilidades", "Limpeza e organização", Package], ["Novidades", "Chegam toda semana", Sparkles]],
+    sobre: ["Variedade", "num lugar só"], cta: ["Procurando alguma coisa?", "Mande o que você precisa e a gente responde pelo WhatsApp."],
   },
 
 };
