@@ -1,11 +1,13 @@
 import type { RamoId, Subnicho } from "../leads";
 import type { Tema } from "../Demonstracao";
 import { ESCRITA, PaginaPremium, familiaDe } from "../SitePremium";
+import { ModeloAcai } from "./ModeloAcai";
 import { ModeloBarbearia } from "./ModeloBarbearia";
 import { ModeloBebidas, douradoDe } from "./ModeloBebidas";
 import { ModeloCuidado } from "./ModeloCuidado";
 import { ModeloComida } from "./ModeloComida";
 import { ModeloEditorial } from "./ModeloEditorial";
+import { ModeloPadaria } from "./ModeloPadaria";
 import { ModeloServico } from "./ModeloServico";
 import { ModeloTreino } from "./ModeloTreino";
 import type { PropsModelo } from "./partes";
@@ -13,7 +15,7 @@ import type { PropsModelo } from "./partes";
 // Qual desenho de prévia cada ramo usa. Os ramos que ainda não ganharam modelo próprio
 // continuam no "clássico" (PaginaPremium) até a próxima rodada.
 
-export type Modelo = "comida" | "bebidas" | "treino" | "editorial" | "noite" | "barbearia" | "servico" | "cuidado" | "classico";
+export type Modelo = "padaria" | "acai" | "comida" | "bebidas" | "treino" | "editorial" | "noite" | "barbearia" | "servico" | "cuidado" | "classico";
 
 const COMIDA: RamoId[] = ["acai", "pizzaria", "hamburgueria", "padaria", "restaurante"];
 const TREINO: RamoId[] = ["academia", "crossfit", "luta", "danca", "natacao"];
@@ -25,6 +27,8 @@ const SUB_EDITORIAL = ["cosmeticos", "floricultura", "variedades", "moveis", "un
 
 export function modeloDe(ramo: RamoId, sub: Subnicho | null): Modelo {
   if (sub) {
+    if (sub.ramo === "padaria") return "padaria";
+    if (sub.ramo === "acai") return "acai";
     if (COMIDA.includes(sub.ramo)) return "comida";
     if (sub.id === "pousada") return "noite";
     if (SUB_EDITORIAL.includes(sub.id)) return "editorial";
@@ -32,6 +36,8 @@ export function modeloDe(ramo: RamoId, sub: Subnicho | null): Modelo {
     if (sub.id === "grafica") return "servico";
     if (["pesca", "autopecas"].includes(sub.id) || sub.ramo === "mercado") return "bebidas";
   }
+  if (ramo === "padaria") return "padaria";
+  if (ramo === "acai") return "acai";
   if (COMIDA.includes(ramo)) return "comida";
   // Loja de material de construção é depósito, não serviço (as subs dela, serralheria etc., são serviço)
   if (ramo === "mercado" || (ramo === "construcao" && !sub)) return "bebidas";
@@ -48,6 +54,10 @@ export function modeloDe(ramo: RamoId, sub: Subnicho | null): Modelo {
 export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema): string[] {
   const doTema = /"([^"]+)"/.exec(t.fonte)?.[1];
   switch (modeloDe(ramo, sub)) {
+    case "padaria":
+      return ["Fraunces", "Caveat"];
+    case "acai":
+      return ["Outfit", "Yellowtail"];
     case "comida":
       return ["Anton", "Fraunces", "Kaushan Script"];
     case "treino":
@@ -70,6 +80,8 @@ export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema): str
 export function Previa(props: PropsModelo & { ramo: RamoId; sub: Subnicho | null }) {
   const { ramo, sub, ...p } = props;
   const modelo = modeloDe(ramo, sub);
+  if (modelo === "padaria") return <ModeloPadaria {...p} />;
+  if (modelo === "acai") return <ModeloAcai {...p} />;
   if (modelo === "comida") return <ModeloComida {...p} />;
   if (modelo === "bebidas") return <ModeloBebidas {...p} dourado={douradoDe(ramo, sub)} />;
   if (modelo === "treino") return <ModeloTreino {...p} />;

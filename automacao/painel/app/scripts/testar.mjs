@@ -371,7 +371,7 @@ try {
     // RAMOS=crossfit,pilates troca o estilo da prévia e tira um print de cada (sem gerar a foto).
     if (process.env.RAMOS) {
       // Tela bem alta: a prévia rola dentro do diálogo e o que fica fora da rolagem sai em branco no print.
-      await p.setViewportSize({ width: 412, height: 4200 });
+      await p.setViewportSize({ width: 412, height: 6000 });
       for (const id of process.env.RAMOS.split(",")) {
         await previa.getByLabel("Estilo da prévia").selectOption(id);
         const foto = id.split("/").at(-1);
