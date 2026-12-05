@@ -34,7 +34,7 @@ function PreviaPublica() {
 
   const { lead, cidade, rotulo } = loja;
   const t = temaDe(lead);
-  const capa = lead.foto && fotoReal ? `${lead.foto}=w720-h900-k-no` : `img/demo/${t.foto}-1.webp`;
+  const capa = lead.foto && fotoReal ? `${lead.foto}=w1200-h1500-k-no` : `img/demo/${t.foto}-1.webp`;
   const demo = (oque: string) => () => setAviso(`No site de verdade, ${oque}`);
   const quero = `https://wa.me/${WHATSAPP_BN}?text=${encodeURIComponent(`Oi, Brenno! Vi a prévia do site pra ${lead.nome} e quero saber mais.`)}`;
 

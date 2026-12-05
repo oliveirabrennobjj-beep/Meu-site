@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Activity,
@@ -37,11 +37,13 @@ import {
   Ruler,
   ScanFace,
   Scissors,
+  Monitor,
   Send,
   ShieldCheck,
   Shirt,
   ShoppingBag,
   ShoppingCart,
+  Smartphone,
   Smile,
   Sparkles,
   SprayCan,
@@ -64,7 +66,7 @@ import {
 import { RAMOS_ESCOLHA, SUBNICHOS, lugarDe, ramoDe, subnichoDe, type Lead, type RamoId, numeroConversa } from "./leads";
 import { SUBTEMAS } from "./subtemas";
 import { rotuloRamo } from "./previaLink";
-import { TelaDaFoto, printDaTela, useMandarFoto } from "./fotoDaTela";
+import { TelaDaFoto, fotoDaPagina, printDaTela, useMandarFoto } from "./fotoDaTela";
 import { Previa, fontesDaPrevia } from "./previas/modelo";
 
 // Prévia de como ficaria o site da loja, no nível de um site pronto (referência: shots do
@@ -494,7 +496,22 @@ export async function cssDasFontes(familias: string[]) {
   }
 }
 
-/** Tela cheia com a prévia do site; "Mandar foto" manda o print do que está na tela. */
+/** Largura da versão de computador da prévia (os modelos mudam de desenho a partir de 1024 px). */
+export const LARGURA_PC = 1280;
+type Modo = "pc" | "cel";
+const CHAVE_MODO = "painel.previa.modo";
+function lerModo(): Modo {
+  try {
+    return localStorage.getItem(CHAVE_MODO) === "cel" ? "cel" : "pc";
+  } catch {
+    return "pc";
+  }
+}
+
+/**
+ * Tela cheia com a prévia do site, no computador (padrão: chama mais atenção, como os sites do
+ * Pinterest) ou no celular. "Mandar foto" manda a página inteira do computador ou o print do celular.
+ */
 export function Demonstracao({
   lead,
   onFechar,
@@ -513,6 +530,33 @@ export function Demonstracao({
   const rolagem = useRef<HTMLDivElement>(null);
   const [aviso, setAviso] = useState("");
   const { gerando, foto, mandar, fecharFoto } = useMandarFoto(setAviso);
+  const [modo, setModoNaTela] = useState<Modo>(lerModo);
+  const pc = modo === "pc";
+  const setModo = (m: Modo) => {
+    setModoNaTela(m);
+    try {
+      localStorage.setItem(CHAVE_MODO, m);
+    } catch {
+      /* sem armazenamento: só não lembra */
+    }
+  };
+  // No computador a página tem 1280 px e aparece reduzida para caber na tela.
+  const [escala, setEscala] = useState(1);
+  const [alturaPc, setAlturaPc] = useState(0);
+  useLayoutEffect(() => {
+    const r = rolagem.current;
+    const a = pagina.current;
+    if (!pc || !r || !a) return;
+    const medir = () => {
+      setEscala(Math.min(1, r.clientWidth / LARGURA_PC));
+      setAlturaPc(a.offsetHeight);
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(r);
+    obs.observe(a);
+    return () => obs.disconnect();
+  }, [pc]);
 
   useEffect(() => {
     fechar.current?.focus();
@@ -526,20 +570,18 @@ export function Demonstracao({
     return () => window.clearTimeout(timer);
   }, [aviso]);
 
-  /** Print do pedaço da prévia que está na tela (sem o botão flutuante). */
+  /** Computador: a página inteira. Celular: o pedaço que está na tela (sem o botão flutuante). */
   const mandarFoto = () =>
-    mandar(async () =>
-      printDaTela({
-        conteudo: pagina.current!,
-        rolagem: rolagem.current!,
-        fundo: t.fundo,
-        fontEmbedCSS: await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t)]),
-      }),
-    );
+    mandar(async () => {
+      const fontEmbedCSS = await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t)]);
+      return pc
+        ? fotoDaPagina(pagina.current!, { largura: LARGURA_PC, fundo: t.fundo, fontEmbedCSS })
+        : printDaTela({ conteudo: pagina.current!, rolagem: rolagem.current!, fundo: t.fundo, fontEmbedCSS });
+    });
 
   const cidade = lugarDe(lead);
   // Capa: a foto da própria loja no Google Maps; se não carregar, a foto do sub-nicho.
-  const capa = lead.foto && fotoReal ? `${lead.foto}=w720-h900-k-no` : `img/demo/${t.foto}-1.webp`;
+  const capa = lead.foto && fotoReal ? `${lead.foto}=w1200-h1500-k-no` : `img/demo/${t.foto}-1.webp`;
   const ramoDaLoja = ramoDe(lead);
   const sub = subnichoDe(lead);
   const ramo = rotuloRamo(lead);
@@ -600,12 +642,38 @@ export function Demonstracao({
           })}
         </select>
       </label>
+      <div role="group" aria-label="Ver a prévia como" className="flex shrink-0 gap-1.5 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 py-2">
+        {(
+          [
+            ["pc", "Computador", Monitor],
+            ["cel", "Celular", Smartphone],
+          ] as const
+        ).map(([id, nome, Icone]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={modo === id}
+            onClick={() => setModo(id)}
+            className={`inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[9px] text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-[color:var(--bjork-accent)] ${
+              modo === id ? "bjork-fill text-[color:var(--blk-accent-fill-ink)]" : "bg-[var(--bjork-surface)] text-[color:var(--bjork-text-medium)]"
+            }`}
+          >
+            <Icone aria-hidden="true" className="size-4" /> {nome}
+          </button>
+        ))}
+      </div>
 
-      <div ref={rolagem} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={rolagem} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div className="mx-auto" style={pc ? { width: LARGURA_PC * escala, height: alturaPc * escala } : undefined}>
         <article
           ref={pagina}
-          className="relative mx-auto w-full max-w-[460px] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,.45)]"
-          style={{ background: t.fundo, color: t.tinta, fontFamily: `"${TEXTO}", "Roboto", system-ui, sans-serif` }}
+          className={`@container relative overflow-hidden ${pc ? "origin-top-left" : "mx-auto w-full max-w-[460px] shadow-[0_0_60px_rgba(0,0,0,.45)]"}`}
+          style={{
+            background: t.fundo,
+            color: t.tinta,
+            fontFamily: `"${TEXTO}", "Roboto", system-ui, sans-serif`,
+            ...(pc ? { width: LARGURA_PC, transform: `scale(${escala})` } : {}),
+          }}
         >
           <style>{FONTES_NA_TELA}</style>
           <Previa
@@ -620,6 +688,7 @@ export function Demonstracao({
             demo={demo}
           />
 
+          {!pc && (
           <button
             type="button"
             data-fora-da-foto=""
@@ -630,7 +699,9 @@ export function Demonstracao({
           >
             <MessageCircle aria-hidden="true" className="size-7" />
           </button>
+          )}
         </article>
+        </div>
       </div>
 
       {foto && (

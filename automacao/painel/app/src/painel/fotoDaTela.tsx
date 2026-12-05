@@ -97,6 +97,44 @@ export async function printDaTela({
   return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
 }
 
+/** Altura máxima da foto do computador, em larguras (como um "pin" de site no Pinterest). */
+const LIMITE_PC = 3.2;
+
+/**
+ * Foto da página inteira na versão de computador (`largura` px), do topo ao rodapé, como os prints
+ * de site do Pinterest. Página muito comprida é cortada no fim de uma seção.
+ */
+export async function fotoDaPagina(
+  conteudo: HTMLElement,
+  { largura, fundo, fontEmbedCSS }: { largura: number; fundo: string; fontEmbedCSS: string },
+): Promise<Foto> {
+  await Promise.all([...conteudo.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
+  await document.fonts.ready;
+  const toda = conteudo.offsetHeight;
+  const max = Math.round(largura * LIMITE_PC);
+  let alto = toda;
+  if (toda > max) {
+    // Na tela a página está reduzida (transform): mede em pixels da página.
+    const caixa = conteudo.getBoundingClientRect();
+    const escala = caixa.width / largura || 1;
+    const fins = [...conteudo.querySelectorAll("section, footer")]
+      .map((s) => Math.round((s.getBoundingClientRect().bottom - caixa.top) / escala))
+      .filter((b) => b <= max);
+    alto = fins.length ? Math.max(...fins) : max;
+  }
+  const canvas = await toCanvas(conteudo, {
+    width: largura,
+    height: alto,
+    pixelRatio: 1.5,
+    backgroundColor: fundo,
+    fontEmbedCSS,
+    filter: semFlutuante,
+    style: { ...SEM_MARGEM, transform: "none", width: `${largura}px`, height: `${toda}px` },
+  });
+  const url = canvas.toDataURL("image/jpeg", QUALIDADE);
+  return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
+}
+
 /** Foto de um bloco inteiro e curto (a cena do sistema: notebook e celular). */
 export async function fotoInteira(el: HTMLElement, { fundo, fontEmbedCSS }: { fundo: string; fontEmbedCSS: string }): Promise<Foto> {
   await document.fonts.ready;

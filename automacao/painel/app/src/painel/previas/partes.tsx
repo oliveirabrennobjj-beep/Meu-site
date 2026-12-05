@@ -109,17 +109,18 @@ export function Diferenciais({
   linha: string;
 }) {
   return (
-    <ul className="grid grid-cols-2" style={{ color: corTexto }}>
+    <ul className="grid grid-cols-2 @5xl:mx-auto @5xl:max-w-[1152px] @5xl:grid-cols-4" style={{ color: corTexto }}>
       {itens.map(([Icone, titulo, texto], i) => (
         <li
           key={titulo}
-          className="flex items-start gap-3 px-4 py-5"
-          style={{ borderColor: linha, borderTopWidth: i > 1 ? 1 : 0, borderLeftWidth: i % 2 ? 1 : 0 }}
+          // Celular: 2 x 2 com linhas no meio. Computador: uma fileira de 4.
+          className={`flex items-start gap-3 px-4 py-5 @5xl:gap-4 @5xl:px-8 @5xl:py-8 ${i > 1 ? "border-t @5xl:border-t-0" : ""} ${i % 2 ? "border-l" : ""} ${i === 2 ? "@5xl:border-l" : ""}`}
+          style={{ borderColor: linha }}
         >
-          <Icone aria-hidden="true" className="mt-0.5 size-6 shrink-0" strokeWidth={1.3} style={{ color: corIcone }} />
+          <Icone aria-hidden="true" className="mt-0.5 size-6 shrink-0 @5xl:size-9" strokeWidth={1.3} style={{ color: corIcone }} />
           <span className="min-w-0">
-            <span className="block text-[11.5px] font-bold uppercase leading-tight tracking-[0.12em]">{titulo}</span>
-            <span className="mt-1 block text-[12.5px] leading-snug" style={{ color: corSuave }}>{texto}</span>
+            <span className="block text-[11.5px] font-bold uppercase leading-tight tracking-[0.12em] @5xl:text-[13.5px]">{titulo}</span>
+            <span className="mt-1 block text-[12.5px] leading-snug @5xl:text-[15px]" style={{ color: corSuave }}>{texto}</span>
           </span>
         </li>
       ))}
@@ -153,9 +154,10 @@ export function Rodape({
   linha: string;
 }) {
   return (
-    <footer className="px-5 pb-10 pt-9" style={{ background: fundo, color: cor }}>
-      {marca}
-      <div className="mt-7 grid grid-cols-2 gap-5 text-[12.5px]">
+    <footer className="px-5 pb-10 pt-9 @5xl:px-16 @5xl:pb-12 @5xl:pt-16" style={{ background: fundo, color: cor }}>
+      <div className="@5xl:mx-auto @5xl:grid @5xl:max-w-[1152px] @5xl:grid-cols-[1.6fr_1fr_1fr] @5xl:gap-16">
+      <div className="@5xl:pt-1">{marca}</div>
+      <div className="mt-7 grid grid-cols-2 gap-5 text-[12.5px] @5xl:contents @5xl:text-[15px]">
         <div>
           <p className="text-[10.5px] font-bold uppercase tracking-[0.2em]" style={{ color: acento }}>Navegue</p>
           <ul className="mt-2.5 grid gap-1.5" style={{ color: suave }}>{nav.map((n) => <li key={n}>{n}</li>)}</ul>
@@ -168,7 +170,8 @@ export function Rodape({
           </ul>
         </div>
       </div>
-      <p className="mt-8 border-t pt-4 text-[11px]" style={{ borderColor: linha, color: suave }}>
+      </div>
+      <p className="mt-8 border-t pt-4 text-[11px] @5xl:mx-auto @5xl:mt-12 @5xl:max-w-[1152px] @5xl:text-[13px]" style={{ borderColor: linha, color: suave }}>
         {lead.nome} · {cidade} · Site feito por BN Digital
       </p>
     </footer>

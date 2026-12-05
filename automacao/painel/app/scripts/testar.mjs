@@ -388,14 +388,17 @@ try {
     // RAMOS=crossfit,pilates troca o estilo da prévia e tira um print de cada (sem gerar a foto).
     if (process.env.RAMOS) {
       // Tela bem alta: a prévia rola dentro do diálogo e o que fica fora da rolagem sai em branco no print.
-      await p.setViewportSize({ width: 412, height: 6000 });
+      // PC=1: a versão de computador (1280 px, sem reduzir), em previa-pc-*.png.
+      const noPc = Boolean(process.env.PC);
+      await p.setViewportSize({ width: noPc ? 1300 : 412, height: 6000 });
+      await previa.getByRole("button", { name: noPc ? "Computador" : "Celular" }).click();
       for (const id of process.env.RAMOS.split(",")) {
         await previa.getByLabel("Estilo da prévia").selectOption(id);
         const foto = id.split("/").at(-1);
         await previa.locator(`img[src*="img/demo/${foto}-"]`).first().waitFor();
         await p.waitForTimeout(400);
         // Página inteira da prévia (o artigo), não só a parte que cabe na tela.
-        await previa.locator("article").screenshot({ path: path.join(saida, `previa-${id.replace("/", "_")}.png`) });
+        await previa.locator("article").screenshot({ path: path.join(saida, `previa-${noPc ? "pc-" : ""}${id.replace("/", "_")}.png`), scale: noPc ? "css" : "device" });
         // FOTO=1: também gera a foto que vai pro WhatsApp (confere as fontes embutidas).
         if (process.env.FOTO) {
           await previa.getByRole("button", { name: "Mandar foto" }).click();
@@ -757,9 +760,23 @@ try {
   await demo.getByRole("heading", { level: 1 }).waitFor();
   await p.waitForTimeout(500);
   await p.screenshot({ path: path.join(saida, "celular-demonstracao.png") });
-  await demo.getByRole("button", { name: /WhatsApp/ }).first().click();
+  // Os botões da prévia só explicam o que fariam no site de verdade.
+  await demo.locator("article button").first().click();
   await demo.getByRole("status").filter({ hasText: "No site de verdade" }).waitFor();
-  // Mandar foto: sem compartilhar nem salvar no navegador de teste, mostra a foto gerada (o topo da prévia).
+  // Computador é o padrão: a foto é a página inteira, larga como os sites do Pinterest.
+  assert.equal(await demo.getByRole("button", { name: "Computador" }).getAttribute("aria-pressed"), "true");
+  await demo.getByRole("button", { name: "Mandar foto" }).click();
+  {
+    const fotoPc = demo.getByRole("img", { name: `Foto da prévia do site de ${nome}` });
+    await fotoPc.waitFor({ timeout: 30000 });
+    writeFileSync(path.join(saida, "foto-previa-pc.jpg"), Buffer.from((await fotoPc.getAttribute("src")).split(",")[1], "base64"));
+    const [largura, altura] = await tamanhoDaFoto(fotoPc);
+    assert.equal(largura, 1920, `foto do computador com ${largura} px`);
+    assert.ok(altura / largura <= 3.2 && altura > 1500, `foto do computador: ${largura}x${altura}`);
+    await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
+  }
+  // Celular: o print do que está na tela (o topo da prévia).
+  await demo.getByRole("button", { name: "Celular" }).click();
   await demo.locator("article").evaluate((el) => el.parentElement.scrollTo(0, 0));
   await demo.getByRole("button", { name: "Mandar foto" }).click();
   const fotoGerada = demo.getByRole("img", { name: `Foto da prévia do site de ${nome}` });
