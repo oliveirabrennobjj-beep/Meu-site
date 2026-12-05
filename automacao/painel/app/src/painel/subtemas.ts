@@ -677,7 +677,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     destaques: [["Maquiagem", "As marcas que você ama"], ["Esmaltes", "Cores da estação"]],
     roteiro: "Pra se cuidar", titulo: ["Beleza em tudo", "que você usa"],
     chamada: "Veja as novidades e peça pelo WhatsApp.", botao: "Ver novidades",
-    servicos: [["Maquiagem", "Base, batom e mais", Palette], ["Cabelo", "Shampoo e tratamento", Sparkles],
+    servicos: [["Maquiagem", "Base, batom e mais", Palette], ["Unhas", "Esmaltes e cuidados", Sparkles],
       ["Perfumes", "Pra todos os gostos", Gem], ["Entrega", "Combine pelo WhatsApp", Truck]],
     sobre: ["Atendimento", "que entende de beleza"], cta: ["Gostou de algum produto?", "Mande o print que a gente separa."],
   },

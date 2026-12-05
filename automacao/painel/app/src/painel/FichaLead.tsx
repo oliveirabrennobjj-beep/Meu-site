@@ -461,7 +461,14 @@ function Conteudo({
       ramo: novoRamo.id,
       subnicho,
       // O tipo do Google fica quando já é desse ramo (ex.: "Muay Thai" numa academia de luta).
-      ...(novoRamo.id === "geral" || novoRamo.tipo.test(lead.tipo ?? "") ? {} : { tipo: novoRamo.nome }),
+      // Voltar pro "geral" limpa o tipo que o próprio painel pôs ao trocar de estilo antes (senão o rótulo fica do estilo velho).
+      ...(novoRamo.id === "geral"
+        ? RAMOS.some((r) => r.id !== "geral" && r.nome === lead.tipo)
+          ? { tipo: "" }
+          : {}
+        : novoRamo.tipo.test(lead.tipo ?? "")
+          ? {}
+          : { tipo: novoRamo.nome }),
     });
     const sub = SUBNICHOS.find((x) => x.id === subId);
     avisar(`${lead.nome}: ${(sub?.nome ?? novoRamo.opcao ?? novoRamo.nome).toLowerCase()}`);

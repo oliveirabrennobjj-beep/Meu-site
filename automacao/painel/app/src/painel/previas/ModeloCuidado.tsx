@@ -1,23 +1,49 @@
 import type { CSSProperties } from "react";
-import { ArrowRight, CalendarCheck, Menu, Star } from "lucide-react";
+import { ArrowRight, CalendarCheck, Menu, MessageCircle, Star } from "lucide-react";
 import { Botao, Rodape, cartoesDe, fotoDe, iniciais, notaDe, realce, someCartao, type PropsModelo } from "./partes";
 
 // Saúde, dentista, fisioterapia, psicólogo, nutricionista, pet, escola e escritório. Claro e calmo,
 // cantos suaves (aqui o arredondado é de propósito: atendimento, não loja), foto com a nota real do
 // Google por cima, serviços com ícone, como funciona em 3 passos, quem atende e chamada final.
 
-export function ModeloCuidado({ lead, t, capa, onCapaErro, ramoNome, cidade, demo }: PropsModelo) {
+export type JeitoCuidado = "consulta" | "loja" | "escola" | "imovel";
+
+// O que muda entre consultório, loja (farmácia, ração), escola e imobiliária: os passos, o selo e o "sobre".
+const JEITOS: Record<JeitoCuidado, { pra: string; selo: string; passos: [string, string][]; sobre: string }> = {
+  consulta: {
+    pra: "pra marcar um horário",
+    selo: "Hora marcada",
+    passos: [["Chame no WhatsApp", "Conte o que precisa."], ["Escolha o dia", "Veja os horários livres."], ["Seja atendido", "Chegue na hora marcada."]],
+    sobre: "quem atende, desde quando e o jeito de trabalhar",
+  },
+  loja: {
+    pra: "pra fazer o pedido",
+    selo: "Pedido pelo WhatsApp",
+    passos: [["Chame no WhatsApp", "Diga o que procura."], ["A loja confirma", "Disponibilidade e valores."], ["Combine com a loja", "Pagamento e como receber."]],
+    sobre: "a loja, quem atende e o que não pode faltar",
+  },
+  escola: {
+    pra: "pra tirar dúvidas e marcar uma visita",
+    selo: "Visita marcada",
+    passos: [["Chame no WhatsApp", "Tire suas dúvidas."], ["Conheça a escola", "Marque uma visita."], ["Faça a matrícula", "Combine os detalhes com a escola."]],
+    sobre: "a escola, quem ensina e o jeito de ensinar",
+  },
+  imovel: {
+    pra: "pra ver os imóveis e marcar uma visita",
+    selo: "Visita marcada",
+    passos: [["Chame no WhatsApp", "Diga o que procura."], ["Receba as opções", "Os imóveis que combinam com você."], ["Marque a visita", "Conheça o imóvel de perto."]],
+    sobre: "quem atende e a região onde vocês trabalham",
+  },
+};
+
+export function ModeloCuidado({ lead, t, capa, onCapaErro, ramoNome, cidade, demo, jeito = "consulta" }: PropsModelo & { jeito?: JeitoCuidado }) {
+  const j = JEITOS[jeito];
   const display: CSSProperties = { fontFamily: t.fonte, fontWeight: /Fraunces|Cormorant/.test(t.fonte) ? 600 : 700, letterSpacing: "-0.015em" };
   const olho = "text-[11px] font-bold uppercase tracking-[0.2em]";
-  const agendar = demo(`este botão abre a conversa com a ${lead.nome} no WhatsApp pra marcar um horário.`);
+  const agendar = demo(`este botão abre a conversa com a ${lead.nome} no WhatsApp ${j.pra}.`);
   const cartoes = cartoesDe(t);
   const n = notaDe(lead);
   const linha = `color-mix(in srgb, ${t.tinta} 12%, transparent)`;
-  const passos: [string, string][] = [
-    ["Chame no WhatsApp", "Conte o que precisa."],
-    ["Escolha o dia", "Veja os horários livres."],
-    ["Seja atendido", "Chegue na hora marcada."],
-  ];
 
   const marca = (cor: string) => (
     <span className="flex min-w-0 items-center gap-2.5">
@@ -50,17 +76,20 @@ export function ModeloCuidado({ lead, t, capa, onCapaErro, ramoNome, cidade, dem
         <div className="relative mt-8">
           <img src={capa} crossOrigin="anonymous" onError={onCapaErro} alt="" width={720} height={900} className="aspect-[4/4.3] w-full rounded-[24px] object-cover" style={{ background: t.mancha }} />
           <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-bold shadow-[0_10px_24px_-12px_rgba(0,0,0,.5)]" style={{ background: "#ffffff", color: "#1c1c1c" }}>
-            <CalendarCheck aria-hidden="true" className="size-4" style={{ color: t.destaque }} /> Hora marcada
+            {jeito === "loja" ? <MessageCircle aria-hidden="true" className="size-4" style={{ color: t.destaque }} /> : <CalendarCheck aria-hidden="true" className="size-4" style={{ color: t.destaque }} />} {j.selo}
           </span>
+          {/* Nota só quando é a real do Google */}
+          {n.tem && (
           <span className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-[16px] px-4 py-3 shadow-[0_18px_36px_-18px_rgba(0,0,0,.45)]" style={{ background: "#ffffff", color: "#1c1c1c" }}>
             <span className="grid size-10 place-items-center rounded-full" style={{ background: t.mancha }}>
               <Star aria-hidden="true" className="size-5" fill="#f5b301" stroke="none" />
             </span>
             <span>
-              <span className="block text-[15px] font-bold leading-tight">{n.tem ? `${n.nota} no Google` : "No Google"}</span>
-              <span className="block text-[12px]" style={{ color: "#1c1c1ca6" }}>{n.avaliacoes || "Avaliações reais"}</span>
+              <span className="block text-[15px] font-bold leading-tight">{n.nota} no Google</span>
+              {n.avaliacoes && <span className="block text-[12px]" style={{ color: "#1c1c1ca6" }}>{n.avaliacoes}</span>}
             </span>
           </span>
+          )}
         </div>
       </section>
 
@@ -90,7 +119,7 @@ export function ModeloCuidado({ lead, t, capa, onCapaErro, ramoNome, cidade, dem
       <section className="mx-4 mb-12 rounded-[24px] px-5 py-8" style={{ background: t.mancha }}>
         <h2 className="text-[30px] leading-[1.05]" style={display}>Como funciona</h2>
         <ol className="mt-6 grid gap-5">
-          {passos.map(([a, b], i) => (
+          {j.passos.map(([a, b], i) => (
             <li key={a} className="grid grid-cols-[40px_1fr] items-start gap-3">
               <span className="grid size-10 place-items-center rounded-full text-[15px] font-bold" style={{ background: t.destaque, color: t.noDestaque }}>{i + 1}</span>
               <span>
@@ -108,7 +137,7 @@ export function ModeloCuidado({ lead, t, capa, onCapaErro, ramoNome, cidade, dem
         <p className={`${olho} mt-8`} style={{ color: t.destaque }}>Sobre a {lead.nome}</p>
         <h2 className="mt-2 text-[32px] leading-[1.05]" style={display}>{t.sobre[0]} {t.sobre[1]}</h2>
         <p className="mt-3 max-w-[36ch] text-[14.5px] leading-relaxed" style={{ color: t.suave }}>
-          Aqui entra a apresentação de vocês: quem atende, desde quando e o jeito de cuidar.
+          Aqui entra a apresentação de vocês: {j.sobre}.
         </p>
         <div className="mt-6 grid grid-cols-2 gap-2.5">
           <img src={fotoDe(t, 3)} alt="" width={480} height={480} className="aspect-square w-full rounded-[18px] object-cover" />

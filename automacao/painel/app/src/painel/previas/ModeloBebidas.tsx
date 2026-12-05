@@ -159,7 +159,7 @@ export function ModeloBebidas({ lead, t, capa, onCapaErro, ramoNome, cidade, dem
           {[
             ["Escolha o que quer", "Veja as categorias e os preferidos da casa."],
             ["Mande no WhatsApp", "O pedido já vai escrito, é só enviar."],
-            ["Combine com a loja", "Pagamento e retirada direto com a gente."],
+            ["Combine com a loja", "Pagamento e como receber, direto com a gente."],
           ].map(([titulo, texto], i) => (
             <li key={titulo} className="grid grid-cols-[56px_1fr] items-baseline border-t pt-5" style={{ borderColor: LINHA }}>
               <span className="text-[40px] leading-none" style={{ ...serif, color: ouro }}>{String(i + 1).padStart(2, "0")}</span>

@@ -25,7 +25,7 @@ function quente(cor: string) {
   return h < 50 || h > 340;
 }
 
-export function ModeloComida({ lead, t, capa, onCapaErro, ramoNome, cidade, demo }: PropsModelo) {
+export function ModeloComida({ lead, t, capa, onCapaErro, ramoNome, cidade, demo, pilulas = false }: PropsModelo & { pilulas?: boolean }) {
   const escuro = ESCURO_COMIDA;
   // Vermelho, laranja e marrom viram dourado na parte escura (o vermelho clareado fica rosa e some na foto).
   const acento = t.noCapa ?? (quente(t.destaque) ? "#f2c14e" : realce(t.destaque, 0.3));
@@ -75,7 +75,17 @@ export function ModeloComida({ lead, t, capa, onCapaErro, ramoNome, cidade, demo
               <Menu aria-hidden="true" className="size-5" strokeWidth={1.6} />
             </span>
           </header>
-          <p className="mt-12 text-[11px] font-bold uppercase tracking-[0.26em]" style={{ color: acento }}>{ramoNome} em {cidade}</p>
+          {/* Lanchonete: categorias em pílula logo abaixo da marca (como no site do X Cocó) */}
+          {pilulas && (
+            <ul className="-mx-5 mt-4 flex gap-2 overflow-hidden px-5">
+              {cartoes.map((c, i) => (
+                <li key={c.nome} className="shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-bold" style={i === 0 ? { background: acento, color: naCor } : { background: "#ffffff1f", color: "#ffffff" }}>
+                  {c.nome}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className={`${pilulas ? "mt-9" : "mt-12"} text-[11px] font-bold uppercase tracking-[0.26em]`} style={{ color: acento }}>{ramoNome} em {cidade}</p>
           <h1 className={`mt-3 leading-[0.92] [overflow-wrap:anywhere] ${serifa ? "text-[50px]" : "text-[58px]"}`} style={display}>
             <span className="block">{t.titulo[0].replace(/,$/, "")}</span>
             <span className="block" style={{ color: acento }}>{t.titulo[1]}</span>

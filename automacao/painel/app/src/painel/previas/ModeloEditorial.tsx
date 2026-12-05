@@ -18,8 +18,8 @@ export function ModeloEditorial({ lead, t, capa, onCapaErro, ramoNome, cidade, d
   const serif: CSSProperties = {
     fontFamily: `"Cormorant Garamond", Georgia, serif`,
     fontWeight: 600,
-    textTransform: noite ? "uppercase" : undefined,
-    letterSpacing: noite ? "0.02em" : "-0.005em",
+    textTransform: noite && !hospedagem ? "uppercase" : undefined,
+    letterSpacing: noite && !hospedagem ? "0.02em" : "-0.005em",
   };
   const olho = "text-[10.5px] font-bold uppercase tracking-[0.26em]";
   const verbo = hospedagem ? "reservar" : /hor[aá]rio|agend|aula/i.test(t.botao) ? "agendar" : "pedir";
@@ -31,6 +31,8 @@ export function ModeloEditorial({ lead, t, capa, onCapaErro, ramoNome, cidade, d
     ? [["Entrada", "Escolha a data"], ["Saída", "Escolha a data"], ["Hóspedes", "Quantos?"]]
     : [["Serviço", t.servicos[0][0]], ["Dia", "Escolha"], ["Horário", "Escolha"]];
   const ouroNoEscuro = noite ? ouro : realce(t.destaque, 0.3);
+  // Pousada: botão cor de tijolo, como no site do Hotel Patropi.
+  const TIJOLO = "#b4532a";
 
   const marca = (cor: string, sub: string) => (
     <span className="block min-w-0 text-center">
@@ -47,8 +49,14 @@ export function ModeloEditorial({ lead, t, capa, onCapaErro, ramoNome, cidade, d
       <header className="grid grid-cols-[28px_1fr_28px] items-center gap-3 border-b px-4 py-4" style={{ borderColor: linha }}>
         <Menu aria-hidden="true" className="size-5" strokeWidth={1.5} />
         {marca(tinta, ouro)}
-        {hospedagem ? <CalendarDays aria-hidden="true" className="size-5" strokeWidth={1.5} /> : <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} />}
+        {verbo === "pedir" ? <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} /> : <CalendarDays aria-hidden="true" className="size-5" strokeWidth={1.5} />}
       </header>
+      {/* Loja: linha de categorias embaixo da marca (como no site da Ótica Ximenes) */}
+      {!noite && verbo === "pedir" && (
+        <nav aria-label="Categorias" className="flex gap-5 overflow-hidden whitespace-nowrap border-b px-4 py-3 text-[13px]" style={{ borderColor: linha, color: suave }}>
+          {cartoes.map((c) => <span key={c.nome} className="shrink-0">{c.nome}</span>)}
+        </nav>
+      )}
 
       {/* Capa */}
       <section className="relative overflow-hidden" style={{ background: noite ? "#000000" : mancha, color: "#ffffff" }}>
@@ -56,12 +64,12 @@ export function ModeloEditorial({ lead, t, capa, onCapaErro, ramoNome, cidade, d
         <div aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,.5) 38%, rgba(0,0,0,.84) 62%, rgba(0,0,0,.9) 100%)" }} />
         <div className="absolute inset-x-0 bottom-0 px-6 pb-8">
           <p className={olho} style={{ color: "#ffffffe0" }}>{ramoNome} em {cidade}</p>
-          <h1 className={`mt-3 leading-[0.96] [overflow-wrap:anywhere] ${noite ? "text-[42px]" : "text-[50px]"}`} style={serif}>
+          <h1 className={`mt-3 leading-[0.96] [overflow-wrap:anywhere] ${noite && !hospedagem ? "text-[42px]" : "text-[50px]"}`} style={serif}>
             <span className="block">{t.titulo[0].replace(/,$/, "")}</span>
-            <span className="block">{t.titulo[1]}</span>
+            <span className="block" style={hospedagem ? { fontStyle: "italic", fontWeight: 500 } : undefined}>{t.titulo[1]}</span>
           </h1>
           <p className="mt-3 max-w-[32ch] text-[14.5px] leading-relaxed" style={{ color: "#ffffffd9" }}>{t.chamada}</p>
-          <Botao onClick={zap} fundo={noite ? ouro : "#ffffff"} cor={noite ? naOuro : "#1a1714"} className="mt-6">{t.botao}</Botao>
+          <Botao onClick={zap} fundo={hospedagem ? TIJOLO : noite ? ouro : "#ffffff"} cor={hospedagem ? "#ffffff" : noite ? naOuro : "#1a1714"} className="mt-6">{t.botao}</Botao>
         </div>
       </section>
 
@@ -76,7 +84,7 @@ export function ModeloEditorial({ lead, t, capa, onCapaErro, ramoNome, cidade, d
               </li>
             ))}
           </ul>
-          <Botao onClick={zap} fundo={ouro} cor={naOuro} className="mt-3 w-full justify-between">{hospedagem ? "Consultar datas" : "Ver horários"}</Botao>
+          <Botao onClick={zap} fundo={hospedagem ? TIJOLO : ouro} cor={hospedagem ? "#ffffff" : naOuro} className="mt-3 w-full justify-between">{hospedagem ? "Escolher datas" : "Ver horários"}</Botao>
         </section>
       )}
 

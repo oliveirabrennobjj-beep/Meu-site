@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, SyntheticEvent } from "react";
-import { ArrowRight, MapPin, MessageCircle, Star, type LucideIcon } from "lucide-react";
+import { ArrowRight, MapPin, MessageCircle, Navigation, Star, type LucideIcon } from "lucide-react";
 import { enderecoCurto, fmtInt, type Lead } from "../leads";
 import type { Tema } from "../Demonstracao";
 
@@ -133,7 +133,7 @@ export function fatosBasicos(lead: Lead, cidade: string, primeiro: [LucideIcon, 
   return [
     primeiro,
     [MessageCircle, "Pelo WhatsApp", "Fale direto com a loja"],
-    n.tem ? [Star, `Nota ${n.nota}`, n.avaliacoes ? `${n.avaliacoes} no Google` : "No Google"] : [Star, "No Google", "Avaliações reais"],
+    n.tem ? [Star, `Nota ${n.nota}`, n.avaliacoes ? `${n.avaliacoes} no Google` : "No Google"] : [Navigation, "Como chegar", "Rota pelo Google Maps"],
     [MapPin, "Onde fica", cidade],
   ];
 }
