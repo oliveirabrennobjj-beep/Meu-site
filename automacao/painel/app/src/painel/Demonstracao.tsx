@@ -64,7 +64,7 @@ import {
 } from "lucide-react";
 import { RAMOS_ESCOLHA, SUBNICHOS, lugarDe, ramoDe, subnichoDe, type Lead, type RamoId, numeroConversa } from "./leads";
 import { SUBTEMAS } from "./subtemas";
-import { ESCRITA, PaginaPremium, familiaDe } from "./SitePremium";
+import { Previa, fontesDaPrevia } from "./previas/modelo";
 
 // Prévia de como ficaria o site da loja, no nível de um site pronto (referência: shots do
 // Pinterest que o Brenno mandou). Só usa o que é verdade (nome, ramo, cidade, nota do Google);
@@ -542,7 +542,6 @@ export function Demonstracao({
   onRamo: (valor: string) => void;
 }) {
   const t = temaDe(lead);
-  const familia = familiaDe(ramoDe(lead).id, subnichoDe(lead));
   const [fotoReal, setFotoReal] = useState(true);
   const fechar = useRef<HTMLButtonElement>(null);
   const pagina = useRef<HTMLElement>(null);
@@ -569,12 +568,11 @@ export function Demonstracao({
     const el = pagina.current!;
     await Promise.all([...el.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
     await document.fonts.ready;
-    const doTitulo = /"([^"]+)"/.exec(t.fonte)?.[1];
     return toJpeg(el, {
       pixelRatio: 2,
       quality: 0.9,
       backgroundColor: t.fundo,
-      fontEmbedCSS: await cssDasFontes([TEXTO, ESCRITA[familia], ...(doTitulo ? [doTitulo] : [])]),
+      fontEmbedCSS: await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t)]),
       filter: (no: HTMLElement) => !(no instanceof HTMLElement && no.dataset.foraDaFoto !== undefined),
     });
   }
@@ -666,10 +664,11 @@ export function Demonstracao({
           style={{ background: t.fundo, color: t.tinta, fontFamily: `"${TEXTO}", "Roboto", system-ui, sans-serif` }}
         >
           <style>{FONTES_NA_TELA}</style>
-          <PaginaPremium
+          <Previa
             lead={lead}
             t={t}
-            familia={familia}
+            ramo={ramoDaLoja.id}
+            sub={sub}
             capa={capa}
             onCapaErro={() => setFotoReal(false)}
             ramoNome={ramo}
