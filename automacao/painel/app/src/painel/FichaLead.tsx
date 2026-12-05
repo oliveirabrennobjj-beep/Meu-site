@@ -571,7 +571,7 @@ function Conteudo({
           Mostrar demonstração do site
         </BlockButton>
         {demo && (
-          <Demonstracao lead={lead} mensagem={textoPrevia(lead)} onFechar={() => setDemo(false)} onRamo={(v) => mudarRamo(v, true)} />
+          <Demonstracao lead={lead} onFechar={() => setDemo(false)} onRamo={(v) => mudarRamo(v, true)} />
         )}
         {agendaOk && (
           <BlockButton variant="secondary" size="lg" className="w-full" onClick={() => setVerSistema(true)}>
@@ -582,7 +582,6 @@ function Conteudo({
         {verSistema && (
           <SistemaPrevia
             lead={lead}
-            mensagem={`Olha como ficaria o sistema de ${sis.nome} pra ${lead.nome}, no notebook e no celular. Posso te mostrar como funciona?`}
             onFechar={() => setVerSistema(false)}
           />
         )}
@@ -844,11 +843,6 @@ function Conteudo({
       </div>
     </>
   );
-}
-
-/** Vai junto com a foto da prévia: sem preço e sem prometer visita. */
-function textoPrevia(lead: Lead) {
-  return `Fiz uma prévia de como ficaria o site da ${lead.nome}. Dá uma olhada na foto! Se gostar, eu monto a versão completa com as fotos, os produtos e os horários de vocês.`;
 }
 
 /** Lembrete curto da abordagem presencial (roteiro completo em bn-digital/prospeccao). */

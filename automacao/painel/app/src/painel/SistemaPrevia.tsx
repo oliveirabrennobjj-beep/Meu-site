@@ -14,13 +14,13 @@ import { DemoClicavel } from "./DemoClicavel";
 
 
 
-export function SistemaPrevia({ lead, mensagem, onFechar }: { lead: Lead; mensagem: string; onFechar: () => void }) {
+export function SistemaPrevia({ lead, onFechar }: { lead: Lead; onFechar: () => void }) {
   const t = temaDe(lead);
   const sis = textosSistema(lead);
   const fechar = useRef<HTMLButtonElement>(null);
   const cena = useRef<HTMLElement>(null);
   const [aviso, setAviso] = useState("");
-  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(arquivo(lead.nome, "sistema"), mensagem, setAviso);
+  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(setAviso);
   // Demonstração de clicar, com os serviços e o nome da loja, para mostrar pessoalmente.
   // Volta aberta se o app fechou sem querer (tela guardada por 30 min).
   const [aoVivo, setAoVivo] = useState(() => telaDa(lead.id)?.aoVivo ?? false);
@@ -48,7 +48,6 @@ export function SistemaPrevia({ lead, mensagem, onFechar }: { lead: Lead; mensag
     });
 
   const titulo: CSSProperties = { fontFamily: t.fonte, textTransform: t.maiusculo ? "uppercase" : undefined };
-  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
   const agenda = sis.id === "agenda";
   const beneficios: [Icone: typeof Smartphone, titulo: string, linha: string][] = agenda
     ? [
@@ -160,14 +159,15 @@ export function SistemaPrevia({ lead, mensagem, onFechar }: { lead: Lead; mensag
       {foto && (
         <TelaDaFoto
           foto={foto}
+          nomeArquivo={arquivo(lead.nome, "sistema")}
           alt={`Foto do sistema de ${lead.nome}`}
-          linkConversa={linkConversa}
+          numero={numeroConversa(lead)}
           rotuloVoltar="Voltar para o sistema"
           onVoltar={fecharFoto}
         />
       )}
 
-      {aoVivo && <DemoClicavel lead={lead} mensagem={mensagem} onFechar={() => setAoVivo(false)} />}
+      {aoVivo && <DemoClicavel lead={lead} onFechar={() => setAoVivo(false)} />}
 
       {aviso && (
         <p

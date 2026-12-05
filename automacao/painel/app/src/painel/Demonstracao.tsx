@@ -497,13 +497,10 @@ export async function cssDasFontes(familias: string[]) {
 /** Tela cheia com a prévia do site; "Mandar foto" manda o print do que está na tela. */
 export function Demonstracao({
   lead,
-  mensagem,
   onFechar,
   onRamo,
 }: {
   lead: Lead;
-  /** Texto que vai junto com a foto no WhatsApp. */
-  mensagem: string;
   onFechar: () => void;
   /** O Brenno trocou o ramo: muda o estilo e as fotos da prévia (e o texto das mensagens). */
   /** "ramo" ou "ramo/sub-nicho". */
@@ -515,7 +512,7 @@ export function Demonstracao({
   const pagina = useRef<HTMLElement>(null);
   const rolagem = useRef<HTMLDivElement>(null);
   const [aviso, setAviso] = useState("");
-  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(arquivo(lead.nome), mensagem, setAviso);
+  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(setAviso);
 
   useEffect(() => {
     fechar.current?.focus();
@@ -528,8 +525,6 @@ export function Demonstracao({
     const timer = window.setTimeout(() => setAviso(""), 3200);
     return () => window.clearTimeout(timer);
   }, [aviso]);
-
-  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
 
   /** Print do pedaço da prévia que está na tela (sem o botão flutuante). */
   const mandarFoto = () =>
@@ -641,8 +636,9 @@ export function Demonstracao({
       {foto && (
         <TelaDaFoto
           foto={foto}
+          nomeArquivo={arquivo(lead.nome)}
           alt={`Foto da prévia do site de ${lead.nome}`}
-          linkConversa={linkConversa}
+          numero={numeroConversa(lead)}
           rotuloVoltar="Voltar para a prévia"
           onVoltar={fecharFoto}
         />

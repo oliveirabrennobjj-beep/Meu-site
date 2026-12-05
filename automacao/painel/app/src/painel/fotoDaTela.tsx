@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toCanvas } from "html-to-image";
-import { MessageCircle, X } from "lucide-react";
+import { Check, Copy, Download, Loader2, MessageCircle, Share2, X } from "lucide-react";
 
 // "Mandar foto": um print do que está na tela (como o recorte que o Brenno fazia na mão),
 // do tamanho de uma tela de celular, e não a página inteira. Sem fetch: a página do artifact pode
@@ -11,7 +11,6 @@ const PROPORCAO = 2.1;
 const QUALIDADE = 0.9;
 
 export type Foto = { url: string; jpeg: Blob; canvas: HTMLCanvasElement };
-export type FotoNaTela = { url: string; salva: boolean; copiada: boolean };
 type Downloads = { save: (r: { filename: string; data: Blob }) => Promise<unknown> };
 
 const blobDe = (canvas: HTMLCanvasElement, tipo: string, url?: string) =>
@@ -101,57 +100,20 @@ export async function fotoInteira(el: HTMLElement, { fundo, fontEmbedCSS }: { fu
 const comPrazo = <T,>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<never>((_, nao) => window.setTimeout(() => nao(new Error("demorou")), ms))]);
 
-/**
- * Manda a foto: 1º o compartilhar do celular (foto e texto juntos); 2º copia a foto (é só colar na
- * conversa); 3º salva no celular; 4º mostra a foto para segurar e salvar.
- */
-export async function entregarFoto(foto: Foto, nome: string, texto: string): Promise<"compartilhou" | "cancelou" | FotoNaTela> {
-  const file = new File([foto.jpeg], nome, { type: "image/jpeg" });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: texto });
-      return "compartilhou";
-    } catch (e) {
-      if ((e as DOMException)?.name === "AbortError") return "cancelou";
-    }
-  }
-  if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
-    try {
-      const png = await blobDe(foto.canvas, "image/png");
-      await comPrazo(navigator.clipboard.write([new ClipboardItem({ "image/png": png })]), 3000);
-      return { url: foto.url, salva: false, copiada: true };
-    } catch {
-      /* sem permissão de copiar: tenta salvar */
-    }
-  }
-  const downloads = (await window.claude?.use?.("downloads").catch(() => null)) as Downloads | null;
-  if (downloads) {
-    try {
-      await downloads.save({ filename: nome, data: foto.jpeg });
-      return { url: foto.url, salva: true, copiada: false };
-    } catch {
-      /* recusou ou não deu: mostra a foto para salvar na mão */
-    }
-  }
-  return { url: foto.url, salva: false, copiada: false };
-}
-
 const motivo = (e: unknown) => {
   const m = e instanceof Error ? e.message : e instanceof Event ? `imagem que não carregou (${e.type})` : String(e);
   return m.length > 70 ? `${m.slice(0, 70)}…` : m;
 };
 
-/** Estado do botão "Mandar foto": gerando, a foto na tela e o aviso de erro com o motivo. */
-export function useMandarFoto(nomeArquivo: string, texto: string, avisar: (s: string) => void) {
+/** Estado do botão "Mandar foto": gera o print e abre a tela da foto (com Baixar, Copiar e WhatsApp). */
+export function useMandarFoto(avisar: (s: string) => void) {
   const [gerando, setGerando] = useState(false);
-  const [foto, setFoto] = useState<FotoNaTela | null>(null);
+  const [foto, setFoto] = useState<Foto | null>(null);
   async function mandar(gerar: () => Promise<Foto>) {
     if (gerando) return;
     setGerando(true);
     try {
-      const r = await entregarFoto(await gerar(), nomeArquivo, texto);
-      if (r === "compartilhou") avisar("Escolha o WhatsApp e a conversa da loja.");
-      else if (r !== "cancelou") setFoto(r);
+      setFoto(await gerar());
     } catch (e) {
       avisar(`Não consegui gerar a foto: ${motivo(e)}. Tire um print da tela e mande.`);
     } finally {
@@ -161,38 +123,125 @@ export function useMandarFoto(nomeArquivo: string, texto: string, avisar: (s: st
   return { gerando, foto, mandar, fecharFoto: () => setFoto(null) };
 }
 
-/** Tela com a foto pronta e o botão do WhatsApp da loja (com o texto). */
+const botao =
+  "inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-[14.5px] font-semibold disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[color:var(--bjork-accent)]";
+
+/**
+ * Tela com a foto pronta. Vai só a foto, sem texto: "Baixar foto" salva no celular, "Copiar foto" deixa
+ * pronta pra colar, e o WhatsApp abre a conversa da loja vazia. Onde o celular tem o compartilhar
+ * com arquivo, "Enviar foto" manda direto.
+ */
 export function TelaDaFoto({
   foto,
+  nomeArquivo,
   alt,
-  linkConversa,
+  numero,
   rotuloVoltar,
   onVoltar,
 }: {
-  foto: FotoNaTela;
+  foto: Foto;
+  nomeArquivo: string;
   alt: string;
-  linkConversa: string;
+  /** WhatsApp da conversa (o link abre sem texto). */
+  numero: string;
   rotuloVoltar: string;
   onVoltar: () => void;
 }) {
-  const instrucao = foto.copiada
-    ? "Foto copiada. Toque em WhatsApp, segure no campo da mensagem e toque em Colar."
-    : foto.salva
-      ? "Foto salva. Toque em WhatsApp e, na conversa, no clipe para escolher a foto."
-      : "Toque e segure a foto para salvar. Depois toque em WhatsApp e mande na conversa.";
+  const [feito, setFeito] = useState<"" | "salva" | "copiada">("");
+  const [aviso, setAviso] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const arquivo = new File([foto.jpeg], nomeArquivo, { type: "image/jpeg" });
+  const podeEnviar = typeof navigator.canShare === "function" && navigator.canShare({ files: [arquivo] });
+  const podeCopiar = typeof navigator.clipboard?.write === "function" && typeof ClipboardItem !== "undefined";
+  const conversa = `https://wa.me/${numero.replace(/\D/g, "")}`;
+
+  async function enviar() {
+    setAviso("");
+    try {
+      await navigator.share({ files: [arquivo] });
+    } catch (e) {
+      if ((e as DOMException)?.name !== "AbortError") setAviso("O compartilhar não abriu. Use Baixar foto.");
+    }
+  }
+  async function baixar() {
+    if (ocupado) return;
+    setOcupado(true);
+    setAviso("");
+    try {
+      const downloads = (await window.claude?.use?.("downloads").catch(() => null)) as Downloads | null;
+      if (!downloads) {
+        setAviso("Aqui não dá pra baixar. Toque e segure a foto e escolha Baixar imagem.");
+        return;
+      }
+      await downloads.save({ filename: nomeArquivo, data: foto.jpeg });
+      setFeito("salva");
+    } catch (e) {
+      const code = (e as { code?: string })?.code;
+      if (code !== "declined") {
+        setAviso(code === "rate_limited" ? "Espere um instante e toque de novo." : "Não deu pra baixar. Toque e segure a foto e escolha Baixar imagem.");
+      }
+    } finally {
+      setOcupado(false);
+    }
+  }
+  async function copiar() {
+    setAviso("");
+    try {
+      // A foto entra como promessa: o celular só deixa copiar logo depois do toque.
+      await comPrazo(navigator.clipboard.write([new ClipboardItem({ "image/png": blobDe(foto.canvas, "image/png") })]), 4000);
+      setFeito("copiada");
+    } catch {
+      setAviso("Não deu pra copiar aqui. Use Baixar foto.");
+    }
+  }
+
+  const instrucao =
+    feito === "salva"
+      ? "Foto salva. Abra o WhatsApp, toque no clipe e escolha a foto na Galeria."
+      : feito === "copiada"
+        ? "Foto copiada. No WhatsApp, segure no campo da mensagem e toque em Colar."
+        : "Vai só a foto, sem texto. Baixe ou copie e mande na conversa da loja.";
+
   return (
-    <div className="absolute inset-0 z-10 flex flex-col bg-[var(--bjork-bg)]">
-      <div className="flex items-center gap-2.5 border-b border-[color:var(--bjork-border)] px-3 py-2.5 text-[color:var(--bjork-text)]">
-        <button type="button" onClick={onVoltar} aria-label={rotuloVoltar} className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--bjork-surface-active)]">
+    <div className="absolute inset-0 z-10 flex flex-col bg-[var(--bjork-bg)] text-[color:var(--bjork-text)]">
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-[color:var(--bjork-border)] px-3 py-2.5">
+        <button type="button" onClick={onVoltar} aria-label={rotuloVoltar} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--bjork-surface-active)]">
           <X aria-hidden="true" className="size-5" />
         </button>
-        <p className="min-w-0 flex-1 text-[13px] leading-snug">{instrucao}</p>
-        <a href={linkConversa} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-white">
-          <MessageCircle aria-hidden="true" className="size-4" /> WhatsApp
-        </a>
+        <p className="min-w-0 flex-1 text-[15px] font-semibold">Foto pronta</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <img src={foto.url} alt={alt} className="mx-auto w-full max-w-[420px] rounded-[12px] shadow-[0_10px_30px_rgba(0,0,0,.35)]" />
+        <img src={foto.url} alt={alt} className="mx-auto w-full max-w-[380px] rounded-[12px] shadow-[0_10px_30px_rgba(0,0,0,.35)]" />
+      </div>
+      <div className="shrink-0 border-t border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 pb-4 pt-3">
+        <p role="status" className="mb-3 text-center text-[13px] leading-snug text-[color:var(--bjork-text-muted)]">
+          {aviso || instrucao}
+        </p>
+        {podeEnviar && (
+          <button type="button" onClick={enviar} className={`${botao} mb-2 w-full bjork-fill text-[color:var(--blk-accent-fill-ink)]`}>
+            <Share2 aria-hidden="true" className="size-[18px]" /> Enviar foto
+          </button>
+        )}
+        <div className={`grid gap-2 ${podeCopiar ? "grid-cols-2" : "grid-cols-1"}`}>
+          <button
+            type="button"
+            onClick={baixar}
+            disabled={ocupado}
+            className={`${botao} ${podeEnviar ? "border border-[color:var(--bjork-border-strong)] bg-[var(--bjork-surface)]" : "bjork-fill text-[color:var(--blk-accent-fill-ink)]"}`}
+          >
+            {ocupado ? <Loader2 aria-hidden="true" className="size-[18px] animate-spin" /> : feito === "salva" ? <Check aria-hidden="true" className="size-[18px]" /> : <Download aria-hidden="true" className="size-[18px]" />}
+            {feito === "salva" ? "Foto salva" : "Baixar foto"}
+          </button>
+          {podeCopiar && (
+            <button type="button" onClick={copiar} className={`${botao} border border-[color:var(--bjork-border-strong)] bg-[var(--bjork-surface)]`}>
+              {feito === "copiada" ? <Check aria-hidden="true" className="size-[18px]" /> : <Copy aria-hidden="true" className="size-[18px]" />}
+              {feito === "copiada" ? "Copiada" : "Copiar foto"}
+            </button>
+          )}
+        </div>
+        <a href={conversa} target="_blank" rel="noopener noreferrer" className={`${botao} mt-2 w-full bg-[#25d366] text-white`}>
+          <MessageCircle aria-hidden="true" className="size-[18px]" /> Abrir conversa no WhatsApp
+        </a>
       </div>
     </div>
   );

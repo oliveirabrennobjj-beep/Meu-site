@@ -260,7 +260,17 @@ function bancoDeMentira(iniciais) {
       anotacao: "O dono quer conversar amanhã meio-dia na loja.",
     };
   };
-  window.claude = { use: async (nome) => (nome === "db" ? db : nome === "sample" ? sample : null) };
+  // "Baixar foto": guarda o que seria salvo no celular.
+  window.__salvos = [];
+  const downloads = {
+    save: async ({ filename, data }) => {
+      window.__salvos.push({ filename, tamanho: data.size, tipo: data.type });
+      return { status: "saved" };
+    },
+  };
+  window.claude = {
+    use: async (nome) => (nome === "db" ? db : nome === "sample" ? sample : nome === "downloads" ? downloads : null),
+  };
 }
 
 const umd = (pacote, arquivo) =>
@@ -761,10 +771,14 @@ try {
     const [largura, altura] = await tamanhoDaFoto(fotoGerada);
     assert.ok(largura >= 700 && altura / largura <= 2.4, `foto do tamanho da tela: ${largura}x${altura}`);
   }
-  // Só a foto e a mensagem, sem link na mensagem.
-  const textoFoto = decodeURIComponent((await demo.getByRole("link", { name: "WhatsApp" }).getAttribute("href")).split("?text=")[1]);
-  assert.ok(textoFoto.includes(`site da ${nome}. Dá uma olhada na foto!`), textoFoto);
-  assert.doesNotMatch(textoFoto, /https?:/);
+  // Vai só a foto: a conversa abre sem texto, e "Baixar foto" salva o JPEG no celular.
+  assert.match(await demo.getByRole("link", { name: "Abrir conversa no WhatsApp" }).getAttribute("href"), /^https:\/\/wa\.me\/55\d{10,11}$/);
+  await demo.getByRole("button", { name: "Baixar foto" }).click();
+  await demo.getByRole("status").filter({ hasText: "Foto salva" }).waitFor();
+  const [salva] = await p.evaluate(() => window.__salvos);
+  assert.match(salva.filename, /^previa-.+\.jpg$/);
+  assert.ok(salva.tamanho > 20000, `foto salva com ${salva.tamanho} bytes`);
+  await p.screenshot({ path: path.join(saida, "celular-foto-pronta.png") });
   await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
   assert.equal(await demo.getByRole("link", { name: "Mandar prévia" }).count(), 0);
   await demo.getByRole("button", { name: "Fechar demonstração" }).click();

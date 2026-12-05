@@ -30,8 +30,8 @@ interface Marcacao {
   nome: string;
 }
 
-/** `mensagem`: o texto que vai junto com a foto ("Mandar foto" manda o print da tela atual). */
-export function DemoClicavel({ lead, mensagem, onFechar }: { lead: Lead; mensagem: string; onFechar: () => void }) {
+/** "Mandar foto" manda só o print da tela atual, sem texto. */
+export function DemoClicavel({ lead, onFechar }: { lead: Lead; onFechar: () => void }) {
   const c = useMemo(() => conteudo(lead), [lead]);
   const { t } = c;
   const alunos = c.sis.id === "alunos";
@@ -41,8 +41,7 @@ export function DemoClicavel({ lead, mensagem, onFechar }: { lead: Lead; mensage
   const abasRef = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLDivElement>(null);
   const [aviso, setAviso] = useState("");
-  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(arquivo(lead.nome, "sistema"), mensagem, setAviso);
-  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
+  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(setAviso);
   // Print da aba e do passo que estão na tela, com a barra Site/Agenda/Resumo em cima.
   const mandarFoto = () =>
     mandar(async () =>
@@ -381,8 +380,9 @@ export function DemoClicavel({ lead, mensagem, onFechar }: { lead: Lead; mensage
       {foto && (
         <TelaDaFoto
           foto={foto}
+          nomeArquivo={arquivo(lead.nome, "sistema")}
           alt={`Foto da demonstração de ${lead.nome}`}
-          linkConversa={linkConversa}
+          numero={numeroConversa(lead)}
           rotuloVoltar="Voltar para a demonstração"
           onVoltar={fecharFoto}
         />
