@@ -80,6 +80,9 @@
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 8h17M3.5 16h17"/></symbol>
       <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
       <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
+      <symbol id="i-menos" viewBox="0 0 24 24"><path d="M4.5 12h15"/></symbol>
+      <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="1.2"/><path d="M15.5 8.5v-3a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/></symbol>
+      <symbol id="i-cama" viewBox="0 0 32 32"><path d="M3.5 7v19M3.5 19.5h25V26M28.5 19.5v-4a4 4 0 0 0-4-4h-11v8"/><circle cx="8.8" cy="14.8" r="2.6"/></symbol>
       <symbol id="i-fone" viewBox="0 0 24 24"><path d="M5.2 3.5h3.1l1.6 4.4-2.1 1.4a11.5 11.5 0 0 0 5.9 5.9l1.4-2.1 4.4 1.6v3.1a1.9 1.9 0 0 1-2 1.9A15.6 15.6 0 0 1 3.3 5.5a1.9 1.9 0 0 1 1.9-2Z"/></symbol>
       <symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.6 6.2 8.4 6.6 8.4-6.6"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.2s-6.6-6.1-6.6-11.3a6.6 6.6 0 0 1 13.2 0c0 5.2-6.6 11.3-6.6 11.3Z"/><circle cx="12" cy="9.9" r="2.3"/></symbol>
@@ -122,7 +125,7 @@
           <li><a href="#contato">Contato</a></li>
         </ul>
       </nav>
-      <a class="btn btn--cab cab__reservar" href="#reserva" data-wa>Reservar<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+      <a class="btn btn--cab cab__reservar" href="#reserva">Reservar<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
       <button class="cab__menu" type="button" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
@@ -177,10 +180,10 @@
 
         <div class="wrap hero__in passeio__abertura">
           <p class="rotulo rotulo--claro" data-enter>Casimiro de Abreu • RJ</p>
-          <h1 class="hero__titulo" id="hero-titulo" data-enter>Descanso e boa mesa na BR-101</h1>
+          <h1 class="hero__titulo" id="hero-titulo" data-enter>Descanso e <em>boa mesa</em> na BR-101</h1>
           <p class="hero__texto" data-enter>Hotel com café da manhã incluso e a Churrascaria Patropi no mesmo endereço, no Km&nbsp;206 da rodovia.</p>
           <div class="hero__acoes" data-enter>
-            <a class="btn btn--telha" href="#reserva" data-wa><svg class="ico" aria-hidden="true"><use href="#i-whats"/></svg>Reservar pelo WhatsApp</a>
+            <a class="btn btn--telha" href="#reserva">Escolher datas<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
             <a class="btn btn--claro" href="#acomodacoes">Ver acomodações<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
           </div>
         </div>
@@ -210,42 +213,10 @@
       </div>
     </section>
 
-    <section class="reserva" id="reserva" aria-labelledby="reserva-titulo">
-      <div class="wrap">
-        <form class="reserva__form" id="form-reserva" novalidate>
-          <h2 class="reserva__titulo" id="reserva-titulo">Consulte a disponibilidade</h2>
-          <div class="campo">
-            <label for="entrada">Entrada</label>
-            <input type="date" id="entrada" name="entrada" required aria-describedby="entrada-erro">
-            <p class="campo__erro" id="entrada-erro" aria-live="polite"></p>
-          </div>
-          <div class="campo">
-            <label for="saida">Saída</label>
-            <input type="date" id="saida" name="saida" required aria-describedby="saida-erro">
-            <p class="campo__erro" id="saida-erro" aria-live="polite"></p>
-          </div>
-          <div class="campo">
-            <label for="hospedes">Hóspedes</label>
-            <select id="hospedes" name="hospedes">
-              <option value="1">1 pessoa</option>
-              <option value="2" selected>2 pessoas</option>
-              <option value="3">3 pessoas</option>
-              <option value="4">4 pessoas</option>
-              <option value="5">5 pessoas</option>
-              <option value="6">6 pessoas</option>
-              <option value="7">Mais de 6</option>
-            </select>
-          </div>
-          <button class="btn btn--mata reserva__enviar" type="submit">Consultar disponibilidade<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
-        </form>
-        <p class="reserva__nota">A conversa abre no WhatsApp da recepção, com as datas já escritas.</p>
-      </div>
-    </section>
-
     <section class="sobre" id="hotel" aria-labelledby="sobre-titulo">
       <div class="wrap sobre__grade">
         <div class="sobre__texto">
-          <h2 class="rv" id="sobre-titulo">Uma parada tranquila entre o Rio e a Região dos Lagos</h2>
+          <h2 class="rv" id="sobre-titulo">Uma parada <em>tranquila</em> entre o Rio e a Região dos Lagos</h2>
           <p>O Patropi fica às margens da BR-101, a cerca de 500 metros do centro de Casimiro de Abreu. É o endereço de quem viaja a trabalho pela rodovia e de quem vem passear nas praias da Costa do Sol ou na serra de Lumiar.</p>
           <p>Os quartos têm ar-condicionado split, TV de tela plana e frigobar. O café da manhã está incluso, o estacionamento é gratuito e a recepção funciona 24 horas.</p>
           <dl class="numeros">
@@ -266,7 +237,7 @@
     <section class="comod" aria-labelledby="comod-titulo">
       <div class="wrap">
         <div class="comod__topo">
-          <h2 class="rv" id="comod-titulo">O que já vem com a sua estadia</h2>
+          <h2 class="rv" id="comod-titulo">O que já vem com a sua <em>estadia</em></h2>
           <p>Wi-Fi e estacionamento sem custo, café da manhã na diária e alguém na recepção a qualquer hora. O hotel recebe bem famílias com crianças, mas não aceita animais.</p>
         </div>
         <div class="comod__corpo">
@@ -293,37 +264,119 @@
     <section class="quartos" id="acomodacoes" aria-labelledby="quartos-titulo">
       <div class="wrap">
         <div class="quartos__topo">
-          <h2 class="rv" id="quartos-titulo">Quartos e suítes</h2>
-          <p>São <span data-campo="totalQuartos">cerca de 25</span> acomodações, entre quartos e suítes, todas com ar-condicionado split, TV de tela plana e frigobar. O valor muda conforme a data: peça pelo WhatsApp. <span class="pend">quantidade a confirmar</span> <span class="pend">nomes provisórios</span></p>
+          <h2 class="rv" id="quartos-titulo">Escolha o seu <em>quarto</em></h2>
+          <p>São <span data-campo="totalQuartos">cerca de 25</span> acomodações, entre quartos e suítes, todas com ar-condicionado split, TV de tela plana e frigobar. O valor muda conforme a data: a recepção responde pelo WhatsApp. <span class="pend">quantidade a confirmar</span> <span class="pend">nomes provisórios</span></p>
         </div>
         <div class="quartos__grade">
-          <div class="foto quartos__foto rv-foto">
-            <img src="assets/img/03-quarto-1200.webp"
-                 srcset="assets/img/03-quarto-640.webp 640w, assets/img/03-quarto-1200.webp 1200w"
-                 sizes="(max-width: 900px) 100vw, 50vw" width="1200" height="1200" loading="lazy"
-                 alt="Quarto do Hotel Patropi com duas camas de lençol branco, TV na parede e bancada de trabalho">
+          <figure class="quartos__fig">
+            <div class="foto quartos__foto rv-foto">
+              <img src="assets/img/03-quarto-1200.webp"
+                   srcset="assets/img/03-quarto-640.webp 640w, assets/img/03-quarto-1200.webp 1200w"
+                   sizes="(max-width: 900px) 100vw, 50vw" width="1200" height="1200" loading="lazy"
+                   alt="Quarto do Hotel Patropi com duas camas de lençol branco, TV na parede e bancada de trabalho">
+            </div>
+            <figcaption class="quartos__leg"><span class="pend">foto de cada tipo de quarto a confirmar</span></figcaption>
+          </figure>
+          <div class="quartos__escolha">
+            <div class="abas" role="tablist" aria-label="Tipos de quarto" hidden></div>
+            <div class="quartos__paineis" id="lista-quartos">
+              <article class="quarto">
+                <div class="quarto__topo"><h3>Standard</h3><p class="quarto__cap">Até 2 pessoas</p></div>
+                <ul class="quarto__itens">
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-cama"/></svg>Cama de casal ou duas de solteiro</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-ar"/></svg>Ar-condicionado split</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-tv"/></svg>TV de tela plana</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-frigobar"/></svg>Frigobar</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-cafe"/></svg>Café da manhã incluso</li>
+                </ul>
+                <div class="quarto__acoes">
+                  <a class="btn btn--mata" href="#reserva" data-quarto="Standard">Reservar este quarto<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+                  <a class="link-seta" href="#reserva" data-wa="Olá! Gostaria de saber o valor do quarto Standard.">Consultar valor<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+                </div>
+              </article>
+              <article class="quarto">
+                <div class="quarto__topo"><h3>Suíte</h3><p class="quarto__cap">Até 3 pessoas</p></div>
+                <ul class="quarto__itens">
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-cama"/></svg>Cama de casal e cama de solteiro</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-ar"/></svg>Ar-condicionado split</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-tv"/></svg>TV de tela plana</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-frigobar"/></svg>Frigobar</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-cafe"/></svg>Café da manhã incluso</li>
+                </ul>
+                <div class="quarto__acoes">
+                  <a class="btn btn--mata" href="#reserva" data-quarto="Suíte">Reservar este quarto<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+                  <a class="link-seta" href="#reserva" data-wa="Olá! Gostaria de saber o valor da Suíte.">Consultar valor<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+                </div>
+              </article>
+              <article class="quarto">
+                <div class="quarto__topo"><h3>Suíte Família</h3><p class="quarto__cap">Até 4 pessoas</p></div>
+                <ul class="quarto__itens">
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-cama"/></svg>Cama de casal e duas de solteiro</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-ar"/></svg>Ar-condicionado split</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-tv"/></svg>TV de tela plana</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-frigobar"/></svg>Frigobar</li>
+                  <li><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#i-cafe"/></svg>Café da manhã incluso</li>
+                </ul>
+                <div class="quarto__acoes">
+                  <a class="btn btn--mata" href="#reserva" data-quarto="Suíte Família">Reservar este quarto<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+                  <a class="link-seta" href="#reserva" data-wa="Olá! Gostaria de saber o valor da Suíte Família.">Consultar valor<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+                </div>
+              </article>
+            </div>
           </div>
-          <ul class="quartos__lista" id="lista-quartos">
-            <li class="quarto">
-              <h3>Standard</h3>
-              <p class="quarto__cap">Até 2 pessoas</p>
-              <p class="quarto__itens">Cama de casal ou duas de solteiro, ar-condicionado split, TV de tela plana e frigobar.</p>
-              <a class="link-seta" href="#reserva" data-wa="Olá! Gostaria de saber o valor do quarto Standard.">Consultar valor<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
-            </li>
-            <li class="quarto">
-              <h3>Suíte</h3>
-              <p class="quarto__cap">Até 3 pessoas</p>
-              <p class="quarto__itens">Cama de casal e cama de solteiro, ar-condicionado split, TV de tela plana e frigobar.</p>
-              <a class="link-seta" href="#reserva" data-wa="Olá! Gostaria de saber o valor da Suíte.">Consultar valor<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
-            </li>
-            <li class="quarto">
-              <h3>Suíte Família</h3>
-              <p class="quarto__cap">Até 4 pessoas</p>
-              <p class="quarto__itens">Cama de casal e duas de solteiro, ar-condicionado split, TV de tela plana e frigobar.</p>
-              <a class="link-seta" href="#reserva" data-wa="Olá! Gostaria de saber o valor da Suíte Família.">Consultar valor<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
-            </li>
-          </ul>
         </div>
+      </div>
+    </section>
+
+    <section class="reserva" id="reserva" aria-labelledby="reserva-titulo">
+      <div class="wrap">
+        <div class="reserva__topo">
+          <h2 class="rv" id="reserva-titulo">Reserve <em>direto</em> com o hotel</h2>
+          <p>Escolha a entrada e a saída no calendário. A mensagem vai pronta para o WhatsApp da recepção, que responde com o valor e confirma a vaga, sem intermediário.</p>
+        </div>
+        <form class="reserva__form" id="form-reserva" novalidate>
+          <div class="cal" id="calendario">
+            <noscript><p class="cal__sem-js">Para reservar, ligue para a recepção: (22) 2778-2061.</p></noscript>
+          </div>
+          <div class="resumo" role="group" aria-labelledby="resumo-titulo">
+            <p class="resumo__titulo" id="resumo-titulo">Sua estadia</p>
+            <dl class="resumo__datas">
+              <div><dt>Entrada</dt><dd id="r-entrada">Escolha no calendário</dd></div>
+              <div><dt>Saída</dt><dd id="r-saida">—</dd></div>
+            </dl>
+            <p class="resumo__noites" id="r-noites" aria-live="polite"></p>
+            <div class="contador" data-min="1" data-max="10">
+              <span class="contador__nome" id="adultos-nome">Adultos</span>
+              <span class="contador__ctl">
+                <button class="contador__btn" type="button" data-passo="-1" aria-label="Menos um adulto"><svg aria-hidden="true"><use href="#i-menos"/></svg></button>
+                <output id="adultos" aria-labelledby="adultos-nome" aria-live="polite">2</output>
+                <button class="contador__btn" type="button" data-passo="1" aria-label="Mais um adulto"><svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+              </span>
+            </div>
+            <div class="contador" data-min="0" data-max="6">
+              <span class="contador__nome" id="criancas-nome">Crianças</span>
+              <span class="contador__ctl">
+                <button class="contador__btn" type="button" data-passo="-1" aria-label="Menos uma criança"><svg aria-hidden="true"><use href="#i-menos"/></svg></button>
+                <output id="criancas" aria-labelledby="criancas-nome" aria-live="polite">0</output>
+                <button class="contador__btn" type="button" data-passo="1" aria-label="Mais uma criança"><svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+              </span>
+            </div>
+            <div class="resumo__quarto">
+              <label for="quarto">Quarto</label>
+              <select id="quarto" name="quarto">
+                <option value="">A recepção indica</option>
+                <option>Standard</option>
+                <option>Suíte</option>
+                <option>Suíte Família</option>
+              </select>
+            </div>
+            <p class="resumo__aviso" id="r-aviso" aria-live="polite"></p>
+            <button class="btn btn--telha resumo__enviar" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-whats"/></svg>Pedir pelo WhatsApp</button>
+            <p class="resumo__nota">O valor e a vaga são confirmados pela recepção.</p>
+          </div>
+          <input type="hidden" id="entrada" name="entrada">
+          <input type="hidden" id="saida" name="saida">
+        </form>
       </div>
     </section>
 
@@ -366,7 +419,7 @@
                alt="Pão, queijo em cubos e saladas na bancada do buffet">
         </div>
         <div class="cafe__texto">
-          <h2 class="rv" id="cafe-titulo">Café da manhã incluso na diária</h2>
+          <h2 class="rv" id="cafe-titulo">Café da manhã <em>incluso</em> na diária</h2>
           <p>Tome o café com calma antes de pegar a estrada.</p>
         </div>
       </div>
@@ -375,16 +428,18 @@
     <section class="regiao" id="regiao" aria-labelledby="regiao-titulo">
       <div class="wrap regiao__grade">
         <div class="regiao__intro">
-          <h2 class="rv" id="regiao-titulo">Perto do hotel</h2>
+          <h2 class="rv" id="regiao-titulo">O melhor da região, <em>perto do hotel</em></h2>
           <p>O centro da cidade fica a 500 metros. A reserva do mico-leão-dourado, a cachoeira e as praias da Costa do Sol estão a um passeio de carro.</p>
           <ul class="regiao__mais">
             <li>
               <h3>Praias da Costa do Sol</h3>
               <p>Barra de São João, Rio das Ostras e Macaé ficam a poucos minutos de carro.</p>
+              <a class="link-seta" href="https://www.google.com/maps/dir/?api=1&amp;origin=Hotel+Patropi,+Casimiro+de+Abreu+-+RJ&amp;destination=Barra+de+S%C3%A3o+Jo%C3%A3o,+Casimiro+de+Abreu+-+RJ" target="_blank" rel="noopener">Ver a rota<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
             </li>
             <li>
               <h3>Serra</h3>
               <p>Lumiar e Barra do Sana, para quem quer subir a serra no fim de semana.</p>
+              <a class="link-seta" href="https://www.google.com/maps/dir/?api=1&amp;origin=Hotel+Patropi,+Casimiro+de+Abreu+-+RJ&amp;destination=Lumiar,+Nova+Friburgo+-+RJ" target="_blank" rel="noopener">Ver a rota<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
             </li>
           </ul>
         </div>
@@ -392,11 +447,11 @@
           <div class="placa__in">
             <p class="placa__topo">Saindo do hotel</p>
             <ul class="placa__lista">
-              <li><span class="placa__lugar">Centro e Estátua do Poeta<small>Casimiro de Abreu</small></span><span class="placa__km">500 m</span></li>
-              <li><span class="placa__lugar">Reserva Biológica Poço das Antas<small>Onde vive o mico-leão-dourado</small></span><span class="placa__km">9 km</span></li>
-              <li><span class="placa__lugar">Cachoeira das Andorinhas<small>Casimiro de Abreu</small></span><span class="placa__km">21 km</span></li>
+              <li><a class="placa__link" href="https://www.google.com/maps/dir/?api=1&amp;origin=Hotel+Patropi,+Casimiro+de+Abreu+-+RJ&amp;destination=Est%C3%A1tua+de+Casimiro+de+Abreu,+Casimiro+de+Abreu+-+RJ" target="_blank" rel="noopener"><span class="placa__lugar">Centro e Estátua do Poeta<small>Casimiro de Abreu</small></span><span class="placa__km">500 m</span><svg class="placa__seta" aria-hidden="true"><use href="#i-seta"/></svg></a></li>
+              <li><a class="placa__link" href="https://www.google.com/maps/dir/?api=1&amp;origin=Hotel+Patropi,+Casimiro+de+Abreu+-+RJ&amp;destination=Reserva+Biol%C3%B3gica+Po%C3%A7o+das+Antas" target="_blank" rel="noopener"><span class="placa__lugar">Reserva Biológica Poço das Antas<small>Onde vive o mico-leão-dourado</small></span><span class="placa__km">9 km</span><svg class="placa__seta" aria-hidden="true"><use href="#i-seta"/></svg></a></li>
+              <li><a class="placa__link" href="https://www.google.com/maps/dir/?api=1&amp;origin=Hotel+Patropi,+Casimiro+de+Abreu+-+RJ&amp;destination=Cachoeira+das+Andorinhas,+Casimiro+de+Abreu+-+RJ" target="_blank" rel="noopener"><span class="placa__lugar">Cachoeira das Andorinhas<small>Casimiro de Abreu</small></span><span class="placa__km">21 km</span><svg class="placa__seta" aria-hidden="true"><use href="#i-seta"/></svg></a></li>
             </ul>
-            <p class="placa__nota">Distâncias aproximadas</p>
+            <p class="placa__nota">Distâncias aproximadas. Toque num lugar para ver a rota.</p>
           </div>
         </div>
       </div>
@@ -418,7 +473,7 @@
         <p class="km" aria-hidden="true"><span>Km 206</span><small>BR-101, Casimiro de Abreu</small></p>
         <div class="local__grade">
           <div class="local__texto">
-            <h2 class="rv" id="local-titulo">Como chegar ao hotel</h2>
+            <h2 class="rv" id="local-titulo">Como chegar ao <em>hotel</em></h2>
             <p>Às margens da BR-101, fácil acesso pra quem vem do Rio, Macaé ou Região dos Lagos.</p>
             <address>
               <svg aria-hidden="true"><use href="#i-pin"/></svg>
@@ -433,6 +488,7 @@
             <div class="local__acoes">
               <a class="btn btn--mata" href="https://maps.app.goo.gl/PJs8r1vAsqDxDvY69" data-href="mapaUrl" target="_blank" rel="noopener">Como chegar<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
               <a class="btn btn--linha" href="#reserva" data-wa><svg class="ico" aria-hidden="true"><use href="#i-whats"/></svg>Falar no WhatsApp</a>
+              <button class="btn btn--linha" type="button" data-copiar hidden><svg class="ico" aria-hidden="true"><use href="#i-copiar"/></svg>Copiar endereço</button>
             </div>
           </div>
           <div class="local__mapa">
@@ -446,7 +502,7 @@
 
     <section class="faq" aria-labelledby="faq-titulo">
       <div class="wrap faq__grade">
-        <h2 class="rv" id="faq-titulo">Perguntas frequentes</h2>
+        <h2 class="rv" id="faq-titulo">Perguntas <em>frequentes</em></h2>
         <div class="faq__lista">
           <details>
             <summary>Qual o horário de check-in e check-out?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary>
@@ -470,9 +526,39 @@
           </details>
           <details>
             <summary>Como faço uma reserva?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary>
-            <div class="faq__resp"><p>Pelo WhatsApp da recepção ou pelos telefones (22) 2778-2061, (22) 2778-4678 e (22) 2778-1701. Se preferir, escolha as datas no <a href="#reserva">formulário de disponibilidade</a>.</p></div>
+            <div class="faq__resp"><p>Pelo WhatsApp da recepção ou pelos telefones (22) 2778-2061, (22) 2778-4678 e (22) 2778-1701. Se preferir, escolha as datas no <a href="#reserva">calendário de reserva</a>.</p></div>
           </details>
         </div>
+      </div>
+    </section>
+
+    <section class="duvida" aria-labelledby="duvida-titulo">
+      <div class="wrap duvida__grade">
+        <div class="duvida__texto">
+          <h2 class="rv" id="duvida-titulo">Ainda em dúvida sobre qual quarto <em>escolher</em>?</h2>
+          <p>Conte quantas pessoas vêm e por quantos dias. A recepção responde pelo WhatsApp e indica o quarto certo.</p>
+          <a class="duvida__fone" href="tel:+552227782061"><svg aria-hidden="true"><use href="#i-fone"/></svg><span>Ou ligue: <span data-campo="telefone1">(22) 2778-2061</span></span></a>
+        </div>
+        <form class="duvida__form" id="form-msg" novalidate>
+          <div class="linha-campo">
+            <label for="msg-nome">Seu nome</label>
+            <input id="msg-nome" name="nome" type="text" autocomplete="given-name">
+          </div>
+          <div class="linha-campo">
+            <label for="msg-assunto">Assunto</label>
+            <select id="msg-assunto" name="assunto">
+              <option>Reserva de quarto</option>
+              <option>Churrascaria</option>
+              <option>Outro assunto</option>
+            </select>
+          </div>
+          <div class="linha-campo linha-campo--largo">
+            <label for="msg-texto">Mensagem</label>
+            <textarea id="msg-texto" name="mensagem" rows="3" required aria-describedby="msg-texto-erro" placeholder="Ex.: somos 2 adultos e 1 criança, de sexta a domingo."></textarea>
+            <p class="campo__erro" id="msg-texto-erro" aria-live="polite"></p>
+          </div>
+          <button class="btn btn--creme" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-whats"/></svg>Enviar pelo WhatsApp</button>
+        </form>
       </div>
     </section>
   </main>

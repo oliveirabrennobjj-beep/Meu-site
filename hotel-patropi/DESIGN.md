@@ -25,6 +25,7 @@ cartão, círculos coloridos atrás de ícone ou estrelas decorativas.
 ## Tipografia
 
 - Títulos: **Cormorant Garamond** 500/600, números alinhados (`lining-nums`) para "BR-101" e "Km 206".
+  Uma palavra de destaque por título em itálico 500 (`<em>`), na cor madeira (creme sobre fundo escuro).
 - Texto: **Jost** 400/500, 17px, entrelinha 1.65.
 - Rótulos: Jost 500 em caixa alta, 11–12px, espaçamento 0.2em.
 - Fontes servidas do próprio site (`assets/fonts/`, WOFF2).
@@ -32,7 +33,11 @@ cartão, círculos coloridos atrás de ícone ou estrelas decorativas.
 ## Componentes
 
 - Botões retangulares finos, caixa alta, com seta; raio de 2px.
-- Barra de consulta (entrada, saída, hóspedes) sobreposta ao fim do hero; abre o WhatsApp com a mensagem pronta.
+- Quartos em abas sublinhadas (linha telha que desliza), itens com ícones de traço fino.
+- Reserva: calendário de dois meses (faixa areia entre entrada e saída, dias passados riscados)
+  e resumo escuro ao lado (datas, adultos, crianças, quarto, botão telha). Monta a mensagem do WhatsApp.
+- Faixa "Ainda em dúvida?" em telha escura com formulário de linha (nome, assunto, mensagem).
+- Placa de distâncias com cada lugar levando à rota no Google Maps.
 - Comodidades: grade de 8 células com borda de 1px e ícones de traço fino.
 - Placa de distâncias no estilo das placas verdes da rodovia (borda interna clara).
 - "Km 206" em tipo gigante como abertura da seção Como chegar.
@@ -50,6 +55,10 @@ no quarto. Fotos com tratamento mais escuro e quente só nesse trecho.
 Nas seções (referência: site "Lotus Paris"): fotos com zoom de saída e parallax leve ligados à rolagem,
 títulos que sobem palavra por palavra, itens de lista em sequência, churrascaria que se abre
 das laterais para a largura toda ao entrar, e colagem desencontrada no mosaico do restaurante.
+
+Referências "Aspire Resort" e "Embassy Madrid" (TikTok): reserva por quarto pelo WhatsApp, calendário
+de reserva direta, abas de quartos, itálico nos títulos, números que contam ao aparecer e perguntas
+frequentes que abrem suave.
 
 Cabeçalho transparente que fica sólido ao rolar; fade suave das seções ao entrar na tela;
 zoom leve na foto ao passar o mouse. Tudo desliga com `prefers-reduced-motion`.
