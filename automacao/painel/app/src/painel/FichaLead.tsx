@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { Anotar } from "./Anotar";
 import { Demonstracao } from "./Demonstracao";
 import { SistemaPrevia } from "./SistemaPrevia";
+import { guardarTela, telaDa } from "./telaSalva";
 import { StatusChip } from "./TabelaLeads";
 import {
   MOTIVO_TIRADA,
@@ -365,9 +366,15 @@ function Conteudo({
   // Só em loja marcada como "dá pra ir" as mensagens pedem visita; o resto vai por WhatsApp.
   const daqui = podeVisitar(lead);
   const corrigir = !daqui && recebeuPedidoDeVisita(lead) && !lead.corrigidoEm;
-  const [escolhida, setOferta] = useState<Oferta>(() => ofertaInicial(lead));
-  const [demo, setDemo] = useState(false);
-  const [verSistema, setVerSistema] = useState(false);
+  // Se o app fechou sem querer com esta ficha aberta, volta a mensagem escolhida e o que estava aberto.
+  const [guardada] = useState(() => telaDa(lead.id));
+  const [escolhida, setOferta] = useState<Oferta>(() => {
+    const o = guardada?.oferta;
+    return o === "ambas" || ENVIOS.includes(o as Envio) ? (o as Oferta) : ofertaInicial(lead);
+  });
+  const [demo, setDemo] = useState(guardada?.demo ?? false);
+  const [verSistema, setVerSistema] = useState(guardada?.sistema ?? false);
+  useEffect(() => guardarTela({ fichaId: lead.id, oferta: escolhida, demo, sistema: verSistema }), [lead.id, escolhida, demo, verSistema]);
   // Número de outro negócio: os botões de enviar só aparecem depois de "Mandar mesmo assim" (vale só nesta abertura da ficha).
   const [liberado, setLiberado] = useState(false);
   const bloqueado = numeroDeOutroNegocio(lead) !== null && !liberado;
@@ -841,7 +848,7 @@ function Conteudo({
 
 /** Vai junto com a foto da prévia: sem preço e sem prometer visita. */
 function textoPrevia(lead: Lead) {
-  return `Fiz uma prévia de como ficaria o site da ${lead.nome}. Se gostar, eu monto a versão completa com as fotos, os produtos e os horários de vocês. É só abrir:`;
+  return `Fiz uma prévia de como ficaria o site da ${lead.nome}. Dá uma olhada na foto! Se gostar, eu monto a versão completa com as fotos, os produtos e os horários de vocês.`;
 }
 
 /** Lembrete curto da abordagem presencial (roteiro completo em bn-digital/prospeccao). */

@@ -308,6 +308,13 @@ async function abrir(browser, opcoes) {
   return { contexto, pagina, erros };
 }
 
+// Tamanho da foto gerada (o "Mandar foto" manda um print do tamanho da tela, não a página inteira).
+const tamanhoDaFoto = (img) =>
+  img.evaluate(async (el) => {
+    await el.decode();
+    return [el.naturalWidth, el.naturalHeight];
+  });
+
 const semTransbordo = (pagina) =>
   pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
@@ -458,6 +465,16 @@ try {
       if (!ramo || ramo === "pilates") await p.screenshot({ path: path.join(saida, `celular-demo-${ramo ?? "barbearia"}.png`) });
       await demo.getByRole("button", { name: /^Ver n/ }).click();
       assert.match(await demo.getByRole("listitem").filter({ hasText: "Novo" }).innerText(), new RegExp(`Cliente Teste[\\s\\S]*${primeiro}`));
+      if (!ramo) {
+        // Mandar foto: print da aba que está na tela, com a barra Site/Agenda/Resumo.
+        await demo.getByRole("button", { name: "Mandar foto" }).click();
+        const fotoDemo = demo.getByRole("img", { name: "Foto da demonstração de Barbearia Exemplo 16" });
+        await fotoDemo.waitFor({ timeout: 20000 });
+        const [largura, altura] = await tamanhoDaFoto(fotoDemo);
+        assert.ok(largura >= 700 && altura / largura <= 2.4, `foto da demonstração: ${largura}x${altura}`);
+        writeFileSync(path.join(saida, "foto-demo.jpg"), Buffer.from((await fotoDemo.getAttribute("src")).split(",")[1], "base64"));
+        await demo.getByRole("button", { name: "Voltar para a demonstração" }).click();
+      }
       await demo.getByRole("button", { name: "Fechar demonstração de clicar" }).click();
       await sistema.getByRole("button", { name: "Fechar sistema" }).click();
       await sistema.waitFor({ state: "detached" });
@@ -732,25 +749,29 @@ try {
   await p.screenshot({ path: path.join(saida, "celular-demonstracao.png") });
   await demo.getByRole("button", { name: /WhatsApp/ }).first().click();
   await demo.getByRole("status").filter({ hasText: "No site de verdade" }).waitFor();
-  // Mandar foto: sem compartilhar nem salvar no navegador de teste, mostra a foto gerada.
+  // Mandar foto: sem compartilhar nem salvar no navegador de teste, mostra a foto gerada (o topo da prévia).
+  await demo.locator("article").evaluate((el) => el.parentElement.scrollTo(0, 0));
   await demo.getByRole("button", { name: "Mandar foto" }).click();
   const fotoGerada = demo.getByRole("img", { name: `Foto da prévia do site de ${nome}` });
   await fotoGerada.waitFor({ timeout: 20000 });
   const srcFoto = await fotoGerada.getAttribute("src");
   assert.match(srcFoto, /^data:image\/jpeg;base64,/);
   writeFileSync(path.join(saida, "foto-previa.jpg"), Buffer.from(srcFoto.split(",")[1], "base64"));
+  {
+    const [largura, altura] = await tamanhoDaFoto(fotoGerada);
+    assert.ok(largura >= 700 && altura / largura <= 2.4, `foto do tamanho da tela: ${largura}x${altura}`);
+  }
+  // Só a foto e a mensagem, sem link na mensagem.
+  const textoFoto = decodeURIComponent((await demo.getByRole("link", { name: "WhatsApp" }).getAttribute("href")).split("?text=")[1]);
+  assert.ok(textoFoto.includes(`site da ${nome}. Dá uma olhada na foto!`), textoFoto);
+  assert.doesNotMatch(textoFoto, /https?:/);
   await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
-  // Mandar prévia: abre a conversa da loja com a mensagem e o link público da prévia.
-  const hrefPrevia = await demo.getByRole("link", { name: "Mandar prévia" }).getAttribute("href");
-  assert.match(hrefPrevia, /^https:\/\/wa\.me\/55\d{10,11}\?text=/);
-  const textoPrevia = decodeURIComponent(hrefPrevia.split("?text=")[1]);
-  assert.ok(textoPrevia.includes(`site da ${nome}`), textoPrevia);
-  const urlPrevia = textoPrevia.match(/https:\/\/oliveirabrennobjj-beep\.github\.io\/Meu-site\/previa\/\?\S+/)?.[0];
-  assert.ok(urlPrevia, "a mensagem leva o link da prévia");
+  assert.equal(await demo.getByRole("link", { name: "Mandar prévia" }).count(), 0);
   await demo.getByRole("button", { name: "Fechar demonstração" }).click();
   await demo.waitFor({ state: "detached" });
-  // A página pública abre com o nome da loja, as fotos do estilo e o botão pra falar com o Brenno.
+  // A página pública (não vai mais nas mensagens) continua abrindo pelo endereço.
   {
+    const urlPrevia = "https://oliveirabrennobjj-beep.github.io/Meu-site/previa/?n=Vila+Serena&e=hamburgueria&c=Casimiro+de+Abreu&a=4.8&v=12";
     const pub = await cel.contexto.newPage();
     const errosPub = [];
     pub.on("pageerror", (e) => errosPub.push(String(e)));
@@ -776,7 +797,7 @@ try {
       return rota.fulfill({ status: 404, body: "" });
     });
     await pub.goto(urlPrevia);
-    await pub.getByText(`Prévia do site · ${nome}`).waitFor();
+    await pub.getByText("Prévia do site · Vila Serena").waitFor();
     await pub.getByRole("heading", { level: 1 }).waitFor();
     await pub.locator('img[src*="img/demo/"]').first().waitFor();
     assert.match(
@@ -1173,6 +1194,31 @@ try {
   await p.locator(".react-flow__node", { hasText: "Enviado" }).click();
   await p.getByRole("status").filter({ hasText: "Mostrando enviados" }).first().waitFor({ state: "attached" });
   await p.locator("[data-tabelas]").waitFor();
+
+  // Tela salva: com a ficha e a prévia abertas, o app fecha e abre de novo; volta tudo como estava.
+  {
+    await p.reload();
+    await p.getByRole("region", { name: "Casimiro de Abreu" }).waitFor();
+    await p.waitForTimeout(900);
+    const loja = p.getByRole("region", { name: "Casimiro de Abreu" }).locator("tbody tr button").first();
+    const nomeLoja = await loja.innerText();
+    await loja.click();
+    const fichaSalva = p.getByRole("dialog", { name: `Ficha de ${nomeLoja}` });
+    await fichaSalva.getByRole("button", { name: "Mostrar demonstração do site" }).click();
+    const previaSalva = p.getByRole("dialog", { name: `Demonstração do site de ${nomeLoja}` });
+    await previaSalva.getByRole("heading", { level: 1 }).waitFor();
+    await p.reload();
+    await previaSalva.getByRole("heading", { level: 1 }).waitFor({ timeout: 15000 });
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: path.join(saida, "celular-tela-salva.png") });
+    await previaSalva.getByRole("button", { name: "Fechar demonstração" }).click();
+    await fichaSalva.getByRole("button", { name: "Fechar ficha" }).click();
+    await fichaSalva.waitFor({ state: "detached" });
+    await p.reload();
+    await p.getByRole("region", { name: "Casimiro de Abreu" }).waitFor();
+    await p.waitForTimeout(900);
+    assert.equal(await p.getByRole("dialog").count(), 0, "ficha fechada de propósito não volta");
+  }
 
   assert.deepEqual(cel.erros, []);
   await cel.contexto.close();

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { toJpeg } from "html-to-image";
-import { CalendarCheck, Clock, Laptop, Loader2, MessageCircle, Play, Send, Smartphone, Wallet, X } from "lucide-react";
+import { CalendarCheck, Clock, Laptop, Loader2, Play, Send, Smartphone, Wallet, X } from "lucide-react";
 import { useElementWidth } from "@/components/ui/app-dashboard-shell-utils/app-block-kit";
-import { FONTES_NA_TELA, TEXTO, arquivo, compartilharFoto, cssDasFontes, temaDe } from "./Demonstracao";
+import { FONTES_NA_TELA, TEXTO, arquivo, cssDasFontes, temaDe } from "./Demonstracao";
+import { TelaDaFoto, fotoInteira, useMandarFoto } from "./fotoDaTela";
+import { guardarTela, telaDa } from "./telaSalva";
 import { Avatar, Marcado, SERIF_SISTEMA, conteudo } from "./sistemaConteudo";
 import { lugarDe, textosSistema, type Lead, numeroConversa } from "./leads";
 import { DemoClicavel } from "./DemoClicavel";
@@ -19,10 +20,11 @@ export function SistemaPrevia({ lead, mensagem, onFechar }: { lead: Lead; mensag
   const fechar = useRef<HTMLButtonElement>(null);
   const cena = useRef<HTMLElement>(null);
   const [aviso, setAviso] = useState("");
-  const [gerando, setGerando] = useState(false);
-  const [foto, setFoto] = useState<{ url: string; salva: boolean } | null>(null);
+  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(arquivo(lead.nome, "sistema"), mensagem, setAviso);
   // Demonstração de clicar, com os serviços e o nome da loja, para mostrar pessoalmente.
-  const [aoVivo, setAoVivo] = useState(false);
+  // Volta aberta se o app fechou sem querer (tela guardada por 30 min).
+  const [aoVivo, setAoVivo] = useState(() => telaDa(lead.id)?.aoVivo ?? false);
+  useEffect(() => guardarTela({ fichaId: lead.id, aoVivo }), [lead.id, aoVivo]);
 
   useEffect(() => {
     fechar.current?.focus();
@@ -36,28 +38,14 @@ export function SistemaPrevia({ lead, mensagem, onFechar }: { lead: Lead; mensag
     return () => window.clearTimeout(timer);
   }, [aviso]);
 
-  async function mandarFoto() {
-    if (gerando) return;
-    setGerando(true);
-    try {
-      const el = cena.current!;
-      await document.fonts.ready;
+  const mandarFoto = () =>
+    mandar(async () => {
       const doTitulo = /"([^"]+)"/.exec(t.fonte)?.[1];
-      const dataUrl = await toJpeg(el, {
-        pixelRatio: 2.5,
-        quality: 0.92,
-        backgroundColor: t.fundo,
+      return fotoInteira(cena.current!, {
+        fundo: t.fundo,
         fontEmbedCSS: await cssDasFontes([TEXTO, "Fraunces", ...(doTitulo ? [doTitulo] : [])]),
       });
-      const r = await compartilharFoto(dataUrl, arquivo(lead.nome, "sistema"), mensagem);
-      if (r === "compartilhou") setAviso("Escolha o WhatsApp e a conversa da loja.");
-      else if (r !== "cancelou") setFoto(r);
-    } catch {
-      setAviso("Não consegui gerar a foto. Tire um print da tela e mande.");
-    } finally {
-      setGerando(false);
-    }
-  }
+    });
 
   const titulo: CSSProperties = { fontFamily: t.fonte, textTransform: t.maiusculo ? "uppercase" : undefined };
   const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
@@ -170,27 +158,16 @@ export function SistemaPrevia({ lead, mensagem, onFechar }: { lead: Lead; mensag
       </div>
 
       {foto && (
-        <div className="absolute inset-0 z-10 flex flex-col bg-[var(--bjork-bg)]">
-          <div className="flex items-center gap-2.5 border-b border-[color:var(--bjork-border)] px-3 py-2.5 text-[color:var(--bjork-text)]">
-            <button type="button" onClick={() => setFoto(null)} aria-label="Voltar para o sistema" className="grid size-10 place-items-center rounded-full bg-[var(--bjork-surface-active)]">
-              <X aria-hidden="true" className="size-5" />
-            </button>
-            <p className="min-w-0 flex-1 text-[13px] leading-snug">
-              {foto.salva
-                ? "Foto salva. Toque em WhatsApp e, na conversa, no clipe para escolher a foto."
-                : "Toque e segure a foto para salvar. Depois toque em WhatsApp e mande na conversa."}
-            </p>
-            <a href={linkConversa} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-white">
-              <MessageCircle aria-hidden="true" className="size-4" /> WhatsApp
-            </a>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            <img src={foto.url} alt={`Foto do sistema de ${lead.nome}`} className="mx-auto w-full max-w-[460px] rounded-[12px]" />
-          </div>
-        </div>
+        <TelaDaFoto
+          foto={foto}
+          alt={`Foto do sistema de ${lead.nome}`}
+          linkConversa={linkConversa}
+          rotuloVoltar="Voltar para o sistema"
+          onVoltar={fecharFoto}
+        />
       )}
 
-      {aoVivo && <DemoClicavel lead={lead} onFechar={() => setAoVivo(false)} />}
+      {aoVivo && <DemoClicavel lead={lead} mensagem={mensagem} onFechar={() => setAoVivo(false)} />}
 
       {aviso && (
         <p

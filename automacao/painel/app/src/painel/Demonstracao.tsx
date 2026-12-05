@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { toJpeg } from "html-to-image";
 import {
   Activity,
   Baby,
@@ -24,7 +23,6 @@ import {
   Hammer,
   HeartPulse,
   IceCreamCone,
-  Image as ImageIcon,
   Leaf,
   Loader2,
   MessageCircle,
@@ -65,13 +63,14 @@ import {
 } from "lucide-react";
 import { RAMOS_ESCOLHA, SUBNICHOS, lugarDe, ramoDe, subnichoDe, type Lead, type RamoId, numeroConversa } from "./leads";
 import { SUBTEMAS } from "./subtemas";
-import { linkPrevia, rotuloRamo } from "./previaLink";
+import { rotuloRamo } from "./previaLink";
+import { TelaDaFoto, printDaTela, useMandarFoto } from "./fotoDaTela";
 import { Previa, fontesDaPrevia } from "./previas/modelo";
 
 // Prévia de como ficaria o site da loja, no nível de um site pronto (referência: shots do
 // Pinterest que o Brenno mandou). Só usa o que é verdade (nome, ramo, cidade, nota do Google);
 // fotos são de banco livre (Unsplash e Pexels) por ramo, e produtos, preços e horários ficam como espaço
-// para os da loja. "Mandar prévia" manda o link público da prévia no WhatsApp; "Mandar foto" gera uma imagem.
+// para os da loja. "Mandar foto" manda um print do pedaço da prévia que está na tela.
 
 type Servico = [nome: string, linha: string, icone: LucideIcon];
 
@@ -495,40 +494,7 @@ export async function cssDasFontes(familias: string[]) {
   }
 }
 
-type Downloads = { save: (r: { filename: string; data: Blob }) => Promise<unknown> };
-
-/**
- * Manda a foto pro WhatsApp: 1º o compartilhar do celular (foto e texto juntos); 2º salva no celular;
- * 3º devolve a foto para o Brenno segurar e salvar na mão.
- */
-export async function compartilharFoto(
-  dataUrl: string,
-  nome: string,
-  mensagem: string,
-): Promise<"compartilhou" | "cancelou" | { url: string; salva: boolean }> {
-  const blob = await (await fetch(dataUrl)).blob();
-  const file = new File([blob], nome, { type: "image/jpeg" });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: mensagem });
-      return "compartilhou";
-    } catch (e) {
-      if ((e as DOMException)?.name === "AbortError") return "cancelou";
-    }
-  }
-  const downloads = (await window.claude?.use?.("downloads").catch(() => null)) as Downloads | null;
-  if (downloads) {
-    try {
-      await downloads.save({ filename: nome, data: blob });
-      return { url: dataUrl, salva: true };
-    } catch {
-      /* recusou ou não deu: mostra a foto para salvar na mão */
-    }
-  }
-  return { url: dataUrl, salva: false };
-}
-
-/** Tela cheia com a prévia do site; "Mandar foto" gera a imagem e abre o compartilhar do celular. */
+/** Tela cheia com a prévia do site; "Mandar foto" manda o print do que está na tela. */
 export function Demonstracao({
   lead,
   mensagem,
@@ -547,9 +513,9 @@ export function Demonstracao({
   const [fotoReal, setFotoReal] = useState(true);
   const fechar = useRef<HTMLButtonElement>(null);
   const pagina = useRef<HTMLElement>(null);
+  const rolagem = useRef<HTMLDivElement>(null);
   const [aviso, setAviso] = useState("");
-  const [gerando, setGerando] = useState(false);
-  const [foto, setFoto] = useState<{ url: string; salva: boolean } | null>(null);
+  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(arquivo(lead.nome), mensagem, setAviso);
 
   useEffect(() => {
     fechar.current?.focus();
@@ -563,37 +529,18 @@ export function Demonstracao({
     return () => window.clearTimeout(timer);
   }, [aviso]);
 
-  // A mensagem leva o link público da prévia: o cliente abre no celular, sem foto nem print.
-  const textoComLink = `${mensagem}\n${linkPrevia(lead)}`;
-  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(textoComLink)}`;
+  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
 
-  /** Desenha a página inteira numa foto JPG (sem o botão flutuante). */
-  async function gerarFoto() {
-    const el = pagina.current!;
-    await Promise.all([...el.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
-    await document.fonts.ready;
-    return toJpeg(el, {
-      pixelRatio: 2,
-      quality: 0.9,
-      backgroundColor: t.fundo,
-      fontEmbedCSS: await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t)]),
-      filter: (no: HTMLElement) => !(no instanceof HTMLElement && no.dataset.foraDaFoto !== undefined),
-    });
-  }
-
-  async function mandarFoto() {
-    if (gerando) return;
-    setGerando(true);
-    try {
-      const r = await compartilharFoto(await gerarFoto(), arquivo(lead.nome), textoComLink);
-      if (r === "compartilhou") setAviso("Escolha o WhatsApp e a conversa da loja.");
-      else if (r !== "cancelou") setFoto(r);
-    } catch {
-      setAviso("Não consegui gerar a foto. Tire um print da tela e mande.");
-    } finally {
-      setGerando(false);
-    }
-  }
+  /** Print do pedaço da prévia que está na tela (sem o botão flutuante). */
+  const mandarFoto = () =>
+    mandar(async () =>
+      printDaTela({
+        conteudo: pagina.current!,
+        rolagem: rolagem.current!,
+        fundo: t.fundo,
+        fontEmbedCSS: await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t)]),
+      }),
+    );
 
   const cidade = lugarDe(lead);
   // Capa: a foto da própria loja no Google Maps; se não carregar, a foto do sub-nicho.
@@ -625,20 +572,11 @@ export function Demonstracao({
           type="button"
           onClick={mandarFoto}
           disabled={gerando}
-          aria-label="Mandar foto"
-          title="Mandar foto"
-          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--bjork-surface-active)] disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-[color:var(--bjork-accent)]"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bjork-fill px-4 text-[13.5px] font-semibold text-[color:var(--blk-accent-fill-ink)] disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-white"
         >
-          {gerando ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ImageIcon aria-hidden="true" className="size-[18px]" />}
+          {gerando ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
+          {gerando ? "Gerando foto…" : "Mandar foto"}
         </button>
-        <a
-          href={linkConversa}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bjork-fill px-4 text-[13.5px] font-semibold text-[color:var(--blk-accent-fill-ink)] focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <Send aria-hidden="true" className="size-4" /> Mandar prévia
-        </a>
       </div>
 
       <label className="flex shrink-0 items-center gap-2.5 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 py-2 text-[13px] text-[color:var(--bjork-text-muted)]">
@@ -668,7 +606,7 @@ export function Demonstracao({
         </select>
       </label>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={rolagem} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <article
           ref={pagina}
           className="relative mx-auto w-full max-w-[460px] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,.45)]"
@@ -701,24 +639,13 @@ export function Demonstracao({
       </div>
 
       {foto && (
-        <div className="absolute inset-0 z-10 flex flex-col bg-[var(--bjork-bg)]">
-          <div className="flex items-center gap-2.5 border-b border-[color:var(--bjork-border)] px-3 py-2.5 text-[color:var(--bjork-text)]">
-            <button type="button" onClick={() => setFoto(null)} aria-label="Voltar para a prévia" className="grid size-10 place-items-center rounded-full bg-[var(--bjork-surface-active)]">
-              <X aria-hidden="true" className="size-5" />
-            </button>
-            <p className="min-w-0 flex-1 text-[13px] leading-snug">
-              {foto.salva
-                ? "Foto salva. Toque em WhatsApp e, na conversa, no clipe para escolher a foto."
-                : "Toque e segure a foto para salvar. Depois toque em WhatsApp e mande na conversa."}
-            </p>
-            <a href={linkConversa} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-white">
-              <MessageCircle aria-hidden="true" className="size-4" /> WhatsApp
-            </a>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            <img src={foto.url} alt={`Foto da prévia do site de ${lead.nome}`} className="mx-auto w-full max-w-[460px] rounded-[12px]" />
-          </div>
-        </div>
+        <TelaDaFoto
+          foto={foto}
+          alt={`Foto da prévia do site de ${lead.nome}`}
+          linkConversa={linkConversa}
+          rotuloVoltar="Voltar para a prévia"
+          onVoltar={fecharFoto}
+        />
       )}
 
       {aviso && (

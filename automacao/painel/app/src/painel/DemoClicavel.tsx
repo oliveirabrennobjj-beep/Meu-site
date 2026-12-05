@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, CalendarCheck, Check, Clock, MessageCircle, X } from "lucide-react";
-import { FONTES_NA_TELA, TEXTO } from "./Demonstracao";
+import { ArrowLeft, CalendarCheck, Check, Clock, Loader2, MessageCircle, Send, X } from "lucide-react";
+import { FONTES_NA_TELA, TEXTO, arquivo, cssDasFontes } from "./Demonstracao";
+import { TelaDaFoto, printDaTela, useMandarFoto } from "./fotoDaTela";
 import { agoraSP, somarDias } from "./agenda";
-import { lugarDe, type Lead } from "./leads";
+import { lugarDe, numeroConversa, type Lead } from "./leads";
 import { Avatar, Marcado, SERIF_SISTEMA, conteudo, reais } from "./sistemaConteudo";
 
 // Demonstração de clicar do sistema da loja, para mostrar pessoalmente no celular: o cliente marca
@@ -29,13 +30,35 @@ interface Marcacao {
   nome: string;
 }
 
-export function DemoClicavel({ lead, onFechar }: { lead: Lead; onFechar: () => void }) {
+/** `mensagem`: o texto que vai junto com a foto ("Mandar foto" manda o print da tela atual). */
+export function DemoClicavel({ lead, mensagem, onFechar }: { lead: Lead; mensagem: string; onFechar: () => void }) {
   const c = useMemo(() => conteudo(lead), [lead]);
   const { t } = c;
   const alunos = c.sis.id === "alunos";
   const fechar = useRef<HTMLButtonElement>(null);
   const rolagem = useRef<HTMLDivElement>(null);
   const reserva = useRef<HTMLElement>(null);
+  const abasRef = useRef<HTMLDivElement>(null);
+  const tela = useRef<HTMLDivElement>(null);
+  const [aviso, setAviso] = useState("");
+  const { gerando, foto, mandar, fecharFoto } = useMandarFoto(arquivo(lead.nome, "sistema"), mensagem, setAviso);
+  const linkConversa = `https://wa.me/${numeroConversa(lead).replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
+  // Print da aba e do passo que estão na tela, com a barra Site/Agenda/Resumo em cima.
+  const mandarFoto = () =>
+    mandar(async () =>
+      printDaTela({
+        conteudo: tela.current!,
+        rolagem: rolagem.current!,
+        emCima: abasRef.current,
+        fundo: t.fundo,
+        fontEmbedCSS: await cssDasFontes([TEXTO, "Fraunces"]),
+      }),
+    );
+  useEffect(() => {
+    if (!aviso) return;
+    const timer = window.setTimeout(() => setAviso(""), 3200);
+    return () => window.clearTimeout(timer);
+  }, [aviso]);
   const [aba, setAba] = useState<Aba>("site");
   const [passo, setPasso] = useState(0);
   const [escolha, setEscolha] = useState<Marcacao>({ item: 0, pessoa: 0, dia: 0, hora: "", nome: "" });
@@ -108,8 +131,8 @@ export function DemoClicavel({ lead, onFechar }: { lead: Lead; onFechar: () => v
       aria-label={`Demonstração de clicar: ${lead.nome}`}
       className="fixed inset-0 z-[90] flex flex-col bg-[var(--bjork-bg)]"
     >
-      <div className="shrink-0 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 pb-2.5 pt-2 text-[color:var(--bjork-text)]">
-        <div className="flex items-center gap-2.5">
+      <div className="shrink-0 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] text-[color:var(--bjork-text)]">
+        <div className="flex items-center gap-2.5 px-3 pt-2">
           <button
             ref={fechar}
             type="button"
@@ -122,8 +145,18 @@ export function DemoClicavel({ lead, onFechar }: { lead: Lead; onFechar: () => v
           <p className="min-w-0 flex-1 text-[12px] leading-snug text-[color:var(--bjork-text-muted)]">
             Demonstração BN Digital · nomes, preços e horários de exemplo
           </p>
+          <button
+            type="button"
+            onClick={mandarFoto}
+            disabled={gerando}
+            className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bjork-fill px-4 text-[13.5px] font-semibold text-[color:var(--blk-accent-fill-ink)] disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-white"
+          >
+            {gerando ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
+            {gerando ? "Gerando…" : "Mandar foto"}
+          </button>
         </div>
-        <div className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-[var(--bjork-surface-active)] p-1" role="tablist" aria-label="Partes do sistema">
+        <div ref={abasRef} className="bg-[var(--bjork-panel)] px-3 pb-2.5 pt-2">
+        <div className="grid grid-cols-3 gap-1 rounded-[12px] bg-[var(--bjork-surface-active)] p-1" role="tablist" aria-label="Partes do sistema">
           {abas.map(([id, nome]) => (
             <button
               key={id}
@@ -141,10 +174,12 @@ export function DemoClicavel({ lead, onFechar }: { lead: Lead; onFechar: () => v
             </button>
           ))}
         </div>
+        </div>
       </div>
 
       <div ref={rolagem} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div
+          ref={tela}
           className="mx-auto min-h-full w-full max-w-[480px]"
           style={{ background: t.fundo, color: t.tinta, fontFamily: `"${TEXTO}", "Roboto", system-ui, sans-serif` }}
         >
@@ -342,6 +377,24 @@ export function DemoClicavel({ lead, onFechar }: { lead: Lead; onFechar: () => v
           {aba === "resumo" && <Resumo c={c} alunos={alunos} caixa={caixa} titulo={titulo} />}
         </div>
       </div>
+
+      {foto && (
+        <TelaDaFoto
+          foto={foto}
+          alt={`Foto da demonstração de ${lead.nome}`}
+          linkConversa={linkConversa}
+          rotuloVoltar="Voltar para a demonstração"
+          onVoltar={fecharFoto}
+        />
+      )}
+      {aviso && (
+        <p
+          role="status"
+          className="absolute bottom-6 left-1/2 z-20 max-w-[88%] -translate-x-1/2 rounded-[12px] border border-[color:var(--bjork-border-strong)] bg-[var(--bjork-menu)] px-4 py-2.5 text-center text-[13.5px] font-medium text-[color:var(--bjork-text)] shadow-[var(--bjork-shadow-menu)]"
+        >
+          {aviso}
+        </p>
+      )}
     </div>,
     document.body,
   );

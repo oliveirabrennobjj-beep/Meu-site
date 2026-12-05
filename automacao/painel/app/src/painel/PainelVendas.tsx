@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dashboard-parts";
 import { cn } from "@/lib/utils";
 import { FichaLead } from "./FichaLead";
+import { esquecerTela, guardarTela, telaGuardada } from "./telaSalva";
 import { Importar, Mensagens } from "./Ferramentas";
 import { Agenda } from "./Agenda";
 import { combinadosAntigos, deHoje, leadDo, vivo, type Compromisso, type ModeloId } from "./agenda";
@@ -126,13 +127,32 @@ export function PainelVendas() {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [nichoEscolhido, setNichoEscolhido] = useState<string | null>(null);
   const [consulta, setConsulta] = useState("");
-  const [fichaId, setFichaId] = useState<string | null>(null);
+  // A ficha aberta fica guardada por 30 min: se o app fechar sem querer, ela volta (telaSalva).
+  const [fichaId, setFichaIdNaTela] = useState<string | null>(null);
+  const setFichaId = useCallback((id: string | null) => {
+    setFichaIdNaTela(id);
+    if (id) guardarTela({ fichaId: id });
+    else esquecerTela();
+  }, []);
   const [rascunho, setRascunho] = useState<Rascunho | null>(null);
   const [compromissoId, setCompromissoId] = useState<string | null>(null);
   const [ajustesAgenda, setAjustesAgenda] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
   const carregando = fase === "carregando";
+  const voltou = useRef(false);
+  useEffect(() => {
+    if (voltou.current || carregando || !todos.length) return;
+    voltou.current = true;
+    const tela = telaGuardada();
+    if (tela && todos.some((l) => l.id === tela.fichaId)) setFichaIdNaTela(tela.fichaId);
+  }, [carregando, todos]);
+  // Ao sair do app, renova o horário da tela guardada (os 30 min contam a partir daí).
+  useEffect(() => {
+    const sair = () => document.visibilityState === "hidden" && guardarTela({});
+    document.addEventListener("visibilitychange", sair);
+    return () => document.removeEventListener("visibilitychange", sair);
+  }, []);
   const casimiro = useMemo(() => leads.filter(ehCasimiro), [leads]);
   const fora = useMemo(() => leads.filter((l) => !ehCasimiro(l)), [leads]);
   const doEscopo = useMemo(() => noEscopo(leads, escopo), [leads, escopo]);
