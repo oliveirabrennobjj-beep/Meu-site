@@ -8,6 +8,9 @@
 #   Best Bull (best-bull)        → https://oliveirabrennobjj-beep.github.io/Meu-site/best-bull/
 #   Barão Classic (barao-suplementos) → https://oliveirabrennobjj-beep.github.io/Meu-site/barao-suplementos/
 #   Prospecção (bn-digital/prospeccao/index.html) → https://oliveirabrennobjj-beep.github.io/Meu-site/prospeccao/
+#   Portfólio (portfolio)        → https://oliveirabrennobjj-beep.github.io/Meu-site/portfolio/
+#   Barbearia Vértice (index.html + assets da raiz) → https://oliveirabrennobjj-beep.github.io/Meu-site/barbearia-vertice/
+#   Demais sites do portfólio: mesma pasta no endereço (ex.: /padaria/, /demos/orvel-abysse/, /your-peel/)
 #   Prévia do painel (automacao/painel/previa + img/demo) → https://oliveirabrennobjj-beep.github.io/Meu-site/previa/
 # Requer, uma vez: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Publicar sites (BN Digital, BR Team e Raio-X)
@@ -22,11 +25,26 @@ on:
       - "raiox-das-coisas/**"
       - "construtora/**"
       - "barbearia-modelo/**"
+      - "deposito-do-gordinho/**"
       - "barbearia-maya/**"
       - "carvao/**"
       - "best-bull/**"
       - "barao-suplementos/**"
       - "bn-digital/prospeccao/index.html"
+      - "portfolio/**"
+      - "padaria/**"
+      - "hortifruti/**"
+      - "hamburgueria-modelo/**"
+      - "bela-cafeteria/**"
+      - "otica-ximenes/**"
+      - "maison-valere/**"
+      - "x-coco-lanches/**"
+      - "brasa-77/**"
+      - "hotel-patropi/**"
+      - "demos/**"
+      - "your-peel/dist/**"
+      - "index.html"
+      - "assets/**"
       - "automacao/painel/previa/**"
       - "automacao/painel/img/demo/**"
       - ".github/workflows/publicar-bn-digital.yml"
@@ -63,6 +81,7 @@ jobs:
           rm -f _site/raiox/README.md
           mkdir -p _site/barbearia-modelo
           cp -r barbearia-modelo/. _site/barbearia-modelo/
+          mkdir -p _site/deposito-do-gordinho && cp -r deposito-do-gordinho/. _site/deposito-do-gordinho/
           rm -f _site/barbearia-modelo/README.md
           mkdir -p _site/barbearia-maya
           cp -r barbearia-maya/. _site/barbearia-maya/
@@ -81,6 +100,18 @@ jobs:
           rm -f _site/construtora/README.md _site/construtora/assets/video/LEIA.md
           mkdir -p _site/prospeccao
           cp bn-digital/prospeccao/index.html _site/prospeccao/
+          # Portfólio e os sites que ele mostra
+          for p in portfolio padaria hortifruti hamburgueria-modelo bela-cafeteria otica-ximenes maison-valere x-coco-lanches brasa-77 hotel-patropi demos; do
+            mkdir -p "_site/$p"
+            cp -r "$p/." "_site/$p/"
+          done
+          rm -rf _site/hortifruti/docs
+          mkdir -p _site/barbearia-vertice
+          cp index.html _site/barbearia-vertice/
+          cp -r assets _site/barbearia-vertice/
+          mkdir -p _site/your-peel
+          cp -r your-peel/dist/. _site/your-peel/
+          find _site -name "*.md" -delete
           mkdir -p _site/previa/img
           cp automacao/painel/previa/index.html _site/previa/
           cp -r automacao/painel/img/demo _site/previa/img/
