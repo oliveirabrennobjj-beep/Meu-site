@@ -1114,6 +1114,16 @@ try {
   await p.waitForFunction(() => Boolean(window.__escritas.at(-1)?.dados?.divulgacaoEm));
   const div = (await p.evaluate(() => window.__escritas)).at(-1).dados;
   assert.equal(div.historico.at(-1).texto, "Ofereceu divulgação (anúncio local chamando no WhatsApp).");
+  // Texto final de depois da prévia: site (sem "cardápio" fora de comida) e o sistema de alunos do pilates.
+  const finais = fichaG.locator("[data-textos-finais]");
+  const textoSite = decodeURIComponent(await finais.getByRole("link", { name: "Mandar texto do site" }).getAttribute("href"));
+  assert.match(textoSite, /text=Essa é uma prévia de como poderia ficar o site da sua loja!/);
+  assert.match(textoSite, /fotos reais dos seus produtos e serviços, informações da loja/);
+  const textoSis = decodeURIComponent(await finais.getByRole("link", { name: "Mandar texto do sistema" }).getAttribute("href"));
+  assert.match(textoSis, /sistema pra organizar os seus alunos/);
+  await finais.getByRole("link", { name: "Mandar texto do site" }).click();
+  await p.waitForFunction(() => Boolean(window.__escritas.at(-1)?.dados?.textoFinal?.site));
+  await finais.getByRole("link", { name: /^Texto do site enviado/ }).waitFor();
   await fichaG.getByRole("button", { name: "Fechar ficha" }).click();
   await cardGuardada.getByRole("button", { name: "Voltar a falar" }).click();
   const voltou = (await p.evaluate(() => window.__escritas)).at(-1).dados;

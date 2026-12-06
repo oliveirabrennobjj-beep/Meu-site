@@ -68,6 +68,9 @@ import {
   numeroConversa,
   podeOferecerDivulgacao,
   textoDivulgacao,
+  nadaEnviado,
+  textoFinalSistema,
+  textoFinalSite,
   motivoTirada,
   ENVIOS,
   sistemaDe,
@@ -811,6 +814,9 @@ function Conteudo({
                 Só oferecer a demonstração por texto
               </a>
             )}
+            {!nadaEnviado(lead) && status !== "nao" && !tirada && (
+              <TextosFinais lead={lead} onSalvar={onSalvar} avisar={avisar} />
+            )}
             {podeOferecerDivulgacao(lead) && <OferecerDivulgacao lead={lead} onSalvar={onSalvar} avisar={avisar} />}
             <fieldset>
               <legend className={rotuloCampo}>O que aconteceu?</legend>
@@ -847,6 +853,58 @@ function Conteudo({
         <Anotar lead={lead} onSalvar={onSalvar} avisar={avisar} />
       </div>
     </>
+  );
+}
+
+/** Depois de mandar a prévia: os textos de fechamento (site e, no ramo com sistema, o sistema). */
+function TextosFinais({
+  lead,
+  onSalvar,
+  avisar,
+}: {
+  lead: Lead;
+  onSalvar: (id: string, mudanca: Partial<Lead>) => void;
+  avisar: (texto: string) => void;
+}) {
+  const sistema = textoFinalSistema(lead);
+  const itens = [
+    { id: "site" as const, nome: "Texto do site", texto: textoFinalSite(lead) },
+    ...(sistema ? [{ id: "sistema" as const, nome: "Texto do sistema", texto: sistema }] : []),
+  ];
+  const marcar = (id: "site" | "sistema") =>
+    onSalvar(lead.id, { textoFinal: { ...lead.textoFinal, [id]: new Date().toISOString() } });
+  const copiar = async (texto: string) => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      avisar("Mensagem copiada");
+    } catch {
+      avisar("Não deu para copiar. Segure no texto e copie.");
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2" data-textos-finais>
+      <p className={rotuloCampo}>Depois da prévia: o texto final</p>
+      {itens.map(({ id, nome, texto }) => {
+        const feito = lead.textoFinal?.[id];
+        return (
+          <div key={id} className="flex gap-2">
+            <a
+              href={linkWhatsApp(lead, texto, numeroConversa(lead))}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => window.setTimeout(() => marcar(id), 0)}
+              className={buttonClass("secondary", "md", "flex-1")}
+            >
+              {feito ? <Check aria-hidden="true" style={{ color: "var(--blk-success)" }} /> : <Send aria-hidden="true" />}
+              {feito ? `${nome} enviado ${quando(feito)}` : `Mandar ${nome.toLowerCase()}`}
+            </a>
+            <IconButton label={`Copiar ${nome.toLowerCase()}`} onClick={() => copiar(texto)}>
+              <Copy />
+            </IconButton>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

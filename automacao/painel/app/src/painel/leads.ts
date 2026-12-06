@@ -28,6 +28,8 @@ export interface Lead {
   corrigidoEm?: string;
   /** Quando ofereceu divulgação (anúncio local chamando no WhatsApp). */
   divulgacaoEm?: string;
+  /** Quando mandou os textos de depois da prévia (site e sistema). */
+  textoFinal?: { site?: string; sistema?: string };
   /** Próximo passo combinado com a loja (ver assistente.ts); null quando já foi feito. */
   compromisso?: { quando: string; oque: string } | null;
   /** O que o Brenno anotou, do mais antigo ao mais novo. */
@@ -1490,6 +1492,48 @@ export function textoDivulgacao(lead: Lead): string {
     return `${oi} Aqui é o Brenno, da BN Digital. Passando só pra deixar uma ideia: dá pra começar pequeno, com divulgação aqui na região chamando gente direto pro seu WhatsApp pra ${acao}. Quer que eu te explique como funciona?`;
   }
   return `Se fizer sentido, depois eu também consigo ajudar a divulgar vocês aqui na região, com anúncio no Instagram chamando gente direto pro seu WhatsApp pra ${acao}.`;
+}
+
+/* Textos de depois da prévia ------------------------------------------------------------------ */
+
+const COMIDA = new Set(["acai", "pizzaria", "hamburgueria", "padaria", "restaurante"]);
+
+/** O texto que o Brenno manda depois da foto da prévia do site. "Cardápio" só em loja de comida. */
+export function textoFinalSite(lead: Lead): string {
+  const conteudo = COMIDA.has(ramoDe(lead).id)
+    ? "fotos reais dos seus produtos, cardápio, informações da loja"
+    : "fotos reais dos seus produtos e serviços, informações da loja";
+  return `Essa é uma prévia de como poderia ficar o site da sua loja!
+
+E vale lembrar que essa é apenas uma demonstração inicial. O projeto pode ficar ainda mais completo, bonito e personalizado, com ${conteudo} e todas as funcionalidades pensadas para o seu negócio.
+
+A ideia é criar um site que valorize sua loja e proporcione uma experiência muito melhor para seus clientes.
+
+Se você gostar da ideia e tiver interesse em ter um site assim para o seu negócio, é só me chamar por aqui!
+
+Vai ser um prazer desenvolver um projeto com a identidade da sua loja. 🤝`;
+}
+
+/** O mesmo, sobre o sistema (horário marcado ou controle de alunos). null: o ramo não tem sistema. */
+export function textoFinalSistema(lead: Lead): string | null {
+  const id = sistemaDe(lead);
+  if (id === "alunos")
+    return `E além do site, também dá pra ter um sistema pra organizar os seus alunos! 📋
+
+Nele ficam as turmas, os horários das aulas e o controle das mensalidades, tudo num lugar só, direto no celular.
+
+Essa também é só uma demonstração. Dá pra deixar com as suas turmas, os seus horários e a identidade de vocês.
+
+Se tiver interesse, é só me chamar por aqui que eu te mostro funcionando! 🤝`;
+  if (id === "agenda")
+    return `E além do site, também dá pra ter um sistema de agendamento pra sua loja! 📅
+
+Funciona assim: o cliente abre pelo celular, escolhe o serviço, o dia e um horário livre, e o agendamento já cai direto na sua agenda. Sem precisar ficar trocando mensagem pra marcar.
+
+Essa também é só uma demonstração. Dá pra deixar com os seus serviços, os seus horários e a identidade da sua loja.
+
+Se tiver interesse, é só me chamar por aqui que eu te mostro funcionando! 🤝`;
+  return null;
 }
 
 /** Mensagem falando com o dono pelo nome: "Oi, Ana, boa tarde…". */
