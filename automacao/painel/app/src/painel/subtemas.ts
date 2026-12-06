@@ -5,8 +5,8 @@ import {
   Clock, Coffee, CupSoda, Droplets, Dumbbell, Fish, Flame, Flower2, Footprints, Gem, Gift, GlassWater, Guitar, Hammer,
   HeartPulse, House, IceCreamCone, KeyRound, Languages, Laptop, Leaf, Music, Package, PawPrint, Pencil,
   Printer, Ruler, Scale, Scissors, Shield, Shirt, Smartphone, Snowflake, Sofa, Sparkles, Stethoscope, Store, SunMedium,
-  Swords, Syringe, Tractor, Trophy, Truck, Users, Utensils, Wheat, Wrench, Zap, Drumstick, Cookie, Carrot, BedDouble,
-  Palette, Sandwich, Soup, Wifi, Croissant, Salad, Milk, Nut, Popcorn, Tv, Battery, PaintRoller, Speaker, SprayCan, Lock, Waves, Disc, Cog, Ribbon, type LucideIcon,
+  Swords, Syringe, Trophy, Truck, Users, Utensils, Wheat, Wrench, Zap, Drumstick, Cookie, Carrot, BedDouble,
+  Palette, Sandwich, Soup, Wifi, Croissant, Milk, Nut, Popcorn, Tv, Battery, PaintRoller, Speaker, SprayCan, Lock, Waves, Disc, Cog, Ribbon, type LucideIcon,
 } from "lucide-react";
 
 type Servico = [nome: string, linha: string, icone: LucideIcon];
@@ -34,23 +34,23 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Mundo aquático", titulo: ["Seu aquário", "cheio de vida"],
     chamada: "Veja os peixes que chegaram e peça pelo WhatsApp.", botao: "Ver os peixes",
     servicos: [["Peixes", "Água doce e salgada", Fish], ["Aquários", "Do pequeno ao plantado", Droplets],
-      ["Rações", "Pra cada espécie", Store], ["Montagem", "A gente monta pra você", Wrench]],
+      ["Variedade", "Pra todo aquário", Store], ["Montagem", "A gente monta pra você", Wrench]],
     sobre: ["Quem entende", "de peixe"], cta: ["Bora montar seu aquário?", "Chame no WhatsApp e tire suas dúvidas."],
   },
   agro: {
     destaques: [["Rações a granel", "Gado, cavalo e galinha"], ["Pro campo", "Botas, selaria e mais"]],
     roteiro: "Do campo pra você", titulo: ["Tudo pro campo", "num lugar só"],
     chamada: "Ração, remédio, selaria e bota. Peça pelo WhatsApp.", botao: "Pedir pelo WhatsApp",
-    servicos: [["Rações", "Gado, cavalo e aves", Wheat], ["Selaria e botas", "Pra lida no campo", Footprints],
-      ["Medicamentos", "Vacinas e vermífugos", Syringe], ["Entrega", "Na fazenda ou sítio", Tractor]],
+    servicos: [["Rações", "Gado, cavalo e aves", Wheat], ["Pras aves", "Ração e cuidados", Wheat],
+      ["Selaria e botas", "Pra lida no campo", Footprints], ["Pro gado", "Ração, remédio e vacina", Syringe]],
     sobre: ["Parceiro", "de quem é do campo"], cta: ["Precisa de algo pro sítio?", "Mande a lista no WhatsApp que a gente separa."],
   },
   racao: {
     destaques: [["Balcão", "Atendimento de vizinho"], ["Acessórios", "Coleiras, potes e brinquedos"]],
     roteiro: "Ração boa", titulo: ["Ração de qualidade", "pro seu bicho"],
     chamada: "Escolha a ração e peça pelo WhatsApp, com entrega.", botao: "Pedir ração",
-    servicos: [["Rações", "Cães, gatos e aves", PawPrint], ["A granel", "Leve só o que precisa", Wheat],
-      ["Acessórios", "Coleiras e brinquedos", Sparkles], ["Entrega", "Combine pelo WhatsApp", Truck]],
+    servicos: [["Rações", "Cães, gatos e aves", PawPrint], ["Acessórios", "Coleiras e brinquedos", Sparkles],
+      ["A granel", "Leve só o que precisa", Wheat], ["Entrega", "Combine pelo WhatsApp", Truck]],
     sobre: ["Seu bicho", "bem alimentado"], cta: ["Acabou a ração?", "Peça pelo WhatsApp que a gente entrega."],
   },
   veterinario: {
@@ -74,7 +74,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Bora treinar", titulo: ["Muay thai", "de verdade"],
     chamada: EXPERIMENTAL, botao: "Aula experimental",
     servicos: [["Iniciantes", "Do zero, sem medo", Swords], ["Avançado", "Técnica e sparring", Flame],
-      ["Feminino", "Turma só delas", Users], ["Horários", "A grade da semana", Clock]],
+      ["Pra todo mundo", "Homens e mulheres", Users], ["Horários", "A grade da semana", Clock]],
     sobre: ["Treino forte,", "ambiente bom"], cta: ["Primeira aula, bora?", "Agende pelo WhatsApp e venha conhecer."],
   },
   boxe: {
@@ -122,7 +122,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Arte na pele", titulo: ["Sua ideia,", "na pele pra sempre"],
     chamada: "Mande sua ideia e receba o orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Fine line", "Traço fino e delicado", Pencil], ["Realismo", "Retrato e sombra", Sparkles],
-      ["Fechamento", "Projetos grandes", BadgeCheck], ["Piercing", "Com joia de titânio", Gem]],
+      ["Fechamento", "Projetos grandes", BadgeCheck], ["Orçamento", "Mande a ideia pelo WhatsApp", Pencil]],
     sobre: ["Arte com", "biossegurança"], cta: ["Bora tirar a ideia do papel?", "Mande sua referência pelo WhatsApp."],
   },
   unhas: {
@@ -130,7 +130,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Unhas feitas", titulo: ["Unhas lindas,", "no seu horário"],
     chamada: "Escolha o serviço e marque seu horário pelo WhatsApp.", botao: "Marcar horário",
     servicos: [["Mão e pé", "O clássico", Sparkles], ["Alongamento", "Gel ou fibra", Ruler],
-      ["Nail art", "Decoração do seu jeito", Pencil], ["Spa dos pés", "Hidratação", Droplets]],
+      ["Nail art", "Decoração do seu jeito", Pencil], ["Esmaltação", "Do clássico ao colorido", Palette]],
     sobre: ["Um cantinho", "pra você se cuidar"], cta: ["Bora fazer as unhas?", "Marque seu horário em poucos toques."],
   },
   cilios: {
@@ -146,7 +146,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Clique!", titulo: ["Momentos que", "ficam pra sempre"],
     chamada: "Veja os ensaios e peça seu orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Ensaios", "Gestante, família e casal", Camera], ["Eventos", "Casamento e aniversário", Gift],
-      ["Estúdio", "Fundo e luz profissional", Sparkles], ["Álbuns", "Impressos com cuidado", BookOpen]],
+      ["Estúdio", "Fundo e luz profissional", Sparkles], ["Edição", "Fotos tratadas com cuidado", Camera]],
     sobre: ["Fotos com", "a sua história"], cta: ["Bora marcar seu ensaio?", "Peça seu orçamento pelo WhatsApp."],
   },
   moto: {
@@ -178,7 +178,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Celular de volta", titulo: ["Celular quebrou?", "A gente conserta"],
     chamada: "Mande o modelo e o problema e receba o orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Troca de tela", "Na hora, com garantia", Smartphone], ["Bateria", "Durando de novo", Zap],
-      ["Conector", "Carregando de novo", Wrench], ["Acessórios", "Capas e películas", Shield]],
+      ["Conector", "Carregando de novo", Wrench], ["Conserto", "Feito com cuidado", Wrench]],
     sobre: ["Conserto rápido,", "com garantia"], cta: ["Tela quebrada?", "Mande uma foto e peça seu orçamento."],
   },
   solar: {
@@ -194,7 +194,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Casa fresquinha", titulo: ["Ar gelando", "de novo"],
     chamada: "Mande o modelo e o problema e receba o orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Instalação", "Split e janela", Snowflake], ["Higienização", "Limpeza completa", Droplets],
-      ["Carga de gás", "Gelando de novo", Wrench], ["Geladeira", "Conserto em casa", Package]],
+      ["Carga de gás", "Gelando de novo", Wrench], ["Conserto", "Ar e geladeira", Wrench]],
     sobre: ["Serviço de confiança,", "preço combinado"], cta: ["Ar parou de gelar?", "Peça seu orçamento pelo WhatsApp."],
   },
   informatica: {
@@ -202,7 +202,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "PC voando", titulo: ["Computador lento?", "A gente resolve"],
     chamada: "Mande o problema e receba o orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Formatação", "Rápido de novo", Laptop], ["Upgrade", "SSD e memória", Zap],
-      ["Notebook", "Tela e teclado", Wrench], ["Acessórios", "Mouse, cabo e mais", Package]],
+      ["Computador", "Limpeza e conserto", Laptop], ["Notebook", "Tela, teclado e placa", Laptop]],
     sobre: ["Conserto rápido,", "com garantia"], cta: ["Computador travando?", "Peça seu orçamento pelo WhatsApp."],
   },
   eletricista: {
@@ -218,7 +218,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Sob medida", titulo: ["Vidro sob medida", "pra sua casa"],
     chamada: "Mande as medidas e receba o orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Box de banheiro", "Temperado", Droplets], ["Janelas", "Alumínio e vidro", House],
-      ["Espelhos", "Sob medida", Sparkles], ["Portas", "Fachadas e divisórias", Store]],
+      ["Sob medida", "Do projeto à instalação", Ruler], ["Portas", "Fachadas e divisórias", Store]],
     sobre: ["Acabamento", "de primeira"], cta: ["Vai reformar?", "Mande as medidas e peça seu orçamento."],
   },
   serralheria: {
@@ -242,7 +242,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Tá geladinha", titulo: ["Bebida gelada", "na sua porta"],
     chamada: "Escolha as bebidas e peça a entrega pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Cervejas", "Lata, garrafa e litrão", Beer], ["Refrigerantes", "E sucos", CupSoda],
-      ["Gelo e carvão", "Pro churrasco", Snowflake], ["Entrega", "Rápida no bairro", Truck]],
+      ["Latinhas", "Pro fim de semana", Beer], ["Entrega", "Rápida no bairro", Truck]],
     sobre: ["Preço bom,", "cerveja gelada"], cta: ["Bateu a sede?", "Peça pelo WhatsApp que a gente entrega."],
   },
   acougue: {
@@ -274,7 +274,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Bora?", titulo: ["Cerveja gelada,", "petisco quente"],
     chamada: "Veja o cardápio e reserve sua mesa pelo WhatsApp.", botao: "Ver cardápio",
     servicos: [["Chopp e cerveja", "Sempre gelados", Beer], ["Petiscos", "Pra dividir", Utensils],
-      ["Drinks", "Caipirinha e mais", CupSoda], ["Música", "Fim de semana", Music]],
+      ["Drinks", "Caipirinha e mais", CupSoda], ["Pra brindar", "Com os amigos", Beer]],
     sobre: ["O bar", "da galera"], cta: ["Bora sair hoje?", "Reserve sua mesa pelo WhatsApp."],
   },
   japones: {
@@ -282,7 +282,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Itadakimasu", titulo: ["Sushi fresquinho,", "feito na hora"],
     chamada: "Escolha os combinados e peça pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Combinados", "Pra 1 ou pra galera", Fish], ["Hot roll", "O queridinho", Flame],
-      ["Temaki", "Salmão e mais", Utensils], ["Bebidas", "Pra acompanhar", CupSoda]],
+      ["Temaki", "Salmão e mais", Utensils], ["Sushi", "Feito na hora", Fish]],
     sobre: ["Peixe fresco,", "corte caprichado"], cta: ["Bateu a vontade?", "Peça seu combinado pelo WhatsApp."],
   },
   churrascaria: {
@@ -290,15 +290,15 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Na brasa", titulo: ["Churrasco", "de verdade"],
     chamada: "Veja o cardápio e peça pelo WhatsApp.", botao: "Ver cardápio",
     servicos: [["Rodízio", "Carne passando na mesa", Beef], ["Espetos", "Na brasa", Flame],
-      ["Buffet", "Saladas e acompanhamentos", Utensils], ["Bebidas", "Pra acompanhar", Beer]],
+      ["Na mesa", "Cortado na hora", Flame], ["Picanha", "No ponto que você gosta", Beef]],
     sobre: ["Carne boa,", "brasa no ponto"], cta: ["Bora almoçar?", "Reserve sua mesa pelo WhatsApp."],
   },
   frutosdomar: {
     destaques: [["Porções", "Camarão e lula"], ["Pra dividir", "Mesa cheia"]],
     roteiro: "Sabor do mar", titulo: ["Frutos do mar", "fresquinhos"],
     chamada: "Veja o cardápio e peça pelo WhatsApp.", botao: "Ver cardápio",
-    servicos: [["Moquecas", "Pra dividir", Fish], ["Porções", "Camarão e lula", Utensils],
-      ["Peixe frito", "Com arroz e salada", Flame], ["Bebidas", "Pra acompanhar", CupSoda]],
+    servicos: [["Camarão frito", "Sequinho e crocante", Fish], ["Porções", "Camarão e lula", Utensils],
+      ["Grelhados", "Camarão e peixe", Flame], ["Frutos do mar", "Fresquinhos", Anchor]],
     sobre: ["Direto do mar", "pra sua mesa"], cta: ["Bateu a fome?", "Peça pelo WhatsApp ou reserve sua mesa."],
   },
   confeitaria: {
@@ -314,7 +314,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Hora do café", titulo: ["Café coado,", "conversa boa"],
     chamada: "Veja o cardápio e peça pelo WhatsApp.", botao: "Ver cardápio",
     servicos: [["Cafés", "Espresso e coado", Coffee], ["Doces", "Bolos e tortas", CakeSlice],
-      ["Salgados", "Pro lanche", Utensils], ["Grãos", "Pra levar pra casa", Leaf]],
+      ["Pra ficar", "Um cantinho pra conversar", Coffee], ["Feito na hora", "Do jeito que você pede", Coffee]],
     sobre: ["Um café", "pra fazer pausa"], cta: ["Bora tomar um café?", "Peça pelo WhatsApp ou venha pra mesa."],
   },
   sorveteria: {
@@ -322,7 +322,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Geladinho!", titulo: ["Sorvete artesanal,", "sabor de verão"],
     chamada: "Veja os sabores e peça pelo WhatsApp.", botao: "Ver sabores",
     servicos: [["Sorvetes", "Sabores da casa", IceCreamCone], ["Taças", "Pra dividir", Sparkles],
-      ["Picolés", "Fruta e creme", IceCreamCone], ["Potes", "Pra levar pra casa", Package]],
+      ["No balcão", "Escolha o seu sabor", IceCreamCone], ["Potes", "Pra levar pra casa", Package]],
     sobre: ["Feito aqui,", "com fruta de verdade"], cta: ["Bateu o calor?", "Peça seu sorvete pelo WhatsApp."],
   },
   calcados: {
@@ -330,7 +330,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Novidades", titulo: ["O par certo", "pra cada ocasião"],
     chamada: "Veja os modelos novos e reserve pelo WhatsApp.", botao: "Ver modelos",
     servicos: [["Tênis", "Pra treino e dia a dia", Footprints], ["Femininos", "Saltos e rasteiras", Sparkles],
-      ["Masculinos", "Social e casual", BadgeCheck], ["Infantis", "Conforto pros pequenos", Baby]],
+      ["Masculinos", "Social e casual", BadgeCheck], ["Botas", "Pra todo estilo", Footprints]],
     sobre: ["Conforto", "do primeiro passo"], cta: ["Gostou de algum?", "Mande o print que a gente separa o seu número."],
   },
   esportiva: {
@@ -348,7 +348,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Pra brilhar", titulo: ["Joias que", "marcam momentos"],
     chamada: "Veja as peças e reserve pelo WhatsApp.", botao: "Ver peças",
     servicos: [["Alianças", "Noivado e casamento", Gem], ["Joias", "Ouro e prata", Sparkles],
-      ["Relógios", "Venda e conserto", Clock], ["Presentes", "Embalagem caprichada", Gift]],
+      ["Colares", "Pra todo estilo", Gem], ["Presentes", "Embalagem caprichada", Gift]],
     sobre: ["Brilho", "que dura"], cta: ["Vai presentear alguém?", "Mande uma mensagem que a gente te ajuda a escolher."],
   },
   costura: {
@@ -372,7 +372,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Let's go!", titulo: ["Fale inglês", "de verdade"],
     chamada: EXPERIMENTAL, botao: "Aula experimental",
     servicos: [["Inglês", "Do básico ao avançado", Languages], ["Espanhol", "Pra viagem e trabalho", Languages],
-      ["Kids", "A partir de 4 anos", Baby], ["Online", "Aulas ao vivo", Laptop]],
+      ["Em grupo", "Aprenda com a turma", Users], ["Conversação", "Pra destravar a fala", Languages]],
     sobre: ["Aprenda", "conversando"], cta: ["Bora começar?", "Agende sua aula experimental pelo WhatsApp."],
   },
   musica: {
@@ -380,7 +380,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Bora tocar", titulo: ["Aprenda a tocar", "do seu jeito"],
     chamada: EXPERIMENTAL, botao: "Aula experimental",
     servicos: [["Violão e guitarra", "Do zero ao palco", Guitar], ["Teclado e piano", "Todas as idades", Music],
-      ["Canto", "Técnica vocal", Music], ["Bateria", "Ritmo e coordenação", Sparkles]],
+      ["Infantil", "Aprender brincando", Baby], ["Aula individual", "No seu ritmo", Music]],
     sobre: ["Música", "pra todas as idades"], cta: ["Bora tocar?", "Agende sua aula experimental pelo WhatsApp."],
   },
   infantil: {
@@ -396,7 +396,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Saúde no prato", titulo: ["Comer bem,", "sem sofrimento"],
     chamada: "Marque sua consulta pelo WhatsApp.", botao: "Marcar consulta",
     servicos: [["Emagrecimento", "Sem dieta maluca", Apple], ["Esportiva", "Pra quem treina", Dumbbell],
-      ["Bioimpedância", "Avaliação completa", Scale], ["Online", "De onde você estiver", Laptop]],
+      ["Consulta", "Plano feito pra você", Stethoscope], ["Online", "De onde você estiver", Laptop]],
     sobre: ["Plano feito", "pra sua rotina"], cta: ["Bora cuidar da alimentação?", "Marque sua consulta pelo WhatsApp."],
   },
   psicologo: {
@@ -404,7 +404,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Cuidar da mente", titulo: ["Um espaço", "pra você falar"],
     chamada: "Marque sua sessão pelo WhatsApp, com sigilo.", botao: "Marcar sessão",
     servicos: [["Terapia individual", "Adultos", Brain], ["Adolescentes", "Escuta acolhedora", Users],
-      ["Casal", "Diálogo e cuidado", HeartPulse], ["Online", "De onde você estiver", Laptop]],
+      ["Presencial", "No consultório", Brain], ["Primeira conversa", "Marque pelo WhatsApp", Users]],
     sobre: ["Cuidado", "com sigilo"], cta: ["Quer começar a terapia?", "Marque sua sessão pelo WhatsApp."],
   },
   contabilidade: {
@@ -436,7 +436,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Impressão rápida", titulo: ["Sua marca", "bem impressa"],
     chamada: "Mande a arte ou a ideia e receba o orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Cartões e panfletos", "Pro seu negócio", Printer], ["Banners e adesivos", "Grandes formatos", Sparkles],
-      ["Personalizados", "Camisetas e canecas", Shirt], ["Arte", "A gente cria pra você", Pencil]],
+      ["Personalizados", "Camisetas e canecas", Shirt], ["Impressão", "Pro seu negócio aparecer", Printer]],
     sobre: ["Prazo curto,", "qualidade alta"], cta: ["Precisa imprimir algo?", "Mande a arte e peça seu orçamento."],
   },
   moveis: {
@@ -444,7 +444,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Casa nova", titulo: ["Móveis pra deixar", "sua casa linda"],
     chamada: "Veja os móveis e peça pelo WhatsApp, com entrega.", botao: "Ver móveis",
     servicos: [["Sofás", "Retrátil e fixo", Sofa], ["Quartos", "Camas e guarda-roupas", House],
-      ["Cozinha", "Mesas e armários", Utensils], ["Entrega", "E montagem", Truck]],
+      ["Sala de estar", "Pra receber bem", Sofa], ["Entrega", "E montagem", Truck]],
     sobre: ["Qualidade", "que cabe no bolso"], cta: ["Gostou de algum móvel?", "Mande o print que a gente te passa o preço."],
   },
   floricultura: {
@@ -464,7 +464,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Saindo agora", titulo: ["Frango assado", "douradinho"],
     chamada: "Peça o frango e a quentinha pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Frango assado", "Inteiro ou meio", Drumstick], ["Quentinhas", "Arroz, feijão e farofa", Soup],
-      ["Acompanhamentos", "Batata, maionese e farofa", Utensils], ["Bebidas", "Geladas", CupSoda]],
+      ["Assado na hora", "Dourado e suculento", Flame], ["Pra levar", "Quentinho pra casa", Package]],
     sobre: ["Feito na brasa,", "com tempero de casa"], cta: ["Bateu a fome?", "Peça seu frango pelo WhatsApp."],
   },
   marmita: {
@@ -472,7 +472,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Comida caseira", titulo: ["Comida de casa,", "todo dia"],
     chamada: "Veja o cardápio do dia e peça sua quentinha pelo WhatsApp.", botao: "Ver cardápio",
     servicos: [["Quentinhas", "P, M e G", Soup], ["Prato do dia", "Muda todo dia", Utensils],
-      ["Salada", "Fresquinha", Salad], ["Entrega", "No bairro", Truck]],
+      ["Prato feito", "Arroz, ovo e mistura", Utensils], ["Entrega", "No bairro", Truck]],
     sobre: ["Tempero", "de comida caseira"], cta: ["Já pediu o almoço?", "Peça sua quentinha pelo WhatsApp."],
   },
   crepe: {
@@ -480,7 +480,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Feito na hora", titulo: ["Crepe quentinho,", "do seu jeito"],
     chamada: "Escolha o sabor e peça pelo WhatsApp.", botao: "Ver cardápio",
     servicos: [["Crepes salgados", "Recheio caprichado", Utensils], ["Crepes doces", "Chocolate e frutas", CakeSlice],
-      ["Bebidas", "Sucos e refri", CupSoda], ["Entrega", "Combine pelo WhatsApp", Truck]],
+      ["Sobremesa", "Pra fechar com doce", CakeSlice], ["Entrega", "Combine pelo WhatsApp", Truck]],
     sobre: ["Massa fininha,", "recheio caprichado"], cta: ["Bateu a vontade?", "Peça seu crepe pelo WhatsApp."],
   },
   massas: {
@@ -496,7 +496,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Docinho!", titulo: ["Churros quentinho,", "recheio de verdade"],
     chamada: "Escolha o recheio e peça pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Churros recheado", "Doce de leite e chocolate", Cookie], ["Tradicional", "Açúcar e canela", Sparkles],
-      ["Pra festa", "Por encomenda", Gift], ["Bebidas", "Pra acompanhar", CupSoda]],
+      ["Pra festa", "Por encomenda", Gift], ["No copinho", "Pra comer andando", Cookie]],
     sobre: ["Feito na hora,", "sequinho por fora"], cta: ["Bateu a vontade de doce?", "Peça seu churros pelo WhatsApp."],
   },
   batatafrita: {
@@ -504,7 +504,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Crocante!", titulo: ["Batata frita", "sequinha e crocante"],
     chamada: "Escolha a porção e peça pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Batata frita", "P, M e G", Utensils], ["Com cobertura", "Cheddar e bacon", Flame],
-      ["Molhos", "Da casa", Droplets], ["Bebidas", "Geladas", CupSoda]],
+      ["Molhos", "Da casa", Droplets], ["Porção", "Sequinha e crocante", Package]],
     sobre: ["Frita na hora,", "do jeito certo"], cta: ["Bateu a fome?", "Peça sua batata pelo WhatsApp."],
   },
   pastel: {
@@ -512,7 +512,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Saindo agora", titulo: ["Pastel crocante,", "recheio caprichado"],
     chamada: "Escolha o sabor e peça pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Pastéis", "Carne, queijo, frango e mais", Utensils], ["Doces", "Banana e chocolate", CakeSlice],
-      ["Caldo de cana", "Geladinho", CupSoda], ["Combos", "Pastel e bebida", BadgeCheck]],
+      ["Na hora", "Fritinho e crocante", Flame], ["Combos", "Pastel e bebida", BadgeCheck]],
     sobre: ["O pastel", "do seu bairro"], cta: ["Bateu a fome?", "Peça seu pastel pelo WhatsApp."],
   },
   cachorroquente: {
@@ -520,7 +520,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Completão!", titulo: ["Cachorro-quente", "caprichado"],
     chamada: "Monte o seu e peça pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Tradicional", "Salsicha e molho", Sandwich], ["Completo", "Purê, milho e batata palha", BadgeCheck],
-      ["Adicionais", "Queijo, bacon e mais", Sparkles], ["Bebidas", "Geladas", CupSoda]],
+      ["Adicionais", "Queijo, bacon e mais", Sparkles], ["Completão", "Com tudo que tem direito", Sandwich]],
     sobre: ["Feito na hora,", "do jeito que você gosta"], cta: ["Bateu a fome?", "Peça seu dogão pelo WhatsApp."],
   },
   hamburguer: {
@@ -528,7 +528,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Feito na hora", titulo: ["Hambúrguer", "de verdade"],
     chamada: "Escolha no cardápio e peça pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Lanches", "Os mais pedidos", Utensils], ["Combos", "Pra matar a fome", BadgeCheck],
-      ["Porções", "Pra dividir", Utensils], ["Bebidas", "Geladas", CupSoda]],
+      ["Porções", "Pra dividir", Utensils], ["Artesanal", "Feito na chapa", Flame]],
     sobre: ["Feito na chapa,", "do jeito certo"], cta: ["Bateu a fome?", "Escolha no cardápio e peça pelo WhatsApp."],
   },
   salgados: {
@@ -536,7 +536,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Saindo agora", titulo: ["Salgado quentinho,", "toda hora"],
     chamada: "Peça pelo WhatsApp ou encomende o cento pra festa.", botao: "Pedir agora",
     servicos: [["Salgados fritos", "Coxinha, kibe e mais", Croissant], ["Assados", "Esfiha e enroladinho", Croissant],
-      ["Cento pra festa", "Por encomenda", Gift], ["Bebidas", "Sucos e refri", CupSoda]],
+      ["Cento pra festa", "Por encomenda", Gift], ["Coxinha", "A queridinha", Drumstick]],
     sobre: ["Massa feita", "aqui todo dia"], cta: ["Tem festa chegando?", "Encomende o cento pelo WhatsApp."],
   },
   hortifruti: {
@@ -575,8 +575,8 @@ export const SUBTEMAS: Record<string, SubTema> = {
     destaques: [["Peças", "Pra todo tipo de carro"], ["Freios", "Pastilha, disco e mais"]],
     roteiro: "Tem a peça", titulo: ["A peça que você precisa,", "sem rodar a cidade"],
     chamada: "Mande o modelo do carro e a peça pelo WhatsApp.", botao: "Consultar peça",
-    servicos: [["Peças", "Pra todo tipo de carro", Cog], ["Freios", "Pastilha, disco e mais", Disc],
-      ["Rodas e acessórios", "Pra deixar do seu jeito", Car], ["Consulta", "Pelo WhatsApp", Package]],
+    servicos: [["Rodas e acessórios", "Pra deixar do seu jeito", Car], ["Freios", "Pastilha, disco e mais", Disc],
+      ["Peças", "Pra todo tipo de carro", Cog], ["Consulta", "Pelo WhatsApp", Package]],
     sobre: ["Peça certa,", "atendimento rápido"], cta: ["Precisa de uma peça?", "Mande o modelo do carro pelo WhatsApp."],
   },
   somfilm: {
@@ -660,7 +660,7 @@ export const SUBTEMAS: Record<string, SubTema> = {
     roteiro: "Do jeito natural", titulo: ["Natural e a granel,", "do seu jeito"],
     chamada: "Veja os produtos e peça pelo WhatsApp.", botao: "Pedir pelo WhatsApp",
     servicos: [["Grãos e castanhas", "Leve a quantidade certa", Nut], ["A granel", "Do jeito que você precisa", Scale],
-      ["Temperos e chás", "Pra todo dia", Leaf], ["Entrega", "Combine pelo WhatsApp", Truck]],
+      ["Temperos e chás", "Pra todo dia", Leaf], ["Frutas secas", "Pro lanche", Nut]],
     sobre: ["Comer bem", "começa aqui"], cta: ["Bora montar sua lista?", "Mande pelo WhatsApp que a gente separa."],
   },
   descartaveis: {
@@ -685,8 +685,8 @@ export const SUBTEMAS: Record<string, SubTema> = {
     destaques: [["Área comum", "Pra descansar"], ["Quartos", "Veja as opções"]],
     roteiro: "Bem-vindo", titulo: ["Seu descanso", "começa aqui"],
     chamada: "Veja os quartos e reserve pelo WhatsApp.", botao: "Reservar",
-    servicos: [["Quartos", "Veja as opções", BedDouble], ["Café da manhã", "Pergunte pelo WhatsApp", Coffee],
-      ["Comodidades", "O que tem na pousada", Wifi], ["Localização", "Como chegar", House]],
+    servicos: [["A pousada", "Venha conhecer", House], ["Quartos", "Veja as opções", BedDouble],
+      ["Comodidades", "O que tem na pousada", Wifi], ["Reservas", "Direto pelo WhatsApp", BadgeCheck]],
     sobre: ["Hospedagem", "com cara de casa"], cta: ["Vai viajar?", "Reserve seu quarto pelo WhatsApp."],
   },
   // Foto 1 vitrine, 2 utilidades, 3 casa e cozinha, 4 cama e banho. Sem preço e sem produto inventado.

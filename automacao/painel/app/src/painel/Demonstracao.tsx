@@ -49,8 +49,6 @@ import {
   Smartphone,
   Smile,
   Sparkles,
-  SprayCan,
-  Star,
   Stethoscope,
   Store,
   Sun,
@@ -128,7 +126,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Feito com carinho", titulo: ["Sua beleza,", "no seu tempo"],
     chamada: "Escolha o serviço e marque seu horário pelo WhatsApp, sem precisar ligar.", botao: "Marcar horário",
     servicos: [["Cabelo", "Corte, cor e tratamento", Scissors], ["Unhas", "Mãos e pés", Sparkles],
-      ["Sobrancelha", "Design e acabamento", Smile], ["Estética", "Cuidados com a pele", HeartPulse]],
+      ["Hora marcada", "Agende pelo WhatsApp", Clock], ["Escova", "Penteado e finalização", Sparkles]],
     sobre: ["Um cantinho", "pra você se cuidar"], cta: ["Pronta pra se cuidar?", "Marque seu horário em poucos toques."],
   },
   academia: {
@@ -158,7 +156,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Hoje tem pizza", titulo: ["Pizza quentinha,", "do forno pra você"],
     chamada: "Escolha os sabores no cardápio e peça pelo WhatsApp.", botao: "Pedir pizza",
     servicos: [["Salgadas", "Os clássicos da casa", Pizza], ["Especiais", "Sabores diferentes", Pizza],
-      ["Doces", "Pra fechar a noite", CakeSlice], ["Bebidas", "Pra acompanhar", CupSoda]],
+      ["Quentinha", "Saindo do forno", Flame], ["Pra dividir", "Com a família e os amigos", Users]],
     sobre: ["Sabor de casa,", "toda noite"], cta: ["Bateu a fome?", "Escolha os sabores e peça em poucos toques."],
   },
   hamburgueria: {
@@ -168,7 +166,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Feito na hora", titulo: ["Lanche gostoso,", "suco geladinho"],
     chamada: "Escolha no cardápio e peça pelo WhatsApp.", botao: "Pedir agora",
     servicos: [["Lanches", "Misto, natural e mais", Utensils], ["Salgados", "Fritos e assados", Croissant],
-      ["Sucos", "Da fruta", CupSoda], ["Combos", "Pra matar a fome", BadgeCheck]],
+      ["Naturais", "Sanduíche e salada", Leaf], ["Combos", "Pra matar a fome", BadgeCheck]],
     sobre: ["Lanche feito", "na hora"], cta: ["Bateu a fome?", "Escolha no cardápio e peça pelo WhatsApp."],
   },
   padaria: {
@@ -178,7 +176,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Feito com carinho", titulo: ["Pão quentinho,", "café passado"],
     chamada: "Veja os produtos e encomende pelo WhatsApp.", botao: "Encomendar",
     servicos: [["Pães", "Saindo do forno", Croissant], ["Doces e bolos", "Pra adoçar o dia", CakeSlice],
-      ["Salgados", "Pro lanche", Utensils], ["Encomendas", "Bolos e festas", Store]],
+      ["Salgados", "Pro lanche", Utensils], ["Café da manhã", "Pra começar o dia", Croissant]],
     sobre: ["A padaria", "do seu bairro"], cta: ["Vai uma encomenda?", "Mande o pedido pelo WhatsApp e retire no balcão."],
   },
   restaurante: {
@@ -188,7 +186,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Seja bem-vindo", titulo: ["Comida boa,", "clima melhor"],
     chamada: "Veja o cardápio do dia e peça pelo WhatsApp.", botao: "Ver cardápio",
     servicos: [["Pratos do dia", "O cardápio de hoje", Utensils], ["Quentinhas", "Pra levar", Store],
-      ["Sobremesas", "Pra fechar", CakeSlice], ["Bebidas", "Pra acompanhar", CupSoda]],
+      ["Prato feito", "Arroz, mistura e salada", Utensils], ["Almoço", "Comida caseira", Utensils]],
     sobre: ["Mesa posta,", "comida no ponto"], cta: ["Bora almoçar?", "Veja o cardápio e peça pelo WhatsApp."],
   },
   pet: {
@@ -218,7 +216,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Sorria com confiança", titulo: ["Sorriso saudável,", "vida mais leve"],
     chamada: "Marque sua consulta pelo WhatsApp, sem esperar ligação.", botao: "Marcar consulta",
     servicos: [["Clínico geral", "Prevenção e limpeza", Smile], ["Ortodontia", "Aparelho e alinhamento", Sparkles],
-      ["Implantes", "Recupere o sorriso", ShieldCheck], ["Estética", "Clareamento e lentes", Star]],
+      ["Implantes", "Recupere o sorriso", ShieldCheck], ["Avaliação", "Marque pelo WhatsApp", Stethoscope]],
     sobre: ["Sua clínica", "de confiança"], cta: ["Pronto pro seu sorriso?", "Marque sua avaliação pelo WhatsApp."],
   },
   saude: {
@@ -228,7 +226,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Cuidado de verdade", titulo: ["Um espaço", "pra cuidar de você"],
     chamada: "Escolha o melhor horário e marque sua consulta pelo WhatsApp.", botao: "Marcar consulta",
     servicos: [["Consulta", "Atendimento individual", Stethoscope], ["Acompanhamento", "No seu ritmo", HeartPulse],
-      ["Online", "De onde você estiver", MessageCircle], ["Horários", "Manhã, tarde e noite", Clock]],
+      ["Presencial", "No consultório", Stethoscope], ["Online", "De onde você estiver", Monitor]],
     sobre: ["Atendimento", "com escuta e cuidado"], cta: ["Bora dar o primeiro passo?", "Marque sua consulta pelo WhatsApp."],
   },
   escola: {
@@ -348,7 +346,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Bora pra água", titulo: ["Natação pra", "todas as idades"],
     chamada: "Veja as turmas e marque sua aula experimental pelo WhatsApp.", botao: "Aula experimental",
     servicos: [["Infantil", "Aprender brincando", Baby], ["Adultos", "Técnica e condicionamento", Waves],
-      ["Hidroginástica", "Exercício leve na água", Droplets], ["Horários", "Turmas a semana toda", Clock]],
+      ["Treino", "Na raia, no seu ritmo", Waves], ["Horários", "Turmas a semana toda", Clock]],
     sobre: ["Aula na água", "com segurança"], cta: ["Vamos marcar a primeira aula?", "Chame no WhatsApp e escolha a turma."],
   },
   fisioterapia: {
@@ -366,8 +364,8 @@ const TEMAS: Record<RamoId, Tema> = {
     destaques: [["Lavagem completa", "Por dentro e por fora"], ["Polimento", "Brilho de carro novo"]],
     roteiro: "Carro brilhando", titulo: ["Seu carro", "limpo e brilhando"],
     chamada: "Veja os serviços e agende a lavagem pelo WhatsApp.", botao: "Agendar lavagem",
-    servicos: [["Lavagem", "Por dentro e por fora", Droplets], ["Polimento", "Brilho de carro novo", Sparkles],
-      ["Higienização", "Bancos e carpete", SprayCan], ["Hora marcada", "Sem fila", Clock]],
+    servicos: [["Lavagem completa", "Por dentro e por fora", Droplets], ["Lavagem simples", "Espuma e enxágue", Droplets],
+      ["Polimento", "Brilho de carro novo", Sparkles], ["Hora marcada", "Sem fila", Clock]],
     sobre: ["Cuidado", "em cada detalhe"], cta: ["Bora deixar o carro novo?", "Agende pelo WhatsApp em poucos toques."],
   },
   moda: {
@@ -385,7 +383,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Lista na mão?", titulo: ["Tudo pra escola", "e pro escritório"],
     chamada: "Mande a lista de material e receba o orçamento pelo WhatsApp.", botao: "Orçamento da lista",
     servicos: [["Material escolar", "Mande a lista pelo WhatsApp", Backpack], ["Escritório", "Papel, caneta e mais", Pencil],
-      ["Cadernos", "Pra todos os gostos", BookOpen], ["Presentes", "Pra toda ocasião", Gift]],
+      ["Lápis e cores", "Pra escola e pra arte", Pencil], ["Cadernos", "Pra todos os gostos", BookOpen]],
     sobre: ["A papelaria", "do seu bairro"], cta: ["Tem uma lista pra fazer?", "Mande pelo WhatsApp que a gente separa."],
   },
   otica: {
@@ -394,7 +392,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Enxergue bem", titulo: ["Óculos que", "combinam com você"],
     chamada: "Veja as armações e peça o orçamento das lentes pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Armações", "Pra todos os estilos", Glasses], ["Lentes", "Com a sua receita", Eye],
-      ["Óculos de sol", "Proteção com estilo", Sun], ["Ajustes", "Conserto e regulagem", Wrench]],
+      ["Ajuda na escolha", "O modelo que combina com você", Eye], ["Vitrine", "Modelos pra todo rosto", Glasses]],
     sobre: ["Atendimento", "com cuidado"], cta: ["Precisa de óculos novos?", "Mande a receita pelo WhatsApp."],
   },
   construcao: {
@@ -403,7 +401,7 @@ const TEMAS: Record<RamoId, Tema> = {
     roteiro: "Sua obra começa aqui", titulo: ["Tudo pra sua obra", "num lugar só"],
     chamada: "Mande a lista e peça o orçamento pelo WhatsApp.", botao: "Pedir orçamento",
     servicos: [["Materiais", "Do básico ao acabamento", Hammer], ["Tintas", "Cores pra cada canto", PaintBucket],
-      ["Ferramentas", "Pra obra e pra casa", Wrench], ["Entrega", "Combine pelo WhatsApp", Truck]],
+      ["Ferragens", "Pregos, parafusos e mais", Hammer], ["Ferramentas", "Pra obra e pra casa", Wrench]],
     sobre: ["Atendimento", "de quem entende de obra"], cta: ["Começando uma obra?", "Mande a lista pelo WhatsApp."],
   },
   mercado: {

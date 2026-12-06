@@ -562,7 +562,8 @@ export const RAMOS: Ramo[] = [
     opcao: "Massagem e massoterapia",
     tipo: /massot|massag|\bspa\b/i,
     nomeLoja: /\bmassoterap|\bmassag|\bspa\b/i,
-    certeza: { padrao: /\bmassoterap|\bmassag|\bspa\b/i, corrige: ["salao", "estetica", "geral"] },
+    // "Evy - Extensão de Cílios, Sobrancelhas e Spa" é de cílios: o "spa" no fim não faz dela massagem.
+    certeza: { padrao: /^(?!.*(c[ií]lios|sobrancel)).*(\bmassoterap|\bmassag|\bspa\b)/i, corrige: ["salao", "estetica", "geral"] },
     noSite: "os atendimentos, os horários e um botão pra agendar pelo WhatsApp",
     ondePlaca: " depois do atendimento",
   },
@@ -592,7 +593,11 @@ export const RAMOS: Ramo[] = [
     opcao: "Açaí e sorvete",
     tipo: /a[cç]a[ií]|sorvet|gelat/i,
     nomeLoja: /a[cç]a[ií]|\bsorvet/i,
-    certeza: { padrao: /a[cç]a[ií]/i, corrige: ["padaria", "hamburgueria", "restaurante", "geral"] },
+    // "Sorveteria Expresso" veio como doceria: sorveteria no nome é sorvete (nome misto com lanche ou doceria fica como veio).
+    certeza: {
+      padrao: /a[cç]a[ií]|^(?!.*(lanch|restaurante|pizz|burg|padaria|confeitaria|doceria|bolo)).*\bsorveteria/i,
+      corrige: ["padaria", "hamburgueria", "restaurante", "geral"],
+    },
     noSite: CARDAPIO,
     ondePlaca: " enquanto espera o pedido",
   },
@@ -624,6 +629,8 @@ export const RAMOS: Ramo[] = [
     opcao: "Padaria e cafeteria",
     tipo: /padar|confeit|latic|leiteria|caf[eé]|doceria|\bbolo/i,
     nomeLoja: /\bpadaria|\bconfeitaria|\bcafeteria|\bdoceria|\bp[aã]o\b/i,
+    // "Tia Claudia - Doces e Massas" veio como lanchonete: doces no nome é confeitaria ("Doces e salgados" fica como veio).
+    certeza: { padrao: /^(?!.*salgad).*\bdoces\b/i, corrige: ["hamburgueria", "geral"] },
     noSite: "os produtos, o horário e um botão pra encomendar pelo WhatsApp",
     ondePlaca: " no caixa",
   },
@@ -736,8 +743,9 @@ export const RAMOS: Ramo[] = [
     tipo: /mercad|mercearia|hortifr|sacol[aã]o|atacad(?!ista de cosm)|a[cç]ougue|frutar|emp[oó]rio|bebida|cerveja|distribuid|dep[oó]sito|armaz[eé]m|\bg[aá]s\b|butano|peixar|produtos naturais|aliment|queijo|[aá]gua engarrafada|congelad|descart[aá]v|conveni[eê]ncia/i,
     nomeLoja: /\bmercad|\bmercearia|\bhortifr|\bsacol[aã]o|\ba[cç]ougue/i,
     // "Depósito de Bebidas B.M" cadastrado como lanchonete ou bar: o nome diz que vende bebida. Adega e wine bar seguem restaurante.
+    // "mercadinho maravilha do cajú" veio como padaria: mercadinho no nome é mercado.
     certeza: {
-      padrao: /\bdep[oó]sito (de|e|d[oa]) [^|]*\b(bebidas|[aá]gua)|\bdistribuidora de bebidas/i,
+      padrao: /\bdep[oó]sito (de|e|d[oa]) [^|]*\b(bebidas|[aá]gua)|\bdistribuidora de bebidas|^(?!.*(padaria|\bbar\b|lanchonete)).*\b(mercadinho|mini ?mercado|supermercado)/i,
       corrige: ["restaurante", "hamburgueria", "padaria", "geral"],
     },
     noSite: "as ofertas da semana, o horário e um botão pra fazer o pedido pelo WhatsApp",
