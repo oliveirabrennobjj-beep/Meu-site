@@ -21,7 +21,7 @@ const saida = buildSync({
 }).outputFiles[0].text;
 const arquivo = path.join(mkdtempSync(path.join(tmpdir(), "ramos-")), "leads.cjs");
 writeFileSync(arquivo, saida);
-const { ramoDe, ramoSuspeito, numeroDeOutroNegocio, subnichoDe } = require(arquivo);
+const { ramoDe, ramoSuspeito, numeroDeOutroNegocio, subnichoDe, divulgacaoDe, podeOferecerDivulgacao } = require(arquivo);
 
 // [nome, tipo do Google, ramo esperado]
 const CASOS = [
@@ -97,5 +97,16 @@ assert.equal(sub("Bazar Menta Rio", "Loja de variedades"), "variedades");
 assert.equal(sub("Artmanha", "Loja de artigos domésticos"), "variedades");
 assert.equal(sub("Bazar da construção", "Loja de materiais de construção"), null, "bazar de construção continua construção");
 assert.equal(ramoDe({ nome: "Magazine Elena", tipo: "Loja" }).id, "geral");
+
+// Divulgação (tráfego pago): só nos ramos que combinam com anúncio local, e só depois do primeiro contato.
+const div = (nome, tipo) => divulgacaoDe({ nome, tipo });
+assert.equal(div("Equipe Viana BJJ", "Academia de jiu-jitsu"), "marcar uma aula experimental");
+assert.equal(div("Barbearia Louzada", "Barbearia"), "marcar horário");
+assert.equal(div("Ostra's Hamburgueria Artesanal", "Hamburgueria"), "fazer pedido");
+assert.equal(div("Mercadinho da Lu", "Mercado"), null, "mercado não combina");
+assert.equal(div("Farmácia Popular", "Farmácia"), null, "farmácia não combina");
+assert.equal(div("Sardenberg Advocacia", "Advogado"), null, "advocacia não anuncia assim");
+assert.equal(podeOferecerDivulgacao({ nome: "Equipe Viana BJJ", tipo: "Academia de jiu-jitsu", status: "enviado" }), false, "sem resposta não oferece");
+assert.equal(podeOferecerDivulgacao({ nome: "Equipe Viana BJJ", tipo: "Academia de jiu-jitsu", status: "respondeu" }), true);
 
 console.log(`ramos ok: ${CASOS.length} nomes conferidos`);

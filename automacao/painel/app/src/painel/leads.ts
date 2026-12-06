@@ -26,6 +26,8 @@ export interface Lead {
   pediuVisita?: boolean;
   /** Quando mandou a correção avisando que a conversa segue pelo WhatsApp. */
   corrigidoEm?: string;
+  /** Quando ofereceu divulgação (anúncio local chamando no WhatsApp). */
+  divulgacaoEm?: string;
   /** Próximo passo combinado com a loja (ver assistente.ts); null quando já foi feito. */
   compromisso?: { quando: string; oque: string } | null;
   /** O que o Brenno anotou, do mais antigo ao mais novo. */
@@ -1435,6 +1437,60 @@ export const donoConhecido = (lead: Lead) => Boolean(lead.dono?.whatsapp || lead
 /** Número da conversa: o do dono quando a última mensagem foi pra ele. */
 export const numeroConversa = (lead: Lead) =>
   (lead.enviadoPara === "dono" && lead.dono?.whatsapp) || numeroDaLoja(lead);
+
+/* Divulgação (tráfego pago) ------------------------------------------------------------------- */
+
+// O que o anúncio leva o cliente da loja a fazer no WhatsApp. Sem entrada: o ramo não combina com
+// anúncio local (mercado, depósito, farmácia, oficina, escritório, construção, papelaria, geral).
+const AULA = "marcar uma aula experimental";
+const HORARIO = "marcar horário";
+const PEDIDO = "fazer pedido";
+const ORCAMENTO_ANUNCIO = "pedir orçamento";
+const NOVIDADES = "ver as novidades";
+const DIVULGACAO_RAMO: Record<string, string> = {
+  crossfit: AULA, luta: AULA, pilates: AULA, yoga: AULA, danca: AULA, natacao: AULA, academia: AULA,
+  escola: "saber das turmas",
+  lavajato: HORARIO, barbearia: HORARIO, fisioterapia: HORARIO, massagem: HORARIO, salao: HORARIO,
+  estetica: HORARIO, dentista: HORARIO, saude: HORARIO, pet: HORARIO,
+  acai: PEDIDO, pizzaria: PEDIDO, hamburgueria: PEDIDO, restaurante: PEDIDO,
+  padaria: "fazer encomenda",
+  moda: NOVIDADES, otica: NOVIDADES,
+  festa: ORCAMENTO_ANUNCIO, servicos: ORCAMENTO_ANUNCIO,
+};
+// Sub-nicho vale mais que o ramo. null: não combina (advocacia não pode anunciar assim, pela OAB).
+const DIVULGACAO_SUB: Record<string, string | null> = {
+  agro: null, racao: PEDIDO, aquario: NOVIDADES,
+  somfilm: ORCAMENTO_ANUNCIO, funilaria: ORCAMENTO_ANUNCIO,
+  vidracaria: ORCAMENTO_ANUNCIO, serralheria: ORCAMENTO_ANUNCIO, marcenaria: ORCAMENTO_ANUNCIO,
+  queijaria: PEDIDO, bar: "conhecer a casa", costura: null,
+  imobiliaria: "ver os imóveis", advocacia: null, contabilidade: null,
+  grafica: ORCAMENTO_ANUNCIO, cosmeticos: NOVIDADES,
+  pousada: "fazer a reserva", moveis: NOVIDADES, floricultura: "fazer encomenda",
+};
+
+/** O que o anúncio leva o cliente a fazer, ou null quando a loja não combina com divulgação paga. */
+export function divulgacaoDe(lead: Lead): string | null {
+  const sub = subnichoDe(lead)?.id;
+  if (sub && sub in DIVULGACAO_SUB) return DIVULGACAO_SUB[sub];
+  return DIVULGACAO_RAMO[ramoDe(lead).id] ?? null;
+}
+
+/** Divulgação só entra depois do primeiro contato: quando respondeu, fechou ou esfriou. */
+export const podeOferecerDivulgacao = (lead: Lead) =>
+  ["respondeu", "fechou", "depois"].includes(statusDe(lead)) && divulgacaoDe(lead) !== null;
+
+/** Mensagem curta, separada do site e da placa. Na conversa em andamento não repete o oi. */
+export function textoDivulgacao(lead: Lead): string {
+  const acao = divulgacaoDe(lead) ?? "chamar vocês";
+  const status = statusDe(lead);
+  if (status === "fechou")
+    return `Agora que tá tudo pronto aí, o próximo passo é fazer mais gente da região conhecer vocês. Quer que eu monte um teste pequeno de divulgação, com anúncio no Instagram chamando direto no seu WhatsApp pra ${acao}?`;
+  if (status === "depois") {
+    const oi = lead.dono?.nome ? `Oi, ${lead.dono.nome}, tudo bem?` : "Oi, tudo bem?";
+    return `${oi} Aqui é o Brenno, da BN Digital. Passando só pra deixar uma ideia: dá pra começar pequeno, com divulgação aqui na região chamando gente direto pro seu WhatsApp pra ${acao}. Quer que eu te explique como funciona?`;
+  }
+  return `Se fizer sentido, depois eu também consigo ajudar a divulgar vocês aqui na região, com anúncio no Instagram chamando gente direto pro seu WhatsApp pra ${acao}.`;
+}
 
 /** Mensagem falando com o dono pelo nome: "Oi, Ana, boa tarde…". */
 export function paraODono(texto: string, lead: Lead) {

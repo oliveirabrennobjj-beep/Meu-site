@@ -58,7 +58,9 @@ export function MaisPraFrente({
       )}
       <ul className="flex flex-col gap-2.5">
         {lista.map((lead) => {
-          const enviados = ENVIOS.map((e) => [e, dataEnvio(lead, e)] as const).filter(([, d]) => d);
+          const enviados = ENVIOS.map((e) => [ENVIO_NOME[e], dataEnvio(lead, e)] as const)
+            .concat(lead.divulgacaoEm ? [["Divulgação", lead.divulgacaoEm] as const] : [])
+            .filter(([, d]) => d);
           const historico = [...(lead.historico ?? [])].reverse();
           const obsRepetida = !lead.obs || historico.some((h) => h.texto.includes(lead.obs!.slice(0, 40)));
           return (
@@ -88,7 +90,7 @@ export function MaisPraFrente({
                 <p className="text-[12.5px] leading-relaxed">
                   <span className="font-medium">Você mandou: </span>
                   {enviados.length
-                    ? enviados.map(([e, d]) => `${ENVIO_NOME[e]} (${dia(d)})`).join(", ")
+                    ? enviados.map(([nome, d]) => `${nome} (${dia(d)})`).join(", ")
                     : "sem registro"}
                   {lead.respostaEm ? `. Respondeu em ${dia(lead.respostaEm)}.` : "."}
                 </p>

@@ -13,6 +13,7 @@ import {
   Pencil,
   LayoutDashboard,
   MapPin,
+  Megaphone,
   MessageCircle,
   MonitorSmartphone,
   Search,
@@ -64,6 +65,9 @@ import {
   instagramDe,
   linkMaps,
   linkWhatsApp,
+  numeroConversa,
+  podeOferecerDivulgacao,
+  textoDivulgacao,
   motivoTirada,
   ENVIOS,
   sistemaDe,
@@ -807,6 +811,7 @@ function Conteudo({
                 Só oferecer a demonstração por texto
               </a>
             )}
+            {podeOferecerDivulgacao(lead) && <OferecerDivulgacao lead={lead} onSalvar={onSalvar} avisar={avisar} />}
             <fieldset>
               <legend className={rotuloCampo}>O que aconteceu?</legend>
               <div className="flex flex-wrap gap-2">
@@ -842,6 +847,70 @@ function Conteudo({
         <Anotar lead={lead} onSalvar={onSalvar} avisar={avisar} />
       </div>
     </>
+  );
+}
+
+/** Botão discreto: mensagem curta de divulgação (anúncio local), separada do site e da placa. */
+function OferecerDivulgacao({
+  lead,
+  onSalvar,
+  avisar,
+}: {
+  lead: Lead;
+  onSalvar: (id: string, mudanca: Partial<Lead>) => void;
+  avisar: (texto: string) => void;
+}) {
+  const [aberto, setAberto] = useState(false);
+  const texto = textoDivulgacao(lead);
+  const feita = lead.divulgacaoEm;
+  const registrar = () => {
+    const agora = new Date().toISOString();
+    onSalvar(lead.id, {
+      divulgacaoEm: agora,
+      historico: [...(lead.historico ?? []), { em: agora, texto: "Ofereceu divulgação (anúncio local chamando no WhatsApp)." }].slice(-20),
+    });
+  };
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      avisar("Mensagem copiada");
+    } catch {
+      avisar("Não deu para copiar. Segure no texto e copie.");
+    }
+  };
+  if (!aberto)
+    return (
+      <BlockButton variant="ghost" className="w-full" onClick={() => setAberto(true)}>
+        <Megaphone aria-hidden="true" />
+        {feita ? `Divulgação oferecida ${quando(feita)}` : "Oferecer divulgação"}
+      </BlockButton>
+    );
+  return (
+    <div className="flex flex-col gap-2 rounded-[12px] border border-[color:var(--bjork-border)] bg-[var(--bjork-surface)] p-3">
+      <p className="text-[12.5px] leading-snug text-[color:var(--bjork-text-muted)]">
+        Anúncio aqui na região chamando no WhatsApp da loja. Mensagem curta, à parte do site e da placa.
+      </p>
+      <p className="select-text whitespace-pre-wrap rounded-[10px] border border-[color:var(--bjork-border)] bg-[var(--bjork-field-inset)] p-2.5 text-[13px] leading-relaxed text-[color:var(--bjork-text-medium)] [overflow-wrap:anywhere]">
+        {texto}
+      </p>
+      <div className="flex gap-2">
+        <a
+          href={linkWhatsApp(lead, texto, numeroConversa(lead))}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Enviar divulgação no WhatsApp"
+          onClick={() => window.setTimeout(registrar, 0)}
+          className={buttonClass(feita ? "secondary" : "primary", "md", "flex-1")}
+        >
+          <Send aria-hidden="true" />
+          {feita ? "Enviar de novo" : "Enviar no WhatsApp"}
+        </a>
+        <BlockButton variant="secondary" onClick={copiar}>
+          <Copy aria-hidden="true" />
+          Copiar
+        </BlockButton>
+      </div>
+    </div>
   );
 }
 

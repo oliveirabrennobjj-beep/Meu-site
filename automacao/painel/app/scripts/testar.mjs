@@ -1100,6 +1100,21 @@ try {
   assert.match(memoria, /Por enquanto não quer; volta a falar no ano que vem\./);
   await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(saida, "celular-mais-pra-frente.png") });
+  // Divulgação: botão discreto na ficha, só depois do primeiro contato e em ramo que combina (pilates: aula experimental).
+  await cardGuardada.getByRole("button", { name: "Abrir ficha" }).click();
+  const fichaG = p.getByRole("dialog", { name: `Ficha de ${GUARDADA}` });
+  await fichaG.getByRole("button", { name: "Oferecer divulgação" }).click();
+  const linkDiv = fichaG.getByRole("link", { name: "Enviar divulgação no WhatsApp" });
+  const textoDiv = decodeURIComponent(await linkDiv.getAttribute("href"));
+  assert.match(textoDiv, /^https:\/\/wa\.me\/5522900000077\?text=Oi, tudo bem\? Aqui é o Brenno, da BN Digital\./);
+  assert.match(textoDiv, /pra marcar uma aula experimental\./);
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(saida, "celular-divulgacao.png") });
+  await linkDiv.click();
+  await p.waitForFunction(() => Boolean(window.__escritas.at(-1)?.dados?.divulgacaoEm));
+  const div = (await p.evaluate(() => window.__escritas)).at(-1).dados;
+  assert.equal(div.historico.at(-1).texto, "Ofereceu divulgação (anúncio local chamando no WhatsApp).");
+  await fichaG.getByRole("button", { name: "Fechar ficha" }).click();
   await cardGuardada.getByRole("button", { name: "Voltar a falar" }).click();
   const voltou = (await p.evaluate(() => window.__escritas)).at(-1).dados;
   assert.equal(voltou.status, "respondeu");
