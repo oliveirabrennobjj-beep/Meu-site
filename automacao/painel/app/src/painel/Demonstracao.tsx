@@ -12,6 +12,9 @@ import {
   Carrot,
   CircleGauge,
   Clock,
+  Copy,
+  Download,
+  ImagePlus,
   Croissant,
   CupSoda,
   Droplets,
@@ -66,8 +69,9 @@ import {
 import { RAMOS_ESCOLHA, SUBNICHOS, lugarDe, ramoDe, subnichoDe, type Lead, type RamoId, numeroConversa } from "./leads";
 import { SUBTEMAS } from "./subtemas";
 import { rotuloRamo } from "./previaLink";
-import { TelaDaFoto, fotoDaPagina, printDaTela, useMandarFoto } from "./fotoDaTela";
-import { Previa, fontesDaPrevia } from "./previas/modelo";
+import { TelaDaFoto, copiarFoto, fotoDaPagina, printDaTela, salvarFoto, useMandarFoto, type Foto } from "./fotoDaTela";
+import { Previa, fontesDaPrevia, type Visual } from "./previas/modelo";
+import type { Trocas } from "./previas/ModeloAgencia";
 
 // Prévia de como ficaria o site da loja, no nível de um site pronto (referência: shots do
 // Pinterest que o Brenno mandou). Só usa o que é verdade (nome, ramo, cidade, nota do Google);
@@ -497,7 +501,30 @@ export async function cssDasFontes(familias: string[]) {
 }
 
 /** Largura da versão de computador da prévia (os modelos mudam de desenho a partir de 1024 px). */
-export const LARGURA_PC = 1280;
+export const LARGURA_PC = 1440;
+const CHAVE_VISUAL = "painel.previa.visual";
+function lerVisual(): Visual {
+  try {
+    return localStorage.getItem(CHAVE_VISUAL) === "nicho" ? "nicho" : "agencia";
+  } catch {
+    return "agencia";
+  }
+}
+/** Fotos trocadas pelo Brenno (do celular), por loja. Valem enquanto o painel está aberto. */
+const TROCAS = new Map<string, Trocas>();
+
+/** Reduz a foto escolhida (máx. 1600 px) e devolve um endereço local pra prévia usar. */
+async function fotoEscolhida(arquivo: File): Promise<string> {
+  const bmp = await createImageBitmap(arquivo);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.9));
+  return URL.createObjectURL(blob ?? arquivo);
+}
 type Modo = "pc" | "cel";
 const CHAVE_MODO = "painel.previa.modo";
 function lerModo(): Modo {
@@ -530,6 +557,22 @@ export function Demonstracao({
   const rolagem = useRef<HTMLDivElement>(null);
   const [aviso, setAviso] = useState("");
   const { gerando, foto, mandar, fecharFoto } = useMandarFoto(setAviso);
+  const [visual, setVisualNaTela] = useState<Visual>(lerVisual);
+  const setVisual = (v: Visual) => {
+    setVisualNaTela(v);
+    try {
+      localStorage.setItem(CHAVE_VISUAL, v);
+    } catch {
+      /* sem armazenamento: só não lembra */
+    }
+  };
+  const [trocas, setTrocasNaTela] = useState<Trocas>(() => TROCAS.get(lead.id) ?? {});
+  const setTrocas = (novas: Trocas) => {
+    TROCAS.set(lead.id, novas);
+    setTrocasNaTela(novas);
+  };
+  const [verTrocas, setVerTrocas] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
   const [modo, setModoNaTela] = useState<Modo>(lerModo);
   const pc = modo === "pc";
   const setModo = (m: Modo) => {
@@ -571,17 +614,51 @@ export function Demonstracao({
   }, [aviso]);
 
   /** Computador: a página inteira. Celular: o pedaço que está na tela (sem o botão flutuante). */
-  const mandarFoto = () =>
-    mandar(async () => {
-      const fontEmbedCSS = await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t)]);
-      return pc
-        ? fotoDaPagina(pagina.current!, { largura: LARGURA_PC, fundo: t.fundo, fontEmbedCSS })
-        : printDaTela({ conteudo: pagina.current!, rolagem: rolagem.current!, fundo: t.fundo, fontEmbedCSS });
-    });
+  const gerarFoto = async (): Promise<Foto> => {
+    const fontEmbedCSS = await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t, visual)]);
+    return pc
+      ? fotoDaPagina(pagina.current!, { largura: LARGURA_PC, fundo: t.fundo, fontEmbedCSS })
+      : printDaTela({ conteudo: pagina.current!, rolagem: rolagem.current!, fundo: t.fundo, fontEmbedCSS });
+  };
+  const mandarFoto = () => mandar(gerarFoto);
+  /** Ferramentas de fora do site: nada disso sai na foto. */
+  async function baixarPrevia() {
+    if (ocupado) return;
+    setOcupado(true);
+    try {
+      const r = await salvarFoto((await gerarFoto()).jpeg, arquivo(lead.nome));
+      if (r.aviso) setAviso(r.aviso);
+    } catch {
+      setAviso("Não consegui gerar a foto. Tire um print da tela e mande.");
+    } finally {
+      setOcupado(false);
+    }
+  }
+  async function copiarPrevia() {
+    if (ocupado) return;
+    setOcupado(true);
+    setAviso(await copiarFoto(gerarFoto));
+    setOcupado(false);
+  }
+  async function trocarFoto(campo: "capa" | "sobre" | number | "galeria", arquivos: FileList | null) {
+    if (!arquivos?.length) return;
+    try {
+      const urls = await Promise.all([...arquivos].slice(0, 4).map(fotoEscolhida));
+      if (campo === "capa" || campo === "sobre") setTrocas({ ...trocas, [campo]: urls[0] });
+      else if (campo === "galeria") setTrocas({ ...trocas, galeria: urls });
+      else {
+        const servicos = [...(trocas.servicos ?? [])];
+        servicos[campo] = urls[0];
+        setTrocas({ ...trocas, servicos });
+      }
+    } catch {
+      setAviso("Não consegui abrir essa foto. Tente outra.");
+    }
+  }
 
   const cidade = lugarDe(lead);
   // Capa: a foto da própria loja no Google Maps; se não carregar, a foto do sub-nicho.
-  const capa = lead.foto && fotoReal ? `${lead.foto}=w1200-h1500-k-no` : `img/demo/${t.foto}-1.webp`;
+  const capa = trocas.capa ?? (lead.foto && fotoReal ? `${lead.foto}=w1200-h1500-k-no` : `img/demo/${t.foto}-1.webp`);
   const ramoDaLoja = ramoDe(lead);
   const sub = subnichoDe(lead);
   const ramo = rotuloRamo(lead);
@@ -662,6 +739,71 @@ export function Demonstracao({
           </button>
         ))}
       </div>
+      <div role="group" aria-label="Visual da prévia" className="flex shrink-0 items-center gap-1.5 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 py-2 text-[13px]">
+        {(
+          [
+            ["agencia", "Site de agência"],
+            ["nicho", "Modelo do nicho"],
+          ] as const
+        ).map(([id, nome]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={visual === id}
+            onClick={() => setVisual(id)}
+            className={`h-9 flex-1 cursor-pointer rounded-[9px] font-semibold focus-visible:ring-2 focus-visible:ring-[color:var(--bjork-accent)] ${
+              visual === id ? "bjork-fill text-[color:var(--blk-accent-fill-ink)]" : "bg-[var(--bjork-surface)] text-[color:var(--bjork-text-medium)]"
+            }`}
+          >
+            {nome}
+          </button>
+        ))}
+      </div>
+      <div className="flex shrink-0 gap-1.5 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 py-2">
+        {(
+          [
+            ["Baixar prévia", Download, baixarPrevia],
+            ["Copiar imagem", Copy, copiarPrevia],
+            ["Trocar fotos", ImagePlus, () => setVerTrocas((v) => !v)],
+          ] as const
+        ).map(([nome, Icone, acao]) => (
+          <button
+            key={nome}
+            type="button"
+            onClick={acao}
+            disabled={ocupado && nome !== "Trocar fotos"}
+            aria-expanded={nome === "Trocar fotos" ? verTrocas : undefined}
+            className="inline-flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] border border-[color:var(--bjork-border-strong)] text-[12.5px] font-semibold text-[color:var(--bjork-text)] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[color:var(--bjork-accent)]"
+          >
+            {ocupado && nome !== "Trocar fotos" ? <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" /> : <Icone aria-hidden="true" className="size-4 shrink-0" />}
+            <span className="truncate">{nome}</span>
+          </button>
+        ))}
+      </div>
+      {verTrocas && (
+        <div className="grid shrink-0 grid-cols-2 gap-1.5 border-b border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] px-3 py-2 text-[12.5px] text-[color:var(--bjork-text-muted)]">
+          {(
+            [
+              ["capa", "Foto da capa"],
+              [0, "Serviço 1"],
+              [1, "Serviço 2"],
+              [2, "Serviço 3"],
+              [3, "Serviço 4"],
+              ["sobre", "Foto do sobre"],
+              ["galeria", "Galeria (até 4)"],
+            ] as const
+          ).map(([campo, nome]) => (
+            <label key={nome} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-[9px] bg-[var(--bjork-surface)] px-2.5 py-2 focus-within:ring-2 focus-within:ring-[color:var(--bjork-accent)]">
+              <ImagePlus aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate font-medium text-[color:var(--bjork-text)]">{nome}</span>
+              <input type="file" accept="image/*" multiple={campo === "galeria"} className="sr-only" onChange={(e) => trocarFoto(campo, e.target.files)} />
+            </label>
+          ))}
+          <button type="button" onClick={() => setTrocas({})} className="cursor-pointer rounded-[9px] px-2.5 py-2 text-left font-semibold text-[color:var(--bjork-text)] underline underline-offset-4">
+            Voltar às fotos do estilo
+          </button>
+        </div>
+      )}
 
       <div ref={rolagem} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
         <div className="mx-auto" style={pc ? { width: LARGURA_PC * escala, height: alturaPc * escala } : undefined}>
@@ -681,6 +823,8 @@ export function Demonstracao({
             t={t}
             ramo={ramoDaLoja.id}
             sub={sub}
+            visual={visual}
+            trocas={trocas}
             capa={capa}
             onCapaErro={() => setFotoReal(false)}
             ramoNome={ramo}

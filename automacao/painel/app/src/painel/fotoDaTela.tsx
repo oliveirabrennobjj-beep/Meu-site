@@ -20,7 +20,7 @@ const SEM_MARGEM = { margin: "0", boxShadow: "none" };
 export type Foto = { url: string; jpeg: Blob; canvas: HTMLCanvasElement };
 type Downloads = { save: (r: { filename: string; data: Blob }) => Promise<unknown> };
 
-const blobDe = (canvas: HTMLCanvasElement, tipo: string, url?: string) =>
+export const blobDe = (canvas: HTMLCanvasElement, tipo: string, url?: string) =>
   new Promise<Blob>((ok) =>
     canvas.toBlob((b) => {
       if (b) return ok(b);
@@ -97,12 +97,12 @@ export async function printDaTela({
   return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
 }
 
-/** Altura máxima da foto do computador, em larguras (como um "pin" de site no Pinterest). */
-const LIMITE_PC = 3.2;
+/** Teto de pixels da foto: o iPhone não desenha canvas maior que ~16,7 milhões de pixels. */
+const MAX_PIXELS = 16_000_000;
 
 /**
  * Foto da página inteira na versão de computador (`largura` px), do topo ao rodapé, como os prints
- * de site do Pinterest. Página muito comprida é cortada no fim de uma seção.
+ * de site do Pinterest. Nitidez 2x quando cabe no teto de pixels; senão, a maior que couber.
  */
 export async function fotoDaPagina(
   conteudo: HTMLElement,
@@ -110,29 +110,50 @@ export async function fotoDaPagina(
 ): Promise<Foto> {
   await Promise.all([...conteudo.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
   await document.fonts.ready;
-  const toda = conteudo.offsetHeight;
-  const max = Math.round(largura * LIMITE_PC);
-  let alto = toda;
-  if (toda > max) {
-    // Na tela a página está reduzida (transform): mede em pixels da página.
-    const caixa = conteudo.getBoundingClientRect();
-    const escala = caixa.width / largura || 1;
-    const fins = [...conteudo.querySelectorAll("section, footer")]
-      .map((s) => Math.round((s.getBoundingClientRect().bottom - caixa.top) / escala))
-      .filter((b) => b <= max);
-    alto = fins.length ? Math.max(...fins) : max;
-  }
+  const alto = conteudo.offsetHeight;
+  const pixelRatio = Math.min(2, Math.floor(Math.sqrt(MAX_PIXELS / (largura * alto)) * 100) / 100);
   const canvas = await toCanvas(conteudo, {
     width: largura,
     height: alto,
-    pixelRatio: 1.5,
+    pixelRatio,
     backgroundColor: fundo,
     fontEmbedCSS,
     filter: semFlutuante,
-    style: { ...SEM_MARGEM, transform: "none", width: `${largura}px`, height: `${toda}px` },
+    style: { ...SEM_MARGEM, transform: "none", width: `${largura}px`, height: `${alto}px` },
   });
   const url = canvas.toDataURL("image/jpeg", QUALIDADE);
   return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
+}
+
+/** Salva a foto pelo "downloads" do painel. Devolve o aviso pra mostrar (vazio quando o Brenno recusou). */
+export async function salvarFoto(jpeg: Blob, nomeArquivo: string): Promise<{ ok: boolean; aviso: string }> {
+  try {
+    const downloads = (await window.claude?.use?.("downloads").catch(() => null)) as Downloads | null;
+    if (!downloads) return { ok: false, aviso: "Aqui não dá pra baixar. Use Mandar foto e segure a imagem." };
+    await downloads.save({ filename: nomeArquivo, data: jpeg });
+    return { ok: true, aviso: "Foto salva. Abra o WhatsApp, toque no clipe e escolha a foto na Galeria." };
+  } catch (e) {
+    const code = (e as { code?: string })?.code;
+    if (code === "declined") return { ok: false, aviso: "" };
+    return { ok: false, aviso: code === "rate_limited" ? "Espere um instante e toque de novo." : "Não deu pra baixar. Use Mandar foto e segure a imagem." };
+  }
+}
+
+/**
+ * Copia a foto que ainda vai ser gerada. A cópia começa no próprio toque (o celular só deixa copiar
+ * logo depois do toque) e a imagem entra quando ficar pronta.
+ */
+export async function copiarFoto(gerar: () => Promise<Foto>): Promise<string> {
+  if (typeof navigator.clipboard?.write !== "function" || typeof ClipboardItem === "undefined") {
+    return "Aqui não dá pra copiar. Use Baixar prévia.";
+  }
+  try {
+    const png = gerar().then((f) => blobDe(f.canvas, "image/png"));
+    await comPrazo(navigator.clipboard.write([new ClipboardItem({ "image/png": png })]), 60000);
+    return "Imagem copiada. No WhatsApp, segure no campo da mensagem e toque em Colar.";
+  } catch {
+    return "Não deu pra copiar aqui. Use Baixar prévia.";
+  }
 }
 
 /** Foto de um bloco inteiro e curto (a cena do sistema: notebook e celular). */

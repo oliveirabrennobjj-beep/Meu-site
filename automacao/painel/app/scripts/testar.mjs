@@ -388,9 +388,10 @@ try {
     // RAMOS=crossfit,pilates troca o estilo da prévia e tira um print de cada (sem gerar a foto).
     if (process.env.RAMOS) {
       // Tela bem alta: a prévia rola dentro do diálogo e o que fica fora da rolagem sai em branco no print.
-      // PC=1: a versão de computador (1280 px, sem reduzir), em previa-pc-*.png.
+      // PC=1: a versão de computador (1440 px, sem reduzir), em previa-pc-*.png. NICHO=1: os modelos de antes.
       const noPc = Boolean(process.env.PC);
-      await p.setViewportSize({ width: noPc ? 1300 : 412, height: 6000 });
+      await p.setViewportSize({ width: noPc ? 1460 : 412, height: 9000 });
+      if (process.env.NICHO) await previa.getByRole("button", { name: "Modelo do nicho" }).click();
       await previa.getByRole("button", { name: noPc ? "Computador" : "Celular" }).click();
       for (const id of process.env.RAMOS.split(",")) {
         await previa.getByLabel("Estilo da prévia").selectOption(id);
@@ -763,18 +764,46 @@ try {
   // Os botões da prévia só explicam o que fariam no site de verdade.
   await demo.locator("article button").first().click();
   await demo.getByRole("status").filter({ hasText: "No site de verdade" }).waitFor();
-  // Computador é o padrão: a foto é a página inteira, larga como os sites do Pinterest.
+  // O padrão é o "site de agência" (os prompts do Brenno): avaliações, galeria e rodapé em 4 colunas.
+  assert.equal(await demo.getByRole("button", { name: "Site de agência" }).getAttribute("aria-pressed"), "true");
+  await demo.getByRole("heading", { name: /O que dizem/ }).waitFor();
+  // Trocar fotos: a foto escolhida no celular entra na capa (endereço local, blob:).
+  await demo.getByRole("button", { name: "Trocar fotos" }).click();
+  {
+    const png = Buffer.from(
+      (await p.evaluate(() => {
+        const c = document.createElement("canvas");
+        c.width = 900;
+        c.height = 1100;
+        const g = c.getContext("2d");
+        g.fillStyle = "#3a6ea5";
+        g.fillRect(0, 0, 900, 1100);
+        return c.toDataURL("image/png");
+      })).split(",")[1],
+      "base64",
+    );
+    await demo.getByLabel("Foto da capa").setInputFiles({ name: "capa.png", mimeType: "image/png", buffer: png });
+    await p.waitForFunction(() => document.querySelector("article img")?.getAttribute("src")?.startsWith("blob:"));
+  }
+  // Computador é o padrão: a foto é a página inteira (1440 px), do topo ao rodapé.
   assert.equal(await demo.getByRole("button", { name: "Computador" }).getAttribute("aria-pressed"), "true");
   await demo.getByRole("button", { name: "Mandar foto" }).click();
   {
     const fotoPc = demo.getByRole("img", { name: `Foto da prévia do site de ${nome}` });
-    await fotoPc.waitFor({ timeout: 30000 });
+    await fotoPc.waitFor({ timeout: 60000 });
     writeFileSync(path.join(saida, "foto-previa-pc.jpg"), Buffer.from((await fotoPc.getAttribute("src")).split(",")[1], "base64"));
     const [largura, altura] = await tamanhoDaFoto(fotoPc);
-    assert.equal(largura, 1920, `foto do computador com ${largura} px`);
-    assert.ok(altura / largura <= 3.2 && altura > 1500, `foto do computador: ${largura}x${altura}`);
+    const pagina = await demo.locator("article").evaluate((el) => el.offsetHeight);
+    assert.ok(largura >= 1440 && largura <= 2880, `foto do computador com ${largura} px`);
+    assert.ok(Math.abs(altura / largura - pagina / 1440) < 0.02, `foto da página inteira: ${largura}x${altura}, página ${pagina}`);
+    assert.ok(largura * altura < 16.8e6, `foto grande demais pro iPhone: ${largura}x${altura}`);
     await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
   }
+  // Baixar prévia: a ferramenta de fora do site salva a foto direto.
+  await demo.getByRole("button", { name: "Baixar prévia" }).click();
+  await demo.getByRole("status").filter({ hasText: "Foto salva" }).waitFor({ timeout: 60000 });
+  assert.equal((await p.evaluate(() => window.__salvos)).length, 1);
+  await demo.getByRole("button", { name: "Voltar às fotos do estilo" }).click();
   // Celular: o print do que está na tela (o topo da prévia).
   await demo.getByRole("button", { name: "Celular" }).click();
   await demo.locator("article").evaluate((el) => el.parentElement.scrollTo(0, 0));
@@ -798,6 +827,9 @@ try {
   await p.screenshot({ path: path.join(saida, "celular-foto-pronta.png") });
   await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
   assert.equal(await demo.getByRole("link", { name: "Mandar prévia" }).count(), 0);
+  // "Modelo do nicho" volta aos modelos de antes (sem a seção de avaliações do site de agência).
+  await demo.getByRole("button", { name: "Modelo do nicho" }).click();
+  assert.equal(await demo.getByRole("heading", { name: /O que dizem/ }).count(), 0);
   // Tela mais larga que a página (460 px, centrada): a foto não pode sair deslocada, com a sombra
   // à esquerda e o lado direito cortado. O canto esquerdo do topo tem a mesma cor do meio do topo.
   await p.setViewportSize({ width: 560, height: 915 });

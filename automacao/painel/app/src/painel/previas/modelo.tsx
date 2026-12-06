@@ -1,7 +1,8 @@
-import type { RamoId, Subnicho } from "../leads";
+import { sistemaDe, type Lead, type RamoId, type Subnicho } from "../leads";
 import type { Tema } from "../Demonstracao";
 import { ESCRITA, PaginaPremium, familiaDe } from "../SitePremium";
 import { ModeloAcai } from "./ModeloAcai";
+import { ModeloAgencia, type Pele, type Trocas } from "./ModeloAgencia";
 import { ModeloBarbearia } from "./ModeloBarbearia";
 import { ModeloBebidas, douradoDe } from "./ModeloBebidas";
 import { ModeloCuidado, type JeitoCuidado } from "./ModeloCuidado";
@@ -25,6 +26,8 @@ const NOITE: RamoId[] = ["estetica", "massagem"];
 const SERVICO: RamoId[] = ["oficina", "construcao", "servicos", "lavajato"];
 const CUIDADO: RamoId[] = ["saude", "dentista", "fisioterapia", "pet", "escola", "escritorio", "farmacia"];
 const SUB_EDITORIAL = ["cosmeticos", "floricultura", "variedades", "moveis", "unhas", "cilios", "fotografia"];
+
+const temAgenda = (lead: Lead) => sistemaDe(lead) !== null;
 
 function jeitoCuidado(ramo: RamoId, sub: Subnicho | null): JeitoCuidado {
   if (ramo === "farmacia" || ["racao", "agro", "aquario"].includes(sub?.id ?? "")) return "loja";
@@ -59,8 +62,30 @@ export function modeloDe(ramo: RamoId, sub: Subnicho | null): Modelo {
   return "classico";
 }
 
+/** "agencia": o site de agência (padrão, prompts do Brenno). "nicho": os modelos por ramo de antes. */
+export type Visual = "agencia" | "nicho";
+
+const PELE_ESCURO_RAMO: RamoId[] = ["oficina", "academia", "crossfit", "luta", "barbearia", "hamburgueria", "pizzaria", "lavajato", "construcao"];
+const PELE_LUXO_RAMO: RamoId[] = ["estetica", "massagem", "salao", "escritorio", "festa", "restaurante"];
+const PELE_ESCURO_SUB = ["tatuagem", "moto", "borracharia", "autoeletrica", "reboque", "funilaria", "autopecas", "somfilm", "serralheria", "vidracaria", "bebidas", "gasagua", "bar", "churrascaria"];
+const PELE_LUXO_SUB = ["unhas", "cilios", "cosmeticos", "joalheria", "pousada", "advocacia", "contabilidade", "imobiliaria", "fotografia", "japones", "massas", "frutosdomar"];
+const PELE_CLARO_SUB = ["marcenaria", "marmita", "frango", "crepe", "pipoca", "churros", "confeitaria", "cafeteria", "sorveteria"];
+
+/** Escuro premium (força, carro, treino, lanche), luxo (beleza, hospedagem, escritório) ou claro editorial. */
+export function peleDe(ramo: RamoId, sub: Subnicho | null): Pele {
+  if (sub) {
+    if (PELE_ESCURO_SUB.includes(sub.id)) return "escuro";
+    if (PELE_LUXO_SUB.includes(sub.id)) return "luxo";
+    if (PELE_CLARO_SUB.includes(sub.id)) return "claro";
+  }
+  if (PELE_ESCURO_RAMO.includes(ramo)) return "escuro";
+  if (PELE_LUXO_RAMO.includes(ramo)) return "luxo";
+  return "claro";
+}
+
 /** As famílias de fonte que a foto precisa embutir (a foto não enxerga as fontes da tela). */
-export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema): string[] {
+export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema, visual: Visual = "nicho"): string[] {
+  if (visual === "agencia") return peleDe(ramo, sub) === "escuro" ? ["Anton"] : ["Cormorant Garamond"];
   const doTema = /"([^"]+)"/.exec(t.fonte)?.[1];
   switch (modeloDe(ramo, sub)) {
     case "padaria":
@@ -88,8 +113,9 @@ export function fontesDaPrevia(ramo: RamoId, sub: Subnicho | null, t: Tema): str
   }
 }
 
-export function Previa(props: PropsModelo & { ramo: RamoId; sub: Subnicho | null }) {
-  const { ramo, sub, ...p } = props;
+export function Previa(props: PropsModelo & { ramo: RamoId; sub: Subnicho | null; visual?: Visual; trocas?: Trocas }) {
+  const { ramo, sub, visual = "nicho", trocas, ...p } = props;
+  if (visual === "agencia") return <ModeloAgencia {...p} pele={peleDe(ramo, sub)} agenda={temAgenda(p.lead)} trocas={trocas} />;
   const modelo = modeloDe(ramo, sub);
   if (modelo === "feira") return <ModeloFeira {...p} />;
   if (modelo === "padaria") return <ModeloPadaria {...p} />;
