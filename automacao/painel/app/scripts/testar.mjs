@@ -337,6 +337,20 @@ async function abrir(browser, opcoes) {
   return { contexto, pagina, erros };
 }
 
+// Bytes da foto gerada (o endereço é blob:, lido dentro da página).
+const bytesDaFoto = async (img) =>
+  Buffer.from(
+    await img.evaluate(async (el) => {
+      const b = await (await fetch(el.src)).blob();
+      return await new Promise((ok) => {
+        const r = new FileReader();
+        r.onload = () => ok(String(r.result).split(",")[1]);
+        r.readAsDataURL(b);
+      });
+    }),
+    "base64",
+  );
+
 // Tamanho da foto gerada (o "Mandar foto" manda um print do tamanho da tela, não a página inteira).
 const tamanhoDaFoto = (img) =>
   img.evaluate(async (el) => {
@@ -424,8 +438,7 @@ try {
           await previa.getByRole("button", { name: "Mandar foto" }).click();
           const g = previa.getByRole("img", { name: `Foto da prévia do site de ${nomeExtra}` });
           await g.waitFor({ timeout: 30000 });
-          const s = await g.getAttribute("src");
-          writeFileSync(path.join(saida, `foto-${id.replace("/", "_")}.jpg`), Buffer.from(s.split(",")[1], "base64"));
+          writeFileSync(path.join(saida, `foto-${id.replace("/", "_")}.jpg`), await bytesDaFoto(g));
           await previa.getByRole("button", { name: "Voltar para a prévia" }).click();
         }
       }
@@ -437,8 +450,7 @@ try {
     await previa.getByRole("button", { name: "Mandar foto" }).click();
     const gerada = previa.getByRole("img", { name: `Foto da prévia do site de ${nomeExtra}` });
     await gerada.waitFor({ timeout: 20000 });
-    const src = await gerada.getAttribute("src");
-    writeFileSync(path.join(saida, "foto-previa.jpg"), Buffer.from(src.split(",")[1], "base64"));
+    writeFileSync(path.join(saida, "foto-previa.jpg"), await bytesDaFoto(gerada));
     assert.deepEqual(cel.erros, []);
     console.log(`Prévia de ${nomeExtra} em ${saida}`);
     await browser.close();
@@ -505,7 +517,7 @@ try {
         await fotoDemo.waitFor({ timeout: 20000 });
         const [largura, altura] = await tamanhoDaFoto(fotoDemo);
         assert.ok(largura >= 700 && altura / largura <= 2.4, `foto da demonstração: ${largura}x${altura}`);
-        writeFileSync(path.join(saida, "foto-demo.jpg"), Buffer.from((await fotoDemo.getAttribute("src")).split(",")[1], "base64"));
+        writeFileSync(path.join(saida, "foto-demo.jpg"), await bytesDaFoto(fotoDemo));
         await demo.getByRole("button", { name: "Voltar para a demonstração" }).click();
       }
       await demo.getByRole("button", { name: "Fechar demonstração de clicar" }).click();
@@ -806,11 +818,13 @@ try {
   }
   // Computador é o padrão: a foto é a página inteira (1440 px), do topo ao rodapé.
   assert.equal(await demo.getByRole("button", { name: "Computador" }).getAttribute("aria-pressed"), "true");
+  let inicio = Date.now();
   await demo.getByRole("button", { name: "Mandar foto" }).click();
   {
     const fotoPc = demo.getByRole("img", { name: `Foto da prévia do site de ${nome}` });
     await fotoPc.waitFor({ timeout: 60000 });
-    writeFileSync(path.join(saida, "foto-previa-pc.jpg"), Buffer.from((await fotoPc.getAttribute("src")).split(",")[1], "base64"));
+    console.log(`tempo: Mandar foto (computador) ${Date.now() - inicio} ms`);
+    writeFileSync(path.join(saida, "foto-previa-pc.jpg"), await bytesDaFoto(fotoPc));
     const [largura, altura] = await tamanhoDaFoto(fotoPc);
     const pagina = await demo.locator("article").evaluate((el) => el.offsetHeight);
     assert.ok(largura >= 1440 && largura <= 2880, `foto do computador com ${largura} px`);
@@ -819,8 +833,10 @@ try {
     await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
   }
   // Baixar prévia: a ferramenta de fora do site salva a foto direto.
+  inicio = Date.now();
   await demo.getByRole("button", { name: "Baixar prévia" }).click();
   await demo.getByRole("status").filter({ hasText: "Foto salva" }).waitFor({ timeout: 60000 });
+  console.log(`tempo: Baixar prévia ${Date.now() - inicio} ms`);
   assert.equal((await p.evaluate(() => window.__salvos)).length, 1);
   await demo.getByRole("button", { name: "Voltar às fotos do estilo" }).click();
   // Celular: o print do que está na tela (o topo da prévia).
@@ -830,8 +846,10 @@ try {
   const fotoGerada = demo.getByRole("img", { name: `Foto da prévia do site de ${nome}` });
   await fotoGerada.waitFor({ timeout: 20000 });
   const srcFoto = await fotoGerada.getAttribute("src");
-  assert.match(srcFoto, /^data:image\/jpeg;base64,/);
-  writeFileSync(path.join(saida, "foto-previa.jpg"), Buffer.from(srcFoto.split(",")[1], "base64"));
+  assert.match(srcFoto, /^blob:/);
+  const jpegCel = await bytesDaFoto(fotoGerada);
+  assert.equal(jpegCel.subarray(0, 2).toString("hex"), "ffd8", "foto em JPEG");
+  writeFileSync(path.join(saida, "foto-previa.jpg"), jpegCel);
   {
     const [largura, altura] = await tamanhoDaFoto(fotoGerada);
     assert.ok(largura >= 700 && altura / largura <= 2.4, `foto do tamanho da tela: ${largura}x${altura}`);
@@ -870,7 +888,7 @@ try {
     assert.ok(largura >= 460 * 2 && largura <= 460 * 3, `foto da página de 460 px: ${largura}`);
     const dif = Math.max(...esquerda.map((v, i) => Math.abs(v - meio[i])));
     assert.ok(dif < 40, `foto torta: canto ${esquerda} x meio ${meio}`);
-    writeFileSync(path.join(saida, "foto-previa-larga.jpg"), Buffer.from((await larga.getAttribute("src")).split(",")[1], "base64"));
+    writeFileSync(path.join(saida, "foto-previa-larga.jpg"), await bytesDaFoto(larga));
   }
   await demo.getByRole("button", { name: "Voltar para a prévia" }).click();
   await p.setViewportSize({ width: 412, height: 915 });

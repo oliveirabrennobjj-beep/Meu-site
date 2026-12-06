@@ -479,23 +479,34 @@ const comoDataUrl = (blob: Blob) =>
     leitor.readAsDataURL(blob);
   });
 
-/** `@font-face` com os arquivos embutidos; vazio se não conseguir ler (a foto sai com a letra padrão). */
+/** Fontes já embutidas, por família: baixa e converte uma vez só enquanto o painel está aberto. */
+const FONTES_PRONTAS = new Map<string, Promise<string>>();
+
+/** `@font-face` com os arquivos embutidos; a família que não carregar fica de fora (sai com a letra padrão). */
 export async function cssDasFontes(familias: string[]) {
-  try {
-    const faces = await Promise.all(
-      familias.flatMap((familia) =>
-        (FONTES[familia] ?? []).map(async ([arquivo, peso, estilo]) => {
-          const resposta = await fetch(`img/demo/fontes/${arquivo}.woff2`);
-          if (!resposta.ok) throw new Error(arquivo);
-          const dados = await comoDataUrl(new Blob([await resposta.arrayBuffer()], { type: "font/woff2" }));
-          return face(familia, peso, estilo, dados);
-        }),
-      ),
-    );
-    return faces.join("");
-  } catch {
-    return "";
-  }
+  const faces = await Promise.all(
+    [...new Set(familias)].map((familia) => {
+      let pronta = FONTES_PRONTAS.get(familia);
+      if (!pronta) {
+        pronta = Promise.all(
+          (FONTES[familia] ?? []).map(async ([arquivo, peso, estilo]) => {
+            const resposta = await fetch(`img/demo/fontes/${arquivo}.woff2`);
+            if (!resposta.ok) throw new Error(arquivo);
+            const dados = await comoDataUrl(new Blob([await resposta.arrayBuffer()], { type: "font/woff2" }));
+            return face(familia, peso, estilo, dados);
+          }),
+        )
+          .then((partes) => partes.join(""))
+          .catch(() => {
+            FONTES_PRONTAS.delete(familia);
+            return "";
+          });
+        FONTES_PRONTAS.set(familia, pronta);
+      }
+      return pronta;
+    }),
+  );
+  return faces.join("");
 }
 
 /** Largura da versão de computador da prévia (os modelos mudam de desenho a partir de 1024 px). */
@@ -612,12 +623,34 @@ export function Demonstracao({
   }, [aviso]);
 
   /** Computador: a página inteira. Celular: o pedaço que está na tela (sem o botão flutuante). */
-  const gerarFoto = async (): Promise<Foto> => {
+  const gerarFotoAgora = async (): Promise<Foto> => {
     const fontEmbedCSS = await cssDasFontes([TEXTO, ...fontesDaPrevia(ramoDe(lead).id, subnichoDe(lead), t, visual)]);
     return pc
       ? fotoDaPagina(pagina.current!, { largura: LARGURA_PC, fundo: t.fundo, fontEmbedCSS })
       : printDaTela({ conteudo: pagina.current!, rolagem: rolagem.current!, fundo: t.fundo, fontEmbedCSS });
   };
+  // No computador a foto não depende da rolagem: fica pronta enquanto o Brenno olha a prévia, e o
+  // toque em Baixar, Copiar ou Mandar usa ela na hora. Mudou estilo, visual ou foto: gera de novo.
+  const pronta = useRef<{ chave: string; foto: Promise<Foto> } | null>(null);
+  const chaveFoto = [visual, ramoDe(lead).id, subnichoDe(lead)?.id ?? "", fotoReal, JSON.stringify(trocas)].join("|");
+  const gerarFoto = (): Promise<Foto> => {
+    if (!pc) return gerarFotoAgora();
+    if (pronta.current?.chave !== chaveFoto) {
+      pronta.current?.foto.then((f) => URL.revokeObjectURL(f.url)).catch(() => undefined);
+      const foto = gerarFotoAgora();
+      pronta.current = { chave: chaveFoto, foto };
+      foto.catch(() => {
+        if (pronta.current?.foto === foto) pronta.current = null;
+      });
+    }
+    return pronta.current.foto;
+  };
+  useEffect(() => {
+    if (!pc) return;
+    const timer = window.setTimeout(() => void gerarFoto().catch(() => undefined), 1500);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pc, chaveFoto]);
   const mandarFoto = () => mandar(gerarFoto);
   /** Ferramentas de fora do site: nada disso sai na foto. */
   async function baixarPrevia() {

@@ -8,7 +8,7 @@ import { Check, Copy, Download, Loader2, MessageCircle, Share2, X } from "lucide
 
 /** Altura máxima da foto, em larguras (tela de celular em pé). */
 const PROPORCAO = 2.1;
-const QUALIDADE = 0.92;
+const QUALIDADE = 0.9;
 /** Nitidez: a densidade da tela do celular (2 a 3). */
 const densidade = () => Math.min(3, Math.max(2, window.devicePixelRatio || 2));
 /**
@@ -30,6 +30,12 @@ export const blobDe = (canvas: HTMLCanvasElement, tipo: string, url?: string) =>
       ok(new Blob([bytes], { type: tipo }));
     }, tipo, QUALIDADE),
   );
+
+/** JPEG codificado uma vez só (antes era toDataURL e depois toBlob de novo: o dobro do tempo). */
+async function fotoDoCanvas(canvas: HTMLCanvasElement): Promise<Foto> {
+  const jpeg = await blobDe(canvas, "image/jpeg");
+  return { url: URL.createObjectURL(jpeg), jpeg, canvas };
+}
 
 const semFlutuante = (no: HTMLElement) => !(no instanceof HTMLElement && no.dataset.foraDaFoto !== undefined);
 
@@ -93,8 +99,7 @@ export async function printDaTela({
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   if (cima) ctx.drawImage(cima, 0, 0, canvas.width, cima.height);
   ctx.drawImage(tela, 0, cima?.height ?? 0);
-  const url = canvas.toDataURL("image/jpeg", QUALIDADE);
-  return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
+  return fotoDoCanvas(canvas);
 }
 
 /** Teto de pixels da foto: o iPhone não desenha canvas maior que ~16,7 milhões de pixels. */
@@ -102,7 +107,8 @@ const MAX_PIXELS = 16_000_000;
 
 /**
  * Foto da página inteira na versão de computador (`largura` px), do topo ao rodapé, como os prints
- * de site do Pinterest. Nitidez 2x quando cabe no teto de pixels; senão, a maior que couber.
+ * de site do Pinterest. Em 1x: o WhatsApp reduz a foto pra no máximo 4096 px no lado maior, e a
+ * página passa disso; mais nitidez aqui só deixava a foto lenta pra sair.
  */
 export async function fotoDaPagina(
   conteudo: HTMLElement,
@@ -111,7 +117,7 @@ export async function fotoDaPagina(
   await Promise.all([...conteudo.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
   await document.fonts.ready;
   const alto = conteudo.offsetHeight;
-  const pixelRatio = Math.min(2, Math.floor(Math.sqrt(MAX_PIXELS / (largura * alto)) * 100) / 100);
+  const pixelRatio = Math.min(1, Math.floor(Math.sqrt(MAX_PIXELS / (largura * alto)) * 100) / 100);
   const canvas = await toCanvas(conteudo, {
     width: largura,
     height: alto,
@@ -121,8 +127,7 @@ export async function fotoDaPagina(
     filter: semFlutuante,
     style: { ...SEM_MARGEM, transform: "none", width: `${largura}px`, height: `${alto}px` },
   });
-  const url = canvas.toDataURL("image/jpeg", QUALIDADE);
-  return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
+  return fotoDoCanvas(canvas);
 }
 
 /** Salva a foto pelo "downloads" do painel. Devolve o aviso pra mostrar (vazio quando o Brenno recusou). */
@@ -160,8 +165,7 @@ export async function copiarFoto(gerar: () => Promise<Foto>): Promise<string> {
 export async function fotoInteira(el: HTMLElement, { fundo, fontEmbedCSS }: { fundo: string; fontEmbedCSS: string }): Promise<Foto> {
   await document.fonts.ready;
   const canvas = await toCanvas(el, { pixelRatio: Math.max(2.5, densidade()), backgroundColor: fundo, fontEmbedCSS, style: SEM_MARGEM });
-  const url = canvas.toDataURL("image/jpeg", QUALIDADE);
-  return { url, jpeg: await blobDe(canvas, "image/jpeg", url), canvas };
+  return fotoDoCanvas(canvas);
 }
 
 const comPrazo = <T,>(p: Promise<T>, ms: number) =>
