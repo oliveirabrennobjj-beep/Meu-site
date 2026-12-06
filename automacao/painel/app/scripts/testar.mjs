@@ -111,6 +111,25 @@ leads.push({
   },
 });
 
+// Loja que por enquanto não quer (caso real de 06/12): sai da tela inicial e fica na aba "Mais pra frente".
+const GUARDADA = "Studio Guardado Teste";
+leads.push({
+  id: "w5522900000077",
+  nome: GUARDADA,
+  tipo: "Studio de pilates",
+  // Cidade própria: tabela só dela, sem empurrar as outras lojas de teste de página.
+  cidade: "Cidade Guardada",
+  whatsapp: "5522900000077",
+  nota: 4.9,
+  avaliacoes: 12,
+  status: "depois",
+  produto: "agenda",
+  enviadoEm: new Date(Date.now() - 900_000_000).toISOString(),
+  enviados: { site: new Date(Date.now() - 900_000_000).toISOString() },
+  respostaEm: new Date(Date.now() - 890_000_000).toISOString(),
+  historico: [{ em: new Date(Date.now() - 100_000).toISOString(), texto: "Por enquanto não quer; volta a falar no ano que vem." }],
+});
+
 // Ramo errado no cadastro do Google (casos reais de 15/11): a massoterapeuta veio como salão de
 // beleza e o CT de luta veio como academia. "Barbosa" no nome não pode virar barbearia.
 const MASSO = "Yasmim Teste - Massoterapeuta";
@@ -1070,6 +1089,23 @@ try {
   assert.equal(await meta.getAttribute("aria-valuenow"), "1");
   await p.waitForTimeout(400);
   await p.screenshot({ path: path.join(saida, "celular-menu.png") });
+  // "Mais pra frente": a loja guardada não aparece em "Precisam de retorno", só na aba própria, com a memória da conversa.
+  assert.ok(!(await hojeAgenda.innerText()).includes(GUARDADA), "loja guardada fora da tela inicial");
+  await p.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Mais pra frente/ }).click();
+  await p.getByRole("heading", { name: "Mais pra frente" }).waitFor();
+  const cardGuardada = p.locator("[data-guardado='w5522900000077']");
+  const memoria = await cardGuardada.innerText();
+  assert.match(memoria, /Studio de pilates · Cidade Guardada/);
+  assert.match(memoria, /Você mandou: Prévia do site \(\d\d\/\d\d\)\. Respondeu em \d\d\/\d\d\./);
+  assert.match(memoria, /Por enquanto não quer; volta a falar no ano que vem\./);
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(saida, "celular-mais-pra-frente.png") });
+  await cardGuardada.getByRole("button", { name: "Voltar a falar" }).click();
+  const voltou = (await p.evaluate(() => window.__escritas)).at(-1).dados;
+  assert.equal(voltou.status, "respondeu");
+  assert.equal(voltou.historico.at(-1).texto, "Voltou a conversar (saiu de Mais pra frente).");
+  await p.getByRole("button", { name: "Abrir menu" }).click();
+  await p.getByRole("dialog", { name: "Menu" }).getByText("Meta de hoje").waitFor();
   // Assistente: manda um print com pergunta, ele responde e propõe salvar no painel.
   await p.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Assistente" }).click();
   await p.getByRole("heading", { name: "Assistente" }).waitFor();

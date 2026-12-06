@@ -3,6 +3,7 @@ import {
   Bell,
   CalendarDays,
   Download,
+  Hourglass,
   LayoutDashboard,
   MapPin,
   MapPinned,
@@ -41,6 +42,7 @@ import { HojeAgenda } from "./HojeAgenda";
 import { QuandoRespondem } from "./QuandoRespondem";
 import { Assistente } from "./Assistente";
 import { Funil } from "./Funil";
+import { MaisPraFrente } from "./MaisPraFrente";
 import { TabelaLeads } from "./TabelaLeads";
 import {
   META_DIA,
@@ -68,7 +70,7 @@ import {
 } from "./leads";
 import { usePainel } from "./usePainel";
 
-type Vista = "geral" | "agenda" | "funil" | "assistente" | "mensagens" | "importar";
+type Vista = "geral" | "agenda" | "depois" | "funil" | "assistente" | "mensagens" | "importar";
 type Filtro = Status | "todos" | "tiradas" | "sistema" | "chegaram";
 
 const ESCOPOS: SegmentOption<Escopo>[] = [
@@ -82,6 +84,7 @@ const TITULO: Record<Escopo | Exclude<Vista, "geral">, string> = {
   casimiro: "Casimiro de Abreu",
   fora: "Fora de Casimiro",
   agenda: "Agenda",
+  depois: "Mais pra frente",
   funil: "Funil",
   assistente: "Assistente",
   mensagens: "Mensagens",
@@ -157,6 +160,7 @@ export function PainelVendas() {
   const fora = useMemo(() => leads.filter((l) => !ehCasimiro(l)), [leads]);
   const doEscopo = useMemo(() => noEscopo(leads, escopo), [leads, escopo]);
   const responderam = useMemo(() => leads.filter((l) => statusDe(l) === "respondeu").length, [leads]);
+  const guardados = useMemo(() => leads.filter((l) => statusDe(l) === "depois").length, [leads]);
   const hojeTotal = useMemo(() => contatosHoje(leads), [leads]);
 
   const nichos = useMemo(() => porTipo(doEscopo), [doEscopo]);
@@ -280,7 +284,7 @@ export function PainelVendas() {
   };
 
   const navegar = (id: string) => {
-    if (["agenda", "funil", "assistente", "mensagens", "importar"].includes(id)) setVista(id as Vista);
+    if (["agenda", "depois", "funil", "assistente", "mensagens", "importar"].includes(id)) setVista(id as Vista);
     else {
       setVista("geral");
       setEscopo(id as Escopo);
@@ -368,6 +372,12 @@ export function PainelVendas() {
           label: "Agenda",
           icon: CalendarDays,
           badge: deHojeN ? String(deHojeN) : undefined,
+        },
+        {
+          id: "depois",
+          label: "Mais pra frente",
+          icon: Hourglass,
+          badge: carregando || !guardados ? undefined : String(guardados),
         },
         { id: "funil", label: "Funil", icon: Workflow },
       ],
@@ -631,6 +641,8 @@ export function PainelVendas() {
             <p className="mt-2 text-[13px] text-[color:var(--bjork-text-muted)]">
               {vista === "agenda"
                 ? "Visitas, reuniões e ligações marcadas com cada cliente"
+                : vista === "depois"
+                ? "Lojas guardadas: o nicho, o que você mandou e o que responderam"
                 : vista === "funil"
                 ? "Em que etapa cada loja está agora"
                 : vista === "assistente"
@@ -684,6 +696,21 @@ export function PainelVendas() {
             onAbrir={abrirCompromisso}
             onConfig={() => setAjustesAgenda(true)}
             onExemplos={exemplosAgenda}
+          />
+        )}
+
+        {vista === "depois" && (
+          <MaisPraFrente
+            leads={leads}
+            onAbrir={(lead) => setFichaId(lead.id)}
+            onVoltar={(lead) => {
+              const agora = new Date().toISOString();
+              salvarLoja(lead.id, {
+                status: "respondeu",
+                historico: [...(lead.historico ?? []), { em: agora, texto: "Voltou a conversar (saiu de Mais pra frente)." }].slice(-20),
+              });
+              avisar(`${lead.nome} voltou pra "Precisam de retorno".`);
+            }}
           />
         )}
 

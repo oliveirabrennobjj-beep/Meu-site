@@ -485,7 +485,7 @@ export function lembretesParaEnviar(todos: Compromisso[], cfg: ConfigAgenda, ago
     .sort((a, b) => porHorario(a.c, b.c));
 }
 
-/** Lojas que responderam ou pediram pra falar depois e não têm nada marcado pra frente. */
+/** Lojas que responderam (ou perderam o horário) e não têm nada marcado pra frente. */
 export function precisamDeRetorno(leads: Lead[], todos: Compromisso[], agora = agoraSP()) {
   const comFuturo = new Set(
     todos.filter((c) => vivo(c) && inicioDe(c).getTime() >= agora.getTime() - 3_600_000).map((c) => c.leadId),
@@ -494,7 +494,8 @@ export function precisamDeRetorno(leads: Lead[], todos: Compromisso[], agora = a
   const perdidos = new Set(
     todos.filter((c) => !c.apagado && (c.status === "cancelado" || c.status === "faltou")).map((c) => c.leadId),
   );
-  // Quem já disse que não quer, ou já fechou, não precisa de retorno; quem tem lembrete marcado já está na agenda.
+  // Quem já disse que não quer, já fechou ou ficou pra mais pra frente (aba própria) não aparece aqui;
+  // quem tem lembrete marcado já está na agenda.
   const hoje = chaveDia(agora);
   return leads.filter(
     (l) =>
@@ -502,7 +503,8 @@ export function precisamDeRetorno(leads: Lead[], todos: Compromisso[], agora = a
       !((l.compromisso?.quando ?? "").slice(0, 10) >= hoje) &&
       statusDe(l) !== "nao" &&
       statusDe(l) !== "fechou" &&
-      (perdidos.has(l.id) || statusDe(l) === "respondeu" || statusDe(l) === "depois"),
+      statusDe(l) !== "depois" &&
+      (perdidos.has(l.id) || statusDe(l) === "respondeu"),
   );
 }
 
