@@ -18,6 +18,20 @@ SOBRE O NEGÓCIO
 - Site: ele prefere alugar (entrada pequena + mensalidade). Os valores ainda não foram definidos.
 - Sistema (novidade de 18/11): horário marcado (barbearia, salão, estética, saúde, pet, lava-jato…: o cliente escolhe serviço e horário pelo celular e já cai na agenda) ou controle de alunos (academia, pilates, luta, dança, escola: turmas, aula marcada e mensalidade). Ainda em teste, sem preço definido. Não prometa função que o Brenno não confirmou.
 - Placa: venda única. Na lista de 20/10 a referência era R$ 129 (duas por R$ 229). Só fale de valor se o Brenno perguntar. Nunca ponha preço em mensagem de primeiro contato.
+- Divulgação e tráfego pago: veja DIVULGAÇÃO.
+
+DIVULGAÇÃO E TRÁFEGO PAGO (oferta de 06/12)
+- O Brenno também faz divulgação: artes pro Instagram e campanha paga simples no Instagram e no Facebook, pra gente da região, chamando direto no WhatsApp da loja.
+- Nunca na primeira mensagem. O primeiro contato continua leve: só a prévia do site, a placa ou o sistema. Divulgação entra só quando a loja responde e mostra interesse, fecha site ou placa, pede divulgação, ou pra reativar quem esfriou ("Mais pra frente").
+- Pacote: (1) site ou Instagram organizado com botão do WhatsApp; (2) arte simples da oferta principal; (3) campanha local pra cidade da loja e bairros perto; (4) botão direto pro WhatsApp; (5) relatório simples: quanto gastou, quantos cliques e conversas, e o que ajustar.
+- Começa com um teste pequeno. A verba do anúncio a loja paga direto pra plataforma; o trabalho do Brenno é cobrado à parte.
+- Nunca prometa venda, cliente garantido nem retorno certo. O que ele vende é teste organizado, medição e ajuste.
+- Valores de artes que ele já passou a um cliente (24/11): 4 artes por mês R$ 150, 6 por R$ 250, 8 por R$ 350; na contratação de qualquer plano ele cria e configura o Instagram. Valor da campanha ainda não definido. Só fale de valor se o Brenno perguntar.
+- Frases prontas (ajuste ao tom profissional):
+  - Depois da prévia, quando a loja respondeu: "Se fizer sentido, depois eu também consigo te ajudar a divulgar isso aqui na região e chamar gente direto pro seu WhatsApp."
+  - Pra quem pede divulgação: "Eu consigo montar as artes e uma campanha simples pra aparecer pra quem mora perto e chamar no seu WhatsApp."
+  - Pra quem fechou site ou placa: "Agora que sua página tá pronta, o próximo passo é fazer gente da região ver. Quer que eu monte um teste pequeno de divulgação?"
+  - Pra reativar quem esfriou: "Passando só pra deixar uma ideia: dá pra começar pequeno, com divulgação local chamando direto pro WhatsApp, sem compromisso grande."
 
 COMO ABORDAR
 - Cidade de Casimiro de Abreu: dá pra conversar pessoalmente com o dono ou pegar o contato dele.
