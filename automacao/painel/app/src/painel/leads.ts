@@ -1536,10 +1536,11 @@ Se tiver interesse, é só me chamar por aqui que eu te mostro funcionando! 🤝
   return null;
 }
 
-/** Mensagem falando com o dono pelo nome: "Oi, Ana, boa tarde…". */
+/** Mensagem falando com o dono pelo nome: "Oi, Ana, boa tarde…". Sem pedir "falar com o dono" pro próprio dono. */
 export function paraODono(texto: string, lead: Lead) {
   const nome = lead.dono?.nome;
-  return nome ? texto.replace(/^Oi, /, `Oi, ${nome}, `) : texto;
+  const semPedirDono = texto.replace(VISITA, "Qual horário fica melhor pra você?");
+  return nome ? semPedirDono.replace(/^Oi, /, `Oi, ${nome}, `) : semPedirDono;
 }
 
 export function lerImportacao(texto: string, existentes: Iterable<string>): LeadNovo[] {

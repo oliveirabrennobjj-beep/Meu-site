@@ -21,7 +21,7 @@ const saida = buildSync({
 }).outputFiles[0].text;
 const arquivo = path.join(mkdtempSync(path.join(tmpdir(), "ramos-")), "leads.cjs");
 writeFileSync(arquivo, saida);
-const { ramoDe, ramoSuspeito, numeroDeOutroNegocio, subnichoDe, divulgacaoDe, podeOferecerDivulgacao } = require(arquivo);
+const { ramoDe, ramoSuspeito, numeroDeOutroNegocio, subnichoDe, divulgacaoDe, podeOferecerDivulgacao, paraODono, TEXTOS_PADRAO } = require(arquivo);
 
 // [nome, tipo do Google, ramo esperado]
 const CASOS = [
@@ -108,5 +108,11 @@ assert.equal(div("Farmácia Popular", "Farmácia"), null, "farmácia não combin
 assert.equal(div("Sardenberg Advocacia", "Advogado"), null, "advocacia não anuncia assim");
 assert.equal(podeOferecerDivulgacao({ nome: "Equipe Viana BJJ", tipo: "Academia de jiu-jitsu", status: "enviado" }), false, "sem resposta não oferece");
 assert.equal(podeOferecerDivulgacao({ nome: "Equipe Viana BJJ", tipo: "Academia de jiu-jitsu", status: "respondeu" }), true);
+
+// Mensagem pro dono não pede "falar com o dono" (caso Schneider Olmi, 07/12)
+const proDono = paraODono(TEXTOS_PADRAO.casimiroAmbas, { nome: "Escritório X", dono: { nome: "Ana", em: "2026-12-07" } });
+assert.ok(proDono.startsWith("Oi, Ana, "), "abre com o nome do dono");
+assert.ok(!/dono ou a dona/.test(proDono), "dono não recebe pedido pra falar com o dono");
+assert.ok(proDono.endsWith("pra você?"), "termina perguntando o horário");
 
 console.log(`ramos ok: ${CASOS.length} nomes conferidos`);
