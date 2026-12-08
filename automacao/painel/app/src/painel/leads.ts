@@ -1498,20 +1498,31 @@ export function textoDivulgacao(lead: Lead): string {
 
 const COMIDA = new Set(["acai", "pizzaria", "hamburgueria", "padaria", "restaurante"]);
 
+/** Como chamar o lugar no texto de depois da prévia: escritório e consultório não são "loja". */
+const LUGAR_FINAL: Record<string, { de: string; o: string }> = {
+  escritorio: { de: "do escritório", o: "o escritório" },
+  saude: { de: "do consultório", o: "o consultório" },
+  dentista: { de: "do consultório", o: "o consultório" },
+};
+
 /** O texto que o Brenno manda depois da foto da prévia do site. "Cardápio" só em loja de comida. */
 export function textoFinalSite(lead: Lead): string {
-  const conteudo = COMIDA.has(ramoDe(lead).id)
+  const ramo = ramoDe(lead).id;
+  const lugar = LUGAR_FINAL[ramo] ?? { de: "da sua loja", o: "sua loja" };
+  const conteudo = COMIDA.has(ramo)
     ? "fotos reais dos seus produtos, cardápio, informações da loja"
-    : "fotos reais dos seus produtos e serviços, informações da loja";
-  return `Essa é uma prévia de como poderia ficar o site da sua loja!
+    : LUGAR_FINAL[ramo]
+      ? `fotos reais ${lugar.de} e dos seus serviços, informações ${lugar.de}`
+      : "fotos reais dos seus produtos e serviços, informações da loja";
+  return `Essa é uma prévia de como poderia ficar o site ${lugar.de}!
 
 E vale lembrar que essa é apenas uma demonstração inicial. O projeto pode ficar ainda mais completo, bonito e personalizado, com ${conteudo} e todas as funcionalidades pensadas para o seu negócio.
 
-A ideia é criar um site que valorize sua loja e proporcione uma experiência muito melhor para seus clientes.
+A ideia é criar um site que valorize ${lugar.o} e proporcione uma experiência muito melhor para seus clientes.
 
 Se você gostar da ideia e tiver interesse em ter um site assim para o seu negócio, é só me chamar por aqui!
 
-Vai ser um prazer desenvolver um projeto com a identidade da sua loja. 🤝`;
+Vai ser um prazer desenvolver um projeto com a identidade ${lugar.de}. 🤝`;
 }
 
 /** O mesmo, sobre o sistema (horário marcado ou controle de alunos). null: o ramo não tem sistema. */

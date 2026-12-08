@@ -21,7 +21,7 @@ const saida = buildSync({
 }).outputFiles[0].text;
 const arquivo = path.join(mkdtempSync(path.join(tmpdir(), "ramos-")), "leads.cjs");
 writeFileSync(arquivo, saida);
-const { ramoDe, ramoSuspeito, numeroDeOutroNegocio, subnichoDe, divulgacaoDe, podeOferecerDivulgacao, paraODono, TEXTOS_PADRAO } = require(arquivo);
+const { ramoDe, ramoSuspeito, numeroDeOutroNegocio, subnichoDe, divulgacaoDe, podeOferecerDivulgacao, paraODono, TEXTOS_PADRAO, textoFinalSite } = require(arquivo);
 
 // [nome, tipo do Google, ramo esperado]
 const CASOS = [
@@ -114,5 +114,13 @@ const proDono = paraODono(TEXTOS_PADRAO.casimiroAmbas, { nome: "Escritório X", 
 assert.ok(proDono.startsWith("Oi, Ana, "), "abre com o nome do dono");
 assert.ok(!/dono ou a dona/.test(proDono), "dono não recebe pedido pra falar com o dono");
 assert.ok(proDono.endsWith("pra você?"), "termina perguntando o horário");
+
+// Texto de depois da prévia: advogado e consultório não são "loja" (caso Schneider Olmi, 07/12)
+const finalAdv = textoFinalSite({ nome: "Schneider Olmi Advocacia", tipo: "Advogado" });
+assert.ok(!/loja|produtos/.test(finalAdv), "advocacia sem loja nem produtos");
+assert.ok(finalAdv.includes("site do escritório!"), "advocacia fala do escritório");
+assert.ok(textoFinalSite({ nome: "Clínica Sorriso", tipo: "Dentista" }).includes("site do consultório!"), "dentista fala do consultório");
+const finalPizza = textoFinalSite({ nome: "Spallace Pizzaria", tipo: "Pizzaria" });
+assert.ok(finalPizza.includes("site da sua loja!") && finalPizza.includes("cardápio"), "pizzaria igual a antes");
 
 console.log(`ramos ok: ${CASOS.length} nomes conferidos`);
