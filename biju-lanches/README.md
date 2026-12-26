@@ -12,6 +12,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Endereço e textos de horário:** `index.html`.
 - **Cores e fontes:** topo de `assets/css/styles.css`.
 - **Foto de item:** `assets/img/itens/<nome>.webp` (480 x 480). Para lanche, também `assets/img/grande/<nome>.webp` (800 x 800), usada no combo.
+- **Foto de cada categoria do cardápio:** `assets/img/cat/<id>.webp`, ligada por `foto: true` no `config.js`.
 - **Demonstração sem chamar a loja:** `previa: true` no `config.js`.
 
 ## Pendências com a loja
