@@ -6,9 +6,25 @@ window.SITE = {
   whatsapp: "5522999350199",
   mensagem: "Olá, Biju Lanches! Vim pelo site e quero fazer um pedido.",
   // f = arquivo em assets/img/itens/ (sem .webp) | d = descrição | esgotado: true tira o botão e avisa
+  // dias: 0 = domingo ... 6 = sábado. fecha: null enquanto a loja não confirmar (o site diz "aberto" de 18:30 à meia-noite)
+  horario: { dias: [0, 2, 3, 4, 5, 6], abre: "18:30", fecha: null },
+  // capa: 3 linhas da manchete por lanche
+  capa: [
+    { f: "x-tudo-picanha", linhas: ["Picanha", "frango", "e bacon"] },
+    { f: "x-tudo-duplo", linhas: ["O X-Tudo", "vezes", "dois"] },
+    { f: "x-tudo-de-frango", linhas: ["Frango", "desfiado", "e bacon"] },
+    { f: "egg-x-bacon-duplo", linhas: ["Bacon em", "dobro", "e ovo"] }
+  ],
+  destaques: [
+    { f: "x-tudo", linhas: ["X-Tudo"], fundo: "#a51c10", frase: "O favorito da casa. O nome já explica.", tem: ["hambúrguer", "frango desfiado", "ovo", "bacon", "queijo", "presunto", "alface", "tomate"] },
+    { f: "duplo-picanha", linhas: ["Duplo", "Picanha"], fundo: "#1b110b", frase: "Sem salada. Pão, carne, queijo e bacon.", tem: ["brioche", "duas carnes de picanha", "quatro fatias de cheddar", "bacon fatiado"] },
+    { f: "box-biju", linhas: ["Box", "Biju"], fundo: "#a8500f", frase: "Abre a caixa no meio da mesa e divide.", tem: ["oito mini sanduíches", "batata com cheddar e bacon", "quatro molhos"] },
+    { f: "brioche-fit", linhas: ["Brioche", "Fit"], fundo: "#3d1f12", frase: "Dá para trocar a carne por frango.", tem: ["brioche", "blend bovino", "mussarela", "salada", "molho da casa"] },
+    { f: "picanha-cheddar-bacon", linhas: ["Picanha", "Cheddar", "Bacon"], fundo: "#7c160e", frase: "Cheddar duas vezes: em fatia e em creme.", tem: ["carne de picanha", "duas fatias de cheddar", "creme de cheddar", "bacon", "salada"] }
+  ],
   cardapio: [
     { id: "burguer", nome: "Burguer", itens: [
-      { f: "x-tudo", n: "X-Tudo", p: 17, d: "Hambúrguer, frango desfiado da casa, ovo, bacon, queijo, presunto, alface e tomate.", selo: "O favorito" },
+      { f: "x-tudo", n: "X-Tudo", p: 17, d: "Hambúrguer, frango desfiado da casa, ovo, bacon, queijo, presunto, alface e tomate." },
       { f: "x-tudo-duplo", n: "X Tudo Duplo", p: 26, d: "Dois hambúrgueres, frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
       { f: "egg-x-bacon-duplo", n: "Egg X Bacon Duplo", p: 24, d: "Dois hambúrgueres, dois ovos, bacon em dobro, queijo, presunto, alface e tomate." },
       { f: "egg-x-burguer-duplo", n: "Egg X Burguer Duplo", p: 22, d: "Duas carnes, dois ovos, presunto e queijo em dobro, alface e tomate." },

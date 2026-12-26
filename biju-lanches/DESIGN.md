@@ -1,8 +1,9 @@
 # Biju Lanches: design
 
-- **Ideia:** o letreiro da lanchonete aceso no escuro, com o lanche pousado na mesa de madeira das fotos da loja.
-- **Cores:** café `#160b05`, `#24130a`, `#3a2112`; amarelo do letreiro `#f9a91b`; creme `#ffefd6`; verde do WhatsApp `#0f7a43` só no botão flutuante.
-- **Fontes:** Alfa Slab One (o nome BIJU e os números), Barlow Condensed 800 (títulos e preços), Kaushan Script (palavra pincelada, como nos cartazes da loja), Barlow (texto).
-- **Assinatura:** nome gigante atrás do X-Tudo Picanha recortado.
-- **Formas:** cartões com 18 a 20 px, botões em pílula, foto sempre real.
-- **Movimento:** o letreiro acende e o lanche pousa uma vez; as linhas das camadas se desenham; a Box Biju endireita ao aparecer. Tudo desligado com movimento reduzido.
+- **Ideia:** pôster de lanchonete, não cardápio de aplicativo. A manchete e a foto recortada são a página.
+- **Cores:** preto `#0f0d0b`, carvão `#1a1714`, creme `#f4e8d3`, cinza `#a99f93`, brasa `#f0791a` só em ação e destaque, verde `#0f7a43` só no WhatsApp. O carrossel muda o fundo inteiro a cada lanche.
+- **Fontes:** Anton em caixa-alta para manchetes e preços; Barlow para o resto.
+- **Formas:** canto reto (no máximo 3 px). Nada de botão redondo, pílula, cartão com sombra ou degradê sobre foto. Pedido expresso do Brenno.
+- **Cada seção com um desenho próprio:** capa em pôster, carrossel de tela cheia, prova em papel claro com o 4,7 invadindo a foto, cardápio em lista pontilhada, combo com foto sangrada, mural desalinhado.
+- **Textura:** grão de papel discreto (`grao.webp`).
+- **Movimento:** contador de entrada uma vez por visita, manchete subindo linha a linha, troca de lanche deslizando. Tudo desligado com movimento reduzido.
