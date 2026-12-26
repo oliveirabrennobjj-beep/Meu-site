@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biju Lanches | Hamburgueria em Casimiro de Abreu - RJ</title>
 <meta name="description" content="Hambúrguer, picanha, frango, trios e box na Biju Lanches, em Casimiro de Abreu - RJ. Veja o cardápio completo e peça pelo WhatsApp. Terça a domingo, a partir das 18:30.">
-<meta name="theme-color" content="#160b05">
+<meta name="theme-color" content="#0f0d0b">
 <link rel="canonical" href="https://oliveirabrennobjj-beep.github.io/Meu-site/biju-lanches/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="preload" as="image" href="assets/img/hero-800.webp" imagesrcset="assets/img/hero-560.webp 560w, assets/img/hero-800.webp 800w" imagesizes="(min-width: 900px) 52vw, 92vw">
+<link rel="preload" as="image" href="assets/img/palco/x-tudo-picanha-900.webp" imagesrcset="assets/img/palco/x-tudo-picanha-560.webp 560w, assets/img/palco/x-tudo-picanha-900.webp 900w" imagesizes="(min-width: 900px) 58vw, 104vw">
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/styles.css">
 <script>document.documentElement.classList.add("js")</script>
@@ -34,164 +34,120 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21.500S5 15 5 9.700a7 7 0 0 1 14 0c0 5.300-7 11.800-7 11.800Z"/><circle cx="12" cy="9.700" r="2.500"/></g></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.300l3.300 2"/></g></symbol>
-  <symbol id="i-insta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.300" cy="6.700" r="1.300" fill="currentColor"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h17M13 5l7 7-7 7"/></symbol>
 </svg>
 
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="carga" id="carga" aria-hidden="true"><span>Biju Lanches</span><b>0</b></div>
 
-<header class="topo" id="topo">
-  <div class="caixa topo-linha">
-    <a class="marca" href="#inicio" aria-label="Biju Lanches, início"><img src="assets/img/logo-112.webp" width="56" height="56" alt=""></a>
-    <nav class="nav" aria-label="Principal">
-      <a href="#destaques">Destaques</a>
-      <a href="#cardapio">Cardápio</a>
-      <a href="#avaliacao">Avaliação</a>
-      <a href="#onde">Onde fica</a>
-    </nav>
-    <button class="btn-sacola" type="button" data-abrir-sacola>
-      <svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Sacola</span><b class="conta" data-conta hidden>0</b>
-    </button>
-  </div>
+<header class="topo">
+  <a class="nome" href="#inicio">Biju Lanches</a>
+  <nav class="nav" aria-label="Principal">
+    <a href="#inicio">início</a><a href="#destaques">destaques</a><a href="#cardapio">cardápio</a><a href="#combo">monte seu combo</a><a href="#contato">contato</a>
+  </nav>
+  <p class="status" id="status"></p>
+  <button class="abre-menu" type="button" id="abre-menu">menu</button>
+  <button class="abre-sacola" type="button" data-abrir-sacola aria-label="Abrir sacola"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><b data-conta>0</b></button>
 </header>
 
 <main id="conteudo">
+<h1 class="so-leitor">Biju Lanches, hamburgueria em Casimiro de Abreu - RJ</h1>
 
-<section class="hero" id="inicio" aria-labelledby="titulo">
-  <div class="caixa hero-grade">
-    <h1 id="titulo" class="lockup"><span class="l-biju">Biju</span> <span class="l-lanches">Lanches</span></h1>
-    <img class="hero-lanche" src="assets/img/hero-800.webp" srcset="assets/img/hero-560.webp 560w, assets/img/hero-800.webp 800w" sizes="(min-width: 900px) 52vw, 92vw" width="800" height="613" fetchpriority="high" alt="X-Tudo Picanha da Biju Lanches, com carne de picanha, frango desfiado, ovo, queijo derretido e bacon">
-    <div class="hero-texto">
-      <p class="hero-frase">O sabor que virou <span class="mao">referência</span> na cidade</p>
-      <p class="hero-info">Hamburgueria em Casimiro de Abreu. Aberta de terça a domingo, a partir das 18:30.</p>
-      <div class="hero-acoes">
-        <a class="btn btn-ouro" data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Pedir no WhatsApp</a>
-        <a class="btn btn-linha" href="#cardapio">Ver cardápio</a>
-      </div>
+<section class="capa" id="inicio" aria-label="Início">
+  <div class="capa-foto" id="capa-foto"><img src="assets/img/palco/x-tudo-picanha-900.webp" srcset="assets/img/palco/x-tudo-picanha-560.webp 560w, assets/img/palco/x-tudo-picanha-900.webp 900w" sizes="(min-width: 900px) 58vw, 104vw" width="817" height="626" fetchpriority="high" alt="X-Tudo Picanha"></div>
+  <p class="manchete" id="manchete"><span><i>Picanha</i></span><span><i>frango</i></span><span><i>e bacon</i></span></p>
+  <p class="etiqueta" id="etiqueta"><span>X-Tudo Picanha</span><b>R$ 24</b></p>
+  <div class="capa-texto">
+    <p id="capa-desc">Carne de picanha, frango desfiado, ovo, presunto, queijo, bacon, alface e tomate.</p>
+    <div class="acoes">
+      <a class="bt" data-zap href="https://wa.me/5522999350199">Pedir no WhatsApp</a>
+      <a class="link" href="#cardapio">Ver cardápio</a>
     </div>
   </div>
+  <div class="minis" id="minis" role="group" aria-label="Escolher o lanche da capa"></div>
+  <p class="capa-local">Casimiro de Abreu, <br>terça a domingo, a partir das 18:30</p>
 </section>
 
-<nav class="prateleira caixa" aria-label="Categorias do cardápio"><ul id="prateleira"></ul></nav>
-
-<section class="destaques caixa" id="destaques" aria-labelledby="t-destaques">
-  <h2 id="t-destaques">Destaques <span class="mao">da casa</span></h2>
-  <div class="dupla">
-    <article class="cartaz">
-      <img src="assets/img/foto-x-tudo-900.webp" srcset="assets/img/foto-x-tudo-520.webp 520w, assets/img/foto-x-tudo-900.webp 900w" sizes="(min-width: 900px) 58vw, 92vw" width="900" height="900" loading="lazy" alt="X-Tudo com queijo derretido, bacon, frango desfiado e hambúrguer">
-      <div class="cartaz-texto">
-        <h3>X-Tudo</h3>
-        <p>Hambúrguer, frango desfiado da casa, ovo, bacon, queijo, presunto, alface e tomate.</p>
-        <div class="cartaz-pe"><strong class="preco">R$ 17,00</strong><button class="btn btn-ouro" type="button" data-add="x-tudo">Pôr na sacola</button></div>
-      </div>
-    </article>
-    <article class="cartaz">
-      <img src="assets/img/foto-x-tudo-picanha-900.webp" srcset="assets/img/foto-x-tudo-picanha-520.webp 520w, assets/img/foto-x-tudo-picanha-900.webp 900w" sizes="(min-width: 900px) 40vw, 92vw" width="900" height="900" loading="lazy" alt="X-Tudo Picanha com bacon em cubos, ovo e frango desfiado">
-      <div class="cartaz-texto">
-        <h3>X-Tudo Picanha</h3>
-        <p>O completo da casa com carne de picanha.</p>
-        <div class="cartaz-pe"><strong class="preco">R$ 24,00</strong><button class="btn btn-ouro" type="button" data-add="x-tudo-picanha">Pôr na sacola</button></div>
-      </div>
-    </article>
-  </div>
-
-  <article class="faixa-box" data-ver>
-    <div class="faixa-texto">
-      <h3>Box Biju</h3>
-      <p class="mao">pra dividir com a galera</p>
-      <p>Oito mini sanduíches variados, batata turbinada com creme de cheddar e bacon e quatro molhos.</p>
-      <div class="cartaz-pe"><strong class="preco">R$ 95,00</strong><button class="btn btn-cafe" type="button" data-add="box-biju">Pôr na sacola</button></div>
-      <a class="elo" href="#cardapio" data-cat="box">Ver as outras box</a>
-    </div>
-    <img src="assets/img/box-biju-980.webp" srcset="assets/img/box-biju-560.webp 560w, assets/img/box-biju-980.webp 980w" sizes="(min-width: 900px) 50vw, 92vw" width="980" height="806" loading="lazy" alt="Box Biju vista de cima: oito mini sanduíches, batata com cheddar e bacon e molhos">
-  </article>
+<section class="desfile" id="destaques" aria-label="Destaques" aria-roledescription="carrossel">
+  <div id="slides"></div>
+  <p class="contador" id="contador"><b>01</b><i><u></u></i><span>05</span></p>
+  <div class="setas"><button type="button" data-passo="-1" aria-label="Lanche anterior"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button><button type="button" data-passo="1" aria-label="Próximo lanche"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button></div>
 </section>
 
-<section class="camadas" aria-labelledby="t-camadas">
-  <div class="caixa camadas-grade">
-    <div class="camadas-texto">
-      <h2 id="t-camadas">X Tudo Duplo, <span class="mao">camada por camada</span></h2>
-      <p>O X-Tudo com duas carnes e frango em dobro. Entre uma camada e outra ainda vão dois ovos e presunto.</p>
-      <div class="cartaz-pe"><strong class="preco">R$ 26,00</strong><button class="btn btn-ouro" type="button" data-add="x-tudo-duplo">Pôr na sacola</button></div>
-    </div>
-    <div class="palco" data-ver>
-      <img src="assets/img/camadas-760.webp" srcset="assets/img/camadas-420.webp 420w, assets/img/camadas-760.webp 760w" sizes="(min-width: 900px) 420px, 54vw" width="760" height="834" loading="lazy" alt="X Tudo Duplo de perto, com as camadas aparecendo">
-      <svg viewBox="0 0 1000 593" aria-hidden="true">
-        <g fill="none" stroke="currentColor" stroke-width="2.500">
-          <path pathLength="1" d="M656 80 L785 60"/><path pathLength="1" d="M602 206 L785 190"/><path pathLength="1" d="M602 313 L785 330"/><path pathLength="1" d="M602 489 L785 510"/>
-          <path pathLength="1" d="M296 253 L215 215"/><path pathLength="1" d="M410 439 L215 395"/><path pathLength="1" d="M350 492 L215 545"/>
-        </g>
-        <g fill="currentColor"><circle cx="656" cy="80" r="7"/><circle cx="602" cy="206" r="7"/><circle cx="602" cy="313" r="7"/><circle cx="602" cy="489" r="7"/><circle cx="296" cy="253" r="7"/><circle cx="410" cy="439" r="7"/><circle cx="350" cy="492" r="7"/></g>
-      </svg>
-      <ul>
-        <li class="d" style="--y:10.100">Pão</li><li class="d" style="--y:32">Bacon</li><li class="d" style="--y:55.600">Carne em dobro</li><li class="d" style="--y:86">Tomate</li>
-        <li class="e" style="--y:36.300">Queijo derretido</li><li class="e" style="--y:66.600">Frango em dobro</li><li class="e" style="--y:91.900">Alface</li>
-      </ul>
-    </div>
+<section class="prova" id="avaliacao" aria-labelledby="t-prova">
+  <img src="assets/img/insta/placa.webp" width="1000" height="1000" loading="lazy" alt="Placa Qualidade Diamante da Brendi com o nome Biju Lanches, 4318 pedidos analisados e nota 4,7">
+  <div class="prova-nota entra"><b>4,7</b><p>de nota média, em 4.318 pedidos analisados.</p></div>
+  <div class="prova-texto entra">
+    <h2 id="t-prova">Qualidade Diamante 2026</h2>
+    <p>A placa é da Brendi, a plataforma onde a loja recebe os pedidos.</p>
   </div>
 </section>
 
 <section class="cardapio" id="cardapio" aria-labelledby="t-cardapio">
-  <div class="caixa">
-    <h2 id="t-cardapio">Cardápio <span class="mao">completo</span></h2>
-    <p class="nota-preco">Os preços são a partir de. Adicionais podem mudar o valor final.</p>
-  </div>
-  <div class="abas-fundo"><div class="caixa abas" id="abas" role="tablist" aria-label="Categorias"></div></div>
-  <div class="caixa" id="painel" role="tabpanel" tabindex="-1"><ul class="itens" id="itens"></ul></div>
-  <noscript><p class="caixa">Ligue o JavaScript para ver o cardápio, ou peça pelo WhatsApp (22) 99935-0199.</p></noscript>
-</section>
-
-<section class="avaliacao" id="avaliacao" aria-labelledby="t-avaliacao">
-  <div class="caixa avaliacao-grade">
-    <img src="assets/img/foto-placa-900.webp" srcset="assets/img/foto-placa-520.webp 520w, assets/img/foto-placa-900.webp 900w" sizes="(min-width: 900px) 40vw, 92vw" width="900" height="900" loading="lazy" alt="Placa Qualidade Diamante da Brendi com o nome Biju Lanches, 4318 pedidos analisados e nota 4,7">
+  <div class="cardapio-topo">
+    <h2 id="t-cardapio">Cardápio</h2>
     <div>
-      <h2 id="t-avaliacao">Qualidade Diamante <span class="mao">em 2026</span></h2>
-      <p>A placa é da Brendi, a plataforma de pedidos da loja, e traz os números do ano.</p>
-      <dl class="numeros">
-        <div><dt>nota média dos clientes</dt><dd>4,7</dd></div>
-        <div><dt>pedidos analisados</dt><dd>4.318</dd></div>
-      </dl>
+      <div class="cats" id="cats" role="group" aria-label="Filtrar por categoria"></div>
+      <label class="busca"><span>Buscar</span><input id="busca" type="search" autocomplete="off" enterkeyhint="search"></label>
     </div>
+  </div>
+  <div id="lista"></div>
+  <p class="nota">Preços a partir de. Adicional muda o valor.</p>
+  <p class="so-leitor" id="achados" role="status"></p>
+  <noscript><p class="nota">Ligue o JavaScript para ver o cardápio, ou peça pelo WhatsApp (22) 99935-0199.</p></noscript>
+</section>
+<div class="espia" id="espia" aria-hidden="true"><img alt="" width="480" height="480"></div>
+
+<section class="combo" id="combo" aria-labelledby="t-combo">
+  <div class="combo-foto" id="combo-foto">
+    <img class="cf" src="assets/img/grande/x-tudo.webp" width="800" height="800" loading="lazy" alt="">
+    <ul id="combo-extras"></ul>
+    <p class="combo-total"><span id="combo-nome"></span><b id="combo-total"></b></p>
+  </div>
+  <div class="combo-lado">
+    <h2 id="t-combo">Monte seu combo</h2>
+    <ol class="passos" id="passos"></ol>
+    <h3 id="combo-pergunta" tabindex="-1"></h3>
+    <div class="linhas" id="linhas-lanche" role="group" aria-label="Linha do lanche"></div>
+    <div class="opcoes" id="opcoes" role="radiogroup" aria-labelledby="combo-pergunta"></div>
+    <div class="combo-acoes"><button class="bt" type="button" id="combo-ir"></button><button class="link" type="button" id="combo-volta">Voltar</button></div>
+    <p class="nota">Soma dos preços do cardápio. A loja também tem trio pronto <a href="#cardapio" data-cat="trios">a partir de R$ 24</a>.</p>
   </div>
 </section>
 
-<section class="onde" id="onde" aria-labelledby="t-onde">
-  <div class="caixa onde-grade">
-    <div class="onde-texto">
-      <h2 id="t-onde">Bateu <span class="mao">a fome?</span></h2>
-      <ul class="dados">
-        <li><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Rua Lourival de Mendes Ramos, 60<br>Casimiro de Abreu - RJ</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Terça a domingo<br>A partir das 18:30</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><a data-zap href="https://wa.me/5522999350199">(22) 99935-0199</a></li>
-      </ul>
-      <div class="hero-acoes">
-        <a class="btn btn-ouro" data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Pedir no WhatsApp</a>
-        <a class="btn btn-linha" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Biju+Lanches%2C+Rua+Lourival+de+Mendes+Ramos+60%2C+Casimiro+de+Abreu+-+RJ">Abrir no Google Maps</a>
-      </div>
-    </div>
-  </div>
+<section class="mural" aria-labelledby="t-mural">
+  <h2 id="t-mural"><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/">@biju_lanches</a></h2>
+  <img class="m1" src="assets/img/insta/egg-x-bacon-duplo.webp" width="972" height="972" loading="lazy" alt="Egg X Bacon Duplo">
+  <img class="m2" src="assets/img/insta/box-turbinada.webp" width="894" height="894" loading="lazy" alt="Box Turbinada, batata com cheddar e bacon">
+  <img class="m3" src="assets/img/insta/brioche-fit.webp" width="1000" height="1000" loading="lazy" alt="Arte da loja para o Brioche Fit">
+  <img class="m4" src="assets/img/insta/x-tudo.webp" width="1000" height="1000" loading="lazy" alt="X-Tudo">
+  <img class="m5" src="assets/img/insta/box-biju.webp" width="1000" height="1000" loading="lazy" alt="Box Biju vista de cima">
 </section>
 </main>
 
-<footer class="rodape">
-  <div class="caixa rodape-grade">
-    <img src="assets/img/logo-320.webp" width="120" height="120" loading="lazy" alt="Biju Lanches Hamburgueria">
-    <address>Rua Lourival de Mendes Ramos, 60<br>Casimiro de Abreu - RJ<br>Terça a domingo, a partir das 18:30</address>
-    <ul>
-      <li><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/"><svg class="ic" aria-hidden="true"><use href="#i-insta"/></svg>@biju_lanches</a></li>
-      <li><a data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>(22) 99935-0199</a></li>
-    </ul>
-    <p class="credito">Site feito por <a href="https://oliveirabrennobjj-beep.github.io/Meu-site/">BN Digital</a></p>
+<footer class="rodape" id="contato">
+  <div class="rodape-dados">
+    <address><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Rua Lourival de Mendes Ramos, 60<br>Casimiro de Abreu - RJ<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Biju+Lanches%2C+Rua+Lourival+de+Mendes+Ramos+60%2C+Casimiro+de+Abreu+-+RJ">Abrir no mapa</a></span></address>
+    <p><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Terça a domingo<br>a partir das 18:30<br>Segunda não abre</span></p>
+    <p class="rodape-links"><a data-zap href="https://wa.me/5522999350199">(22) 99935-0199</a><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/">@biju_lanches</a></p>
   </div>
+  <p class="gigante" aria-hidden="true">Biju Lanches</p>
+  <p class="credito">Site feito por <a href="https://oliveirabrennobjj-beep.github.io/Meu-site/">BN Digital</a></p>
 </footer>
 
-<a class="flutua" data-zap href="https://wa.me/5522999350199" aria-label="Chamar a Biju Lanches no WhatsApp"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></a>
-<button class="barra" type="button" data-abrir-sacola hidden><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span data-barra-texto></span><strong data-barra-total></strong></button>
+<a class="zap" data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>WhatsApp</a>
+<button class="barra" type="button" data-abrir-sacola hidden><span data-barra-texto></span><strong data-barra-total></strong></button>
 <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
 
+<dialog class="menu" id="menu" aria-label="Menu">
+  <button type="button" class="link" id="fecha-menu">fechar</button>
+  <nav><a href="#inicio">início</a><a href="#destaques">destaques</a><a href="#cardapio">cardápio</a><a href="#combo">monte seu combo</a><a href="#contato">contato</a></nav>
+</dialog>
+
 <dialog class="sacola" id="sacola" aria-labelledby="t-sacola">
-  <form method="dialog" class="sacola-topo"><h2 id="t-sacola">Sua sacola</h2><button class="redondo" aria-label="Fechar sacola"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></form>
+  <form method="dialog" class="sacola-topo"><h2 id="t-sacola">Sua sacola</h2><button class="quad" aria-label="Fechar sacola"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></form>
   <div class="sacola-corpo">
-    <div class="vazia" id="vazia"><p>Sua sacola está vazia.</p><button class="btn btn-ouro" type="button" id="ir-cardapio">Escolher no cardápio</button></div>
+    <div class="vazia" id="vazia"><p>Sua sacola está vazia.</p><button class="bt" type="button" id="ir-cardapio">Escolher no cardápio</button></div>
     <ul id="linhas"></ul>
     <div class="campos" id="campos">
       <label>Seu nome<input id="c-nome" autocomplete="name" maxlength="60"></label>
@@ -202,7 +158,7 @@
   </div>
   <div class="sacola-pe" id="sacola-pe">
     <p><span>Total</span><strong id="total"></strong></p>
-    <a class="btn btn-ouro" id="enviar" href="#"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a>
+    <a class="bt" id="enviar" href="#"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a>
     <small>A loja confirma adicionais e entrega na conversa.</small>
   </div>
 </dialog>
