@@ -1,0 +1,84 @@
+/* Tudo que é da loja fica aqui. Mudou preço, nome ou número? Mude só neste arquivo. */
+window.SITE = {
+  nome: "Biju Lanches",
+  // true = botões de WhatsApp mostram um aviso em vez de abrir a conversa (bom para demonstração)
+  previa: false,
+  whatsapp: "5522999350199",
+  mensagem: "Olá, Biju Lanches! Vim pelo site e quero fazer um pedido.",
+  // f = arquivo em assets/img/itens/ (sem .webp) | d = descrição | esgotado: true tira o botão e avisa
+  cardapio: [
+    { id: "burguer", nome: "Burguer", itens: [
+      { f: "x-tudo", n: "X-Tudo", p: 17, d: "Hambúrguer, frango desfiado da casa, ovo, bacon, queijo, presunto, alface e tomate.", selo: "O favorito" },
+      { f: "x-tudo-duplo", n: "X Tudo Duplo", p: 26, d: "Dois hambúrgueres, frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
+      { f: "egg-x-bacon-duplo", n: "Egg X Bacon Duplo", p: 24, d: "Dois hambúrgueres, dois ovos, bacon em dobro, queijo, presunto, alface e tomate." },
+      { f: "egg-x-burguer-duplo", n: "Egg X Burguer Duplo", p: 22, d: "Duas carnes, dois ovos, presunto e queijo em dobro, alface e tomate." },
+      { f: "egg-x-bacon", n: "Egg X Bacon", p: 15, d: "Hambúrguer, ovo, bacon, queijo, presunto, alface e tomate." },
+      { f: "x-bacon", n: "X-Bacon", p: 14, d: "Hambúrguer, bacon, queijo, presunto, alface e tomate." },
+      { f: "egg-x-burguer", n: "Egg X Burguer", p: 14, d: "Hambúrguer, ovo, queijo, presunto, alface e tomate." },
+      { f: "egg-cheddar-burguer", n: "Egg Cheddar Burguer", p: 14, d: "Pão com gergelim, hambúrguer, ovo, salada e creme de cheddar da casa." },
+      { f: "x-burguer", n: "X-Burguer", p: 14, d: "Hambúrguer, queijo, presunto, alface e tomate." },
+      { f: "egg-burguer", n: "Egg Burguer", p: 12, d: "Hambúrguer, ovo, alface e tomate." },
+      { f: "hamburguer", n: "Hambúrguer", p: 8, d: "Carne bovina grelhada, alface e tomate." }
+    ] },
+    { id: "picanha", nome: "X Picanha", itens: [
+      { f: "x-tudo-picanha", n: "X-Tudo Picanha", p: 24, d: "Carne de picanha, frango desfiado, ovo, presunto, queijo, bacon, alface e tomate." },
+      { f: "duplo-picanha", n: "Duplo Picanha", p: 32, d: "Pão brioche, duas carnes de picanha, quatro fatias de cheddar e bacon fatiado." },
+      { f: "piscininha-de-cheddar-duplo-picanha", n: "Piscininha de Cheddar Duplo Picanha", p: 40, d: "Pão brioche, duas carnes de picanha, quatro fatias de cheddar, batata frita, bacon em cubos e cheddar no fundo." },
+      { f: "picanha-duplo-cheddar-frango", n: "Picanha Duplo Cheddar Frango", p: 27, d: "Carne de picanha, ovo, cheddar derretido, creme de cheddar, bacon, frango desfiado, alface e tomate." },
+      { f: "picanha-cheddar-bacon", n: "Picanha Cheddar Bacon", p: 24, d: "Carne de picanha, duas fatias de cheddar, creme de cheddar da casa, bacon e salada." },
+      { f: "egg-x-bacon-picanha", n: "Egg X Bacon Picanha", p: 22, d: "Carne de picanha, ovo, bacon, queijo, presunto, alface e tomate." },
+      { f: "egg-x-burguer-picanha", n: "Egg X Burguer Picanha", p: 20, d: "Carne de picanha, ovo, presunto, queijo, alface e tomate." },
+      { f: "x-bacon-picanha", n: "X-Bacon Picanha", p: 18, d: "Carne de picanha, bacon, queijo, presunto, alface e tomate." },
+      { f: "egg-cheddar-burguer-picanha", n: "Egg Cheddar Burguer Picanha", p: 18, d: "Carne de picanha, ovo, salada e creme de cheddar da casa." },
+      { f: "x-burguer-picanha", n: "X-Burguer Picanha", p: 17, d: "Carne de picanha, queijo, presunto, alface e tomate." },
+      { f: "egg-burguer-picanha", n: "Egg Burguer Picanha", p: 16, d: "Carne de picanha, ovo na chapa, alface e tomate." },
+      { f: "hamburguer-picanha", n: "Hambúrguer Picanha", p: 12, d: "Carne de picanha grelhada, alface e tomate." }
+    ] },
+    { id: "frango", nome: "X Frango", itens: [
+      { f: "x-tudo-de-frango", n: "X-Tudo de Frango", p: 18, d: "Frango desfiado, bacon, ovo, presunto, queijo, alface e tomate." },
+      { f: "x-tudo-duplo-de-frango", n: "X Tudo Duplo de Frango", p: 26, d: "Frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
+      { f: "egg-x-burguer-duplo-de-frango", n: "Egg X Burguer Duplo de Frango", p: 22, d: "Duas porções de frango desfiado, dois ovos, presunto e queijo em dobro, alface e tomate." },
+      { f: "egg-cheddar-frango", n: "Egg Cheddar Burguer", p: 22, d: "" },
+      { f: "galis-cheddar-burguer", n: "Galis Cheddar Burguer", p: 18, d: "Creme de cheddar da casa, frango desfiado, muçarela e salada." },
+      { f: "x-frango-bacon", n: "X-Frango Bacon", p: 17, d: "Frango desfiado, bacon, presunto, queijo, alface e tomate." },
+      { f: "egg-x-frango", n: "Egg X Frango", p: 16, d: "Frango desfiado, ovo, presunto, queijo, alface e tomate." },
+      { f: "x-frango", n: "X-Frango", p: 15, d: "Frango desfiado, presunto, queijo, alface e tomate." },
+      { f: "egg-frango", n: "Egg Frango", p: 13, d: "Frango desfiado, ovo, alface e tomate." },
+      { f: "galisburguer", n: "Galisburguer", p: 13, d: "Frango desfiado, alface e tomate." }
+    ] },
+    { id: "artesanais", nome: "Artesanais", itens: [
+      { f: "piscina-de-cheddar", n: "Piscina de Cheddar", p: 30, d: "Pão brioche, carne artesanal e duas fatias de cheddar, servido sobre creme de cheddar com batata turbinada." },
+      { f: "brioche-fit", n: "Brioche Fit", p: 22, d: "Pão brioche, blend bovino, mussarela, salada e molho da casa. Também na versão com frango." },
+      { f: "misto-quente", n: "Misto Quente", p: 10, d: "Pão de forma na chapa com o dobro de presunto e muçarela." }
+    ] },
+    { id: "trios", nome: "Trios", itens: [
+      { f: "trio-tradicional", n: "Trio Tradicional", p: 24, d: "X-Tudo, batata frita e um Guara Crac." },
+      { f: "trio-duplo", n: "Trio Duplo", p: 27, d: "X-Tudo Duplo, batata frita e um Guara Crac." },
+      { f: "trio-turbinado-1", n: "Trio Turbinado 1.0", p: 32, d: "X-Tudo, batata com creme de cheddar e bacon e um Guara Crac." },
+      { f: "trio-turbinado-2", n: "Trio Turbinado 2.0", p: 36, d: "X-Tudo, batata com creme de cheddar e bacon e uma Coca-Cola lata." }
+    ] },
+    { id: "box", nome: "Box", itens: [
+      { f: "box-biju", n: "Box Biju", p: 95, d: "Oito mini sanduíches variados, batata turbinada com cheddar e bacon e quatro molhos." },
+      { f: "box-galera", n: "Box Galera", p: 100, d: "Dois X-Tudo, dois Egg X Bacon e uma porção de batata turbinada." },
+      { f: "box-casal", n: "Box Casal", p: 60, d: "Dois mini X-Tudo, dois mini Picanha Cheddar Bacon, batata turbinada e quatro molhos." },
+      { f: "box-explosao", n: "Box Explosão", p: 55, d: "Dois X-Tudo no tamanho tradicional, batata turbinada, maionese caseira e ketchup." },
+      { f: "box-turbinada", n: "Box Turbinada", p: 55, d: "Caixa de batata com cheddar e bacon." }
+    ] },
+    { id: "porcoes", nome: "Porções", itens: [
+      { f: "batata-turbinada-g", n: "Batata Turbinada G", p: 28, d: "Com creme de cheddar da casa e bacon." },
+      { f: "batata-g-mussarela", n: "Batata G + Mussarela", p: 20, d: "Porção grande coberta com mussarela." },
+      { f: "batata-turbinada-p", n: "Batata Turbinada P", p: 16, d: "Com creme de cheddar da casa e bacon." },
+      { f: "batata-comum-g", n: "Batata Comum G", p: 16, d: "Porção grande de batata frita." },
+      { f: "batata-comum-p", n: "Batata Comum P", p: 10, d: "Porção pequena de batata frita." }
+    ] },
+    { id: "bebidas", nome: "Bebidas", itens: [
+      { f: "guara-crac", n: "Guara Crac", p: 2.5, d: "" },
+      { f: "guaravita", n: "Guaravita", p: 2.5, d: "" },
+      { f: "coca-cola-lata", n: "Coca-Cola Lata", p: 8, d: "" },
+      { f: "coca-cola-lata-zero", n: "Coca-Cola Lata Zero", p: 8, d: "" },
+      { f: "coca-cola-zero-600ml", n: "Coca-Cola Zero 600ml", p: 10, d: "" },
+      { f: "flexa-guarana-2-litros", n: "Flexa Guaraná 2 litros", p: 10, d: "" },
+      { f: "coca-cola-2-litros", n: "Coca-Cola 2 litros", p: 15, d: "" }
+    ] }
+  ]
+};
