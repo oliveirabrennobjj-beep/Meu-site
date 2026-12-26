@@ -10,6 +10,7 @@
 #   Prospecção (bn-digital/prospeccao/index.html) → https://oliveirabrennobjj-beep.github.io/Meu-site/prospeccao/
 #   Portfólio (portfolio)        → https://oliveirabrennobjj-beep.github.io/Meu-site/portfolio/
 #   Barbearia Vértice (index.html + assets da raiz) → https://oliveirabrennobjj-beep.github.io/Meu-site/barbearia-vertice/
+#   Biju Lanches (biju-lanches)  → https://oliveirabrennobjj-beep.github.io/Meu-site/biju-lanches/
 #   Demais sites do portfólio: mesma pasta no endereço (ex.: /padaria/, /demos/orvel-abysse/, /your-peel/)
 #   Prévia do painel (automacao/painel/previa + img/demo) → https://oliveirabrennobjj-beep.github.io/Meu-site/previa/
 # Requer, uma vez: Settings → Pages → Build and deployment → Source: "GitHub Actions".
@@ -41,6 +42,7 @@ on:
       - "x-coco-lanches/**"
       - "brasa-77/**"
       - "hotel-patropi/**"
+      - "biju-lanches/**"
       - "demos/**"
       - "your-peel/dist/**"
       - "index.html"
@@ -101,7 +103,7 @@ jobs:
           mkdir -p _site/prospeccao
           cp bn-digital/prospeccao/index.html _site/prospeccao/
           # Portfólio e os sites que ele mostra
-          for p in portfolio padaria hortifruti hamburgueria-modelo bela-cafeteria otica-ximenes maison-valere x-coco-lanches brasa-77 hotel-patropi demos; do
+          for p in portfolio padaria hortifruti hamburgueria-modelo bela-cafeteria otica-ximenes maison-valere x-coco-lanches brasa-77 hotel-patropi demos biju-lanches; do
             mkdir -p "_site/$p"
             cp -r "$p/." "_site/$p/"
           done
