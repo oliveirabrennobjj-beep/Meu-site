@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biju Lanches | Hamburgueria em Casimiro de Abreu - RJ</title>
-<meta name="description" content="Hambúrguer, picanha, frango, trios e box na Biju Lanches, em Casimiro de Abreu - RJ. Veja o cardápio completo e peça pelo WhatsApp. Terça a domingo, a partir das 18:30.">
+<meta name="description" content="Hambúrguer, picanha, frango, box, porções, nhoque e bebidas na Biju Lanches, em Casimiro de Abreu - RJ. Veja o cardápio completo e peça pelo WhatsApp. Terça a domingo, a partir das 18:30.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f0d0b">
 <link rel="canonical" href="https://oliveirabrennobjj-beep.github.io/Meu-site/biju-lanches/">
@@ -39,7 +39,9 @@
 </svg>
 
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="carga" id="carga" aria-hidden="true"><i></i><i></i><img src="assets/img/logo-320.webp" width="320" height="320" alt=""></div>
+<div class="carga" id="carga" aria-hidden="true"><i></i><i></i><img src="assets/img/logo-320.webp" width="320" height="320" alt="">
+  <div class="fechada-texto" id="fechada" hidden><h2 id="t-fechada">Estamos fechados</h2><p data-abre-quando></p><p>Funcionamos de terça a domingo.</p><button type="button" id="ver-cardapio">Só olhar o cardápio</button></div>
+</div>
 
 <header class="topo">
   <a class="nome" href="#inicio">Biju Lanches</a>
@@ -142,6 +144,7 @@
 
 <a class="zap" data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>WhatsApp</a>
 <button class="barra" type="button" data-abrir-sacola hidden><span data-barra-texto></span><strong data-barra-total></strong></button>
+<p class="faixa-fechada"><strong>Estamos fechados.</strong> <span data-abre-quando></span></p>
 <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
 
 <dialog class="menu" id="menu" aria-label="Menu">
@@ -154,26 +157,30 @@
   <div class="sacola-corpo">
     <div class="vazia" id="vazia"><p>Sua sacola está vazia.</p><button class="bt" type="button" id="ir-cardapio">Escolher no cardápio</button></div>
     <ul id="linhas"></ul>
+    <section class="junto" id="junto" aria-labelledby="t-junto" hidden><h3 id="t-junto">Quer levar junto?</h3><ul></ul></section>
     <button class="apagar" type="button" id="apagar">Apagar tudo</button>
     <div class="campos" id="campos">
       <label>Seu nome<input id="c-nome" autocomplete="name" maxlength="60"></label>
-      <fieldset class="modo"><legend class="so-leitor">Como quer receber</legend><label><input type="radio" name="modo" value="entrega" checked><span>Entregar</span></label><label><input type="radio" name="modo" value="retirar"><span>Buscar na loja</span></label></fieldset>
+      <p class="quando"><strong>Entrega</strong> de terça a domingo, a partir das 18:30.</p>
       <div class="endereco" id="endereco">
         <div class="auto"><label>Rua<input id="c-rua" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-rua" autocomplete="off" maxlength="90" placeholder="Digite e escolha na lista"></label><ul id="l-rua" role="listbox" aria-label="Ruas" hidden></ul></div>
         <div class="auto"><label>Bairro<input id="c-bairro" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-bairro" autocomplete="off" maxlength="60"></label><ul id="l-bairro" role="listbox" aria-label="Bairros" hidden></ul></div>
         <label>Número<input id="c-num" autocomplete="off" maxlength="12" placeholder="Ex.: 50 ou s/n"></label>
         <label>Referência, se quiser<input id="c-ref" autocomplete="off" maxlength="100" placeholder="Ex.: casa azul, perto da praça"></label>
       </div>
-      <p class="loja" id="loja" hidden>Rua Lourival de Mendes Ramos, 60, Casimiro de Abreu.</p>
+      <fieldset class="pagar" id="pagar"><legend>Como vai pagar? Você paga na hora da entrega.</legend>
+        <label><input type="radio" name="pag" value="Pix"><span>Pix</span></label><label><input type="radio" name="pag" value="Dinheiro"><span>Dinheiro</span></label><label><input type="radio" name="pag" value="Cartão de débito"><span>Cartão de débito</span></label><label><input type="radio" name="pag" value="Cartão de crédito"><span>Cartão de crédito</span></label>
+      </fieldset>
+      <label id="troco" hidden>Troco para quanto?<input id="c-troco" autocomplete="off" maxlength="30" placeholder="Ex.: 100. Deixe vazio se não precisa"></label>
       <label>Observação<textarea id="c-obs" rows="2" maxlength="300" aria-describedby="dica-obs"></textarea></label>
-      <p id="dica-obs">Exemplo: sem tomate, ponto da carne, troco.</p>
+      <p id="dica-obs">Exemplo: sem tomate, ponto da carne.</p>
     </div>
   </div>
   <div class="sacola-pe" id="sacola-pe">
     <p><span>Total</span><strong id="total"></strong></p>
     <p class="falta" id="falta" role="alert" hidden></p>
     <button class="bt" type="button" id="fechar">Fechar pedido</button>
-    <small id="taxa"></small>
+    <small>Sem a taxa de entrega. A loja confirma o valor na conversa.</small>
   </div>
   <div class="recibo" id="recibo" hidden>
     <div class="maquina" id="maquina">

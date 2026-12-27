@@ -22,13 +22,17 @@ window.SITE = {
     { id: "carne", n: "Carne de hambúrguer", p: 3 },
     { id: "carne-picanha", n: "Carne de picanha", p: 7 },
     { id: "linguica", n: "Linguiça", p: 5 },
-    { id: "salsicha", n: "Salsicha", p: 3 }
+    { id: "salsicha", n: "Salsicha", p: 3 },
+    { id: "onion", n: "Onion rings (4 un.)", p: 5 }
   ],
   // categorias e itens que a loja vende sem adicional
-  semAdicional: ["porcoes", "bebidas", "box-galera", "box-turbinada", "piscininha-de-cheddar-duplo-picanha"],
+  semAdicional: ["porcoes", "bebidas", "nhoque", "box-galera", "box-turbinada", "piscininha-de-cheddar-duplo-picanha"],
+  // sugestões dentro da sacola: some a bebida se já tem bebida, some a porção se já tem porção
+  levaJunto: ["coca-cola-lata", "guaravita", "batata-comum-p", "onion-rings"],
   // f = arquivo em assets/img/itens/ (sem .webp) | d = descrição | esgotado: true tira o botão e avisa
-  // dias: 0 = domingo ... 6 = sábado. fecha: null enquanto a loja não confirmar (o site diz "aberto" de 18:30 à meia-noite)
-  horario: { dias: [0, 2, 3, 4, 5, 6], abre: "18:30", fecha: null },
+  // dias: 0 = domingo ... 6 = sábado. fecha: null enquanto a loja não confirmar (o site diz "aberto" de 18:30 à meia-noite).
+  // Pode passar da meia-noite: fecha: "01:00". folgas: dias em que não vai abrir, ex.: ["2027-01-01"]
+  horario: { dias: [0, 2, 3, 4, 5, 6], abre: "18:30", fecha: null, folgas: [] },
   // capa: 3 linhas da manchete por lanche
   capa: [
     { f: "x-tudo-picanha", linhas: ["Picanha", "frango", "e bacon"] },
@@ -86,7 +90,9 @@ window.SITE = {
     { id: "artesanais", foto: true, nome: "Artesanais", itens: [
       { f: "piscina-de-cheddar", n: "Piscina de Cheddar", p: 30, d: "Pão brioche, carne artesanal e duas fatias de cheddar, servido sobre creme de cheddar com batata turbinada." },
       { f: "brioche-fit", n: "Brioche Fit", p: 22, d: "Pão brioche, blend bovino, mussarela, salada e molho da casa. Também na versão com frango." },
-      { f: "misto-quente", n: "Misto Quente", p: 10, d: "Pão de forma na chapa com o dobro de presunto e muçarela." }
+      { f: "misto-quente", n: "Misto Quente", p: 10, d: "Pão de forma na chapa com o dobro de presunto e muçarela." },
+      { f: "crispy-chicken", n: "Crispy Chicken", p: 35, esgotado: true, d: "Pão brioche, hambúrguer artesanal de frango crocante, cheddar, muçarela empanada, alface e maionese de cheddar. Também com hambúrguer bovino." },
+      { f: "brioche-supreme", n: "Brioche Supreme", p: 35, esgotado: true, d: "Pão brioche, hambúrguer bovino artesanal, muçarela empanada, bacon, anéis de cebola e maionese de bacon da casa." }
     ] },
     { id: "trios", foto: true, nome: "Trios", itens: [
       { f: "trio-tradicional", n: "Trio Tradicional", p: 24, d: "X-Tudo, batata frita e um Guara Crac." },
@@ -101,12 +107,25 @@ window.SITE = {
       { f: "box-explosao", n: "Box Explosão", p: 55, d: "Dois X-Tudo no tamanho tradicional, batata turbinada, maionese caseira e ketchup." },
       { f: "box-turbinada", n: "Box Turbinada", p: 55, d: "Caixa de batata com cheddar e bacon." }
     ] },
+    { id: "dogs", foto: true, nome: "Cachorro-quente", itens: [
+      { f: "cachorro-quente", n: "Cachorro Quente", p: 7, esgotado: true, d: "Salsicha, milho, ervilha, ovo de codorna, bacon, batata palha, maionese e ketchup." },
+      { f: "cachorro-quente-mussarela", n: "Cachorro Quente com Mussarela", p: 9, esgotado: true, d: "Salsicha, milho, ervilha, ovo de codorna, bacon e batata palha, coberto com muçarela derretida." },
+      { f: "cachorro-quente-linguica", n: "Cachorro Quente Linguiça", p: 10, esgotado: true, d: "Linguiça, milho, ervilha, ovo de codorna, bacon, batata palha, maionese e ketchup." },
+      { f: "dog-frango-cheddar", n: "Dog Frango Cheddar", p: 14, esgotado: true, d: "Frango desfiado, milho, muçarela, creme de cheddar da casa, bacon, batata palha, molho verde e ovo de codorna." }
+    ] },
+    { id: "nhoque", foto: true, nome: "Nhoque", itens: [
+      { f: "nhoque-4-queijos-bacon", n: "Nhoque 4 Queijos com Bacon", p: 30, esgotado: true, d: "500 g. Massa de aipim, molho branco caseiro, provolone, parmesão, mussarela, gorgonzola e bacon crocante." },
+      { f: "nhoque-4-queijos", n: "Nhoque 4 Queijos", p: 30, esgotado: true, d: "500 g. Massa de aipim, molho branco caseiro, provolone, parmesão, mussarela e gorgonzola." },
+      { f: "nhoque-carne-seca-requeijao", n: "Nhoque Carne Seca com Requeijão", p: 30, esgotado: true, d: "500 g. Massa de aipim, carne seca ao molho pomodoro, requeijão crioulo, mussarela e azeite." },
+      { f: "nhoque-costela-requeijao", n: "Nhoque Costela com Requeijão", p: 30, esgotado: true, d: "500 g. Massa de aipim, molho pomodoro, costela desfiada, requeijão crioulo, mussarela e azeite." }
+    ] },
     { id: "porcoes", foto: true, nome: "Porções", itens: [
       { f: "batata-turbinada-g", n: "Batata Turbinada G", p: 28, d: "Com creme de cheddar da casa e bacon." },
       { f: "batata-g-mussarela", n: "Batata G + Mussarela", p: 20, d: "Porção grande coberta com mussarela." },
       { f: "batata-turbinada-p", n: "Batata Turbinada P", p: 16, d: "Com creme de cheddar da casa e bacon." },
       { f: "batata-comum-g", n: "Batata Comum G", p: 16, d: "Porção grande de batata frita." },
-      { f: "batata-comum-p", n: "Batata Comum P", p: 10, d: "Porção pequena de batata frita." }
+      { f: "batata-comum-p", n: "Batata Comum P", p: 10, d: "Porção pequena de batata frita." },
+      { f: "onion-rings", n: "Onion Rings", p: 12, d: "Porção com 10 unidades." }
     ] },
     { id: "bebidas", nome: "Bebidas", itens: [
       { f: "guara-crac", n: "Guara Crac", p: 2.5, d: "" },
@@ -115,7 +134,9 @@ window.SITE = {
       { f: "coca-cola-lata-zero", n: "Coca-Cola Lata Zero", p: 8, d: "" },
       { f: "coca-cola-zero-600ml", n: "Coca-Cola Zero 600ml", p: 10, d: "" },
       { f: "flexa-guarana-2-litros", n: "Flexa Guaraná 2 litros", p: 10, d: "" },
-      { f: "coca-cola-2-litros", n: "Coca-Cola 2 litros", p: 15, d: "" }
+      { f: "coca-cola-2-litros", n: "Coca-Cola 2 litros", p: 15, d: "" },
+      { f: "coca-cola-zero-2-litros", n: "Coca-Cola Zero 2 litros", p: 15, d: "" },
+      { f: "coca-cola-600ml", n: "Coca-Cola 600ml", p: 10, esgotado: true, d: "" }
     ] }
   ]
 };

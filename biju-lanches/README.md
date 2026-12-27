@@ -8,7 +8,10 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 ## Onde mudar
 - **Preço, nome, descrição, item esgotado, WhatsApp:** `assets/js/config.js`. Para esgotar um item, acrescente `esgotado: true`.
 - **Lanches da capa e do carrossel, cor de fundo e frases:** `capa` e `destaques`, no mesmo arquivo.
-- **Horário do aviso aberto/fechado:** `horario`, no mesmo arquivo. Sem hora de fechar confirmada, o site mostra "aberto" das 18:30 à meia-noite.
+- **Horário do aviso aberto/fechado:** `horario`, no mesmo arquivo. Sem hora de fechar confirmada, o site mostra "aberto" das 18:30 à meia-noite. Folga ou feriado: ponha a data em `folgas`.
+- **Loja fechada:** a entrada para em "Estamos fechados" e nenhum botão de pedido funciona. Para mostrar o site a qualquer hora, use `?loja=aberta` no fim do link (ou `?loja=fechada` para ver o aviso).
+- **Entrega e pagamento:** só entrega. O cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
+- **Sugestões na sacola:** `levaJunto`.
 - **Endereço e textos de horário:** `index.html`.
 - **Cores e fontes:** topo de `assets/css/styles.css`.
 - **Foto de item:** `assets/img/itens/<nome>.webp` (480 x 480). Para lanche, também `assets/img/grande/<nome>.webp` (800 x 800), usada no combo.
@@ -21,13 +24,13 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 ## Pendências com a loja
 - [ ] Confirmar se o (22) 99935-0199 recebe pedidos: um post fixado chama o número de "suporte".
 - [ ] Horário de fechamento.
-- [ ] Conferir com o dono a lista de adicionais e valores (veio do Brendi; "Onion Rings" estava em falta e ficou fora).
+- [ ] Conferir com o dono a lista de adicionais e valores (veio do Brendi; "Onion Rings" voltou em 27/12/2026).
 - [ ] Preço de combo: hoje o "Monte seu combo" só soma os preços do cardápio.
 - [ ] Taxa de entrega: o Brendi mostra R$ 4 até 6 km, Tabicun R$ 6 ou R$ 8, Ipuca R$ 15, Professor Souza e Córrego da Luz R$ 20. O site ainda não soma; confirmar antes.
 - [ ] Descrição do Egg Cheddar Burguer da linha X Frango (no Brendi o texto fala em carne, a foto mostra frango).
 - [ ] Logo oficial em alta, sem o gorro de Natal (a loja usa três versões).
 
-Itens esgotados em 26/12/2026 ficaram fora: Crispy Chicken, Brioche Supreme, Nhoques, Onion Rings e cachorros-quentes.
+Em 27/12/2026 estavam esgotados no Brendi e aparecem como "Esgotado": nhoques, cachorros-quentes, Crispy Chicken, Brioche Supreme e Coca-Cola 600ml. Voltou? Apague `esgotado: true` do item.
 
 ## De onde vieram as fotos
-Instagram @biju_lanches (mural, parte da capa e do carrossel, placa Diamante, logo) e cardápio da loja no Brendi (57 itens).
+Instagram @biju_lanches (mural, parte da capa e do carrossel, placa Diamante, logo) e cardápio da loja no Brendi (70 itens).

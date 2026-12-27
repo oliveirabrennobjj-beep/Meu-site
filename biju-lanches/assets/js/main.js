@@ -13,29 +13,53 @@
   };
   var zap = function (t) { return "https://wa.me/" + S.whatsapp + "?text=" + encodeURIComponent(t); };
 
-  /* abertura: a logo aparece e a tela abre ao meio, uma vez por visita */
+  /* aberto ou fechado, no horário de Brasília. Para mostrar o site: ?loja=aberta ou ?loja=fechada no fim do link */
+  var NOMES = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"], forcar = (location.search.match(/[?&]loja=(aberta|fechada)/) || [])[1];
+  function loja() {
+    var p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var h = S.horario, hora = p.hour + ":" + p.minute, dia = function (n) { return new Date(Date.UTC(+p.year, p.month - 1, +p.day + n)); };
+    var abre = function (n) { var d = dia(n); return h.dias.indexOf(d.getUTCDay()) >= 0 && h.folgas.indexOf(d.toISOString().slice(0, 10)) < 0; };
+    var vira = h.fecha && h.fecha <= h.abre; /* fecha depois da meia-noite */
+    var aberta = (abre(0) && hora >= h.abre && (!h.fecha || vira || hora < h.fecha)) || (vira && abre(-1) && hora < h.fecha);
+    if (forcar) aberta = forcar === "aberta";
+    var n = abre(0) && hora < h.abre ? 0 : 1; while (!abre(n) && n < 60) n++;
+    var d = dia(n).getUTCDay();
+    return { aberta: aberta, curto: n > 1 ? NOMES[d] : n ? "amanhã" : "hoje", quando: n > 6 ? "dia " + dia(n).toISOString().slice(5, 10).split("-").reverse().join("/") : n > 1 ? NOMES[d] + (d % 6 ? "-feira" : "") : n ? "amanhã" : "hoje" };
+  }
+  var L = loja();
+  function status() {
+    var antes = L.aberta; L = loja();
+    if (antes && !L.aberta && $("#sacola").open) L.aberta = true; /* não corta quem já está fechando o pedido */
+    var e = $("#status"); e.className = "status " + (L.aberta ? "sim" : "nao");
+    e.innerHTML = (L.aberta ? "aberto" : "fechado") + "<span>" + (L.aberta ? "desde " + S.horario.abre : "abre " + L.curto + ", " + S.horario.abre) + "</span>";
+    document.body.classList.toggle("loja-fechada", !L.aberta);
+    $$("[data-abre-quando]").forEach(function (x) { x.textContent = "Abrimos " + L.quando + ", a partir das " + S.horario.abre + "."; });
+    if (L.aberta && !antes && $("#carga.fechada")) $("#ver-cardapio").click();
+  }
+  status(); setInterval(status, 30000);
+  /* fechada: dá para olhar o cardápio, mas nenhum botão de pedido funciona */
+  document.addEventListener("click", function (e) {
+    if (L.aberta || !e.target.closest('[data-add], [data-menos], [data-abrir-sacola], #combo-ir, #fechar, #enviar, a[href*="wa.me"]')) return;
+    if (e.target.closest("#combo-ir") && K.etapa < 2) return; /* montar pode, pôr na sacola não */
+    e.preventDefault(); e.stopPropagation(); avisar("Estamos fechados. Abrimos " + L.quando + ", a partir das " + S.horario.abre + ".");
+  }, true);
+
+  /* abertura: a logo aparece e a tela abre ao meio, uma vez por visita. Com a loja fechada, a tela para no aviso */
   (function () {
-    var c = $("#carga"), l = c.querySelector("img"), visto, foi; try { visto = sessionStorage.getItem("biju-carga"); sessionStorage.setItem("biju-carga", "1"); } catch (e) {}
-    if (calmo || visto) { c.remove(); document.documentElement.classList.add("pronto"); return; }
-    function vai() {
-      if (foi) return; foi = true; c.classList.add("logo");
-      setTimeout(function () { c.classList.add("abre"); document.documentElement.classList.add("pronto"); setTimeout(function () { c.remove(); }, 700); }, 950);
+    var c = $("#carga"), l = c.querySelector("img"), raiz = document.documentElement, visto, foi;
+    function abrir() { c.classList.add("abre"); raiz.classList.add("pronto"); setTimeout(function () { c.remove(); }, calmo ? 0 : 700); }
+    if (!L.aberta) {
+      c.classList.add("logo", "fechada"); raiz.classList.add("travada"); c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-labelledby", "t-fechada"); c.removeAttribute("aria-hidden");
+      $("#fechada").hidden = false; c.tabIndex = -1; c.focus({ preventScroll: true });
+      $("#ver-cardapio").addEventListener("click", function () { raiz.classList.remove("travada"); abrir(); });
+      c.addEventListener("keydown", function (e) { if (e.key === "Tab") { e.preventDefault(); $("#ver-cardapio").focus(); } if (e.key === "Escape") $("#ver-cardapio").click(); });
+      return;
     }
+    try { visto = sessionStorage.getItem("biju-carga"); sessionStorage.setItem("biju-carga", "1"); } catch (e) {}
+    if (calmo || visto) { c.remove(); raiz.classList.add("pronto"); return; }
+    function vai() { if (foi) return; foi = true; c.classList.add("logo"); setTimeout(abrir, 950); }
     if (l.complete) vai(); else { l.onload = l.onerror = vai; setTimeout(vai, 900); }
   })();
-
-  /* aberto ou fechado, no horário de Brasília */
-  function status() {
-    var p = {}; new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-    var dia = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), hora = p.hour + ":" + p.minute, h = S.horario, hoje = h.dias.indexOf(dia) >= 0;
-    var aberto = hoje && hora >= h.abre && (!h.fecha || hora < h.fecha), prox = dia;
-    if (!aberto && !(hoje && hora < h.abre)) do { prox = (prox + 1) % 7; } while (h.dias.indexOf(prox) < 0);
-    var nomes = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-    var quando = prox === dia ? "hoje" : prox === (dia + 1) % 7 ? "amanhã" : nomes[prox];
-    var e = $("#status"); e.className = "status " + (aberto ? "sim" : "nao");
-    e.innerHTML = (aberto ? "aberto" : "fechado") + "<span>" + (aberto ? "desde " + h.abre : "abre " + quando + ", " + h.abre) + "</span>";
-  }
-  status(); setInterval(status, 60000);
 
   /* links de WhatsApp */
   $$("[data-zap]").forEach(function (a) { a.href = zap(S.mensagem); a.target = "_blank"; a.rel = "noopener"; });
@@ -93,10 +117,11 @@
 
   /* sacola: cada linha tem lanche (f), quantidade (q) e adicionais (a). Fica guardada no celular por S.guardarMinutos */
   var esc = function (t) { return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  var CHAVE = "biju-pedido", CAMPOS = ["nome", "rua", "bairro", "num", "ref", "obs"], pedido = [], aberta = 0, serie = 0, voltou = 0;
+  var CHAVE = "biju-pedido", CAMPOS = ["nome", "rua", "bairro", "num", "ref", "troco", "obs"], pedido = [], aberta = 0, serie = 0, voltou = 0;
   var adic = {}; S.adicionais.forEach(function (a) { adic[a.id] = a; });
   var campo = function (n) { return $("#c-" + n); }, val = function (n) { return campo(n).value.trim(); };
-  var modo = function () { return $("[name=modo]:checked").value; };
+  var pag = function () { var r = $("[name=pag]:checked"); return r ? r.value : ""; };
+  var comoPaga = function () { var t = val("troco"); return pag() + (pag() === "Dinheiro" && t ? ", troco para " + (/^\d+([.,]\d+)?$/.test(t) ? "R$ " + t : t) : ""); };
   function nova(f, q, a) { return { k: ++serie, f: f, q: q, a: a || {} }; }
   function aceita(f) { return S.adicionais.length && S.semAdicional.indexOf(f) < 0 && !semNaCategoria(f); }
   function semNaCategoria(f) { return S.cardapio.some(function (c) { return S.semAdicional.indexOf(c.id) >= 0 && c.itens.indexOf(porId[f]) >= 0; }); }
@@ -108,7 +133,7 @@
   var linhaDe = function (k) { return pedido.filter(function (l) { return l.k === +k; })[0]; };
 
   function guardar() {
-    var d = {}; CAMPOS.forEach(function (n) { d[n] = campo(n).value; }); d.modo = modo();
+    var d = {}; CAMPOS.forEach(function (n) { d[n] = campo(n).value; }); d.pag = pag();
     try {
       if (!pedido.length && !CAMPOS.some(function (n) { return d[n]; })) localStorage.removeItem(CHAVE);
       else localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), l: pedido.map(function (l) { return { f: l.f, q: l.q, a: l.a }; }), d: d }));
@@ -125,7 +150,7 @@
         pedido.push(nova(x.f, Math.min(99, x.q | 0), a));
       });
       CAMPOS.forEach(function (n) { campo(n).value = g.d[n] || ""; });
-      if (g.d.modo === "retirar") $("[name=modo][value=retirar]").checked = true;
+      $$("[name=pag]").forEach(function (r) { r.checked = r.value === g.d.pag; });
       voltou = qtd();
     } catch (e) {}
   })();
@@ -167,34 +192,42 @@
       return '<li><img src="assets/img/itens/' + l.f + '.webp" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + (n ? (l.q > 1 ? "cada um com " : "com ") + listaAdic(l) : i.cat) + "</small><span>" + brl(preco(l)) + '</span></div><span class="controle"><button type="button" class="quad" data-lin="' + l.k + '" data-d="-1" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + l.q + '</b><button type="button" class="quad mais" data-lin="' + l.k + '" data-d="1" aria-label="Mais um ' + i.n + '">' + ic("plus") + "</button></span>" +
         (aceita(l.f) ? '<button type="button" class="abre-adic" data-abre="' + l.k + '" aria-expanded="' + ab + '" aria-controls="adic-' + l.k + '">' + (ab ? "Pronto" : n ? "Mudar adicionais" : "Pôr adicionais") + "</button>" + (ab ? painel(l) : "") : "") + "</li>";
     }).join("");
-    corpo.scrollTop = rola; link();
+    junto(); corpo.scrollTop = rola; link();
+  }
+  function junto() { /* trio já vem com batata e bebida; box já vem com batata */
+    var tem = {}; pedido.forEach(function (l) { S.cardapio.forEach(function (c) { if (c.itens.indexOf(porId[l.f]) >= 0) tem[c.id] = 1; }); });
+    if (tem.trios) tem.porcoes = tem.bebidas = 1; if (tem.box) tem.porcoes = 1;
+    var op = S.levaJunto.filter(function (f) { return porId[f] && !porId[f].esgotado && !S.cardapio.some(function (c) { return tem[c.id] && c.itens.indexOf(porId[f]) >= 0; }); });
+    $("#junto").hidden = !pedido.length || !op.length;
+    $("#junto ul").innerHTML = op.map(function (f) { var i = porId[f]; return '<li><button type="button" data-add="' + f + '"><img src="assets/img/itens/' + f + '.webp" width="96" height="96" alt=""><span>' + i.n + "</span><b>" + curto(i.p) + '</b><span class="so-leitor">Pôr na sacola</span></button></li>'; }).join("");
   }
   function endereco() { return [val("rua") + (val("num") ? ", " + val("num") : ""), val("bairro")].filter(Boolean).join(" - "); }
   function link() {
-    var t = ["Olá, Biju Lanches! Quero fazer este pedido:", ""], casa = modo() === "entrega";
+    var t = ["Olá, Biju Lanches! Quero fazer este pedido:", ""];
     pedido.forEach(function (l) {
       t.push(l.q + "x " + porId[l.f].n + (l.f === "egg-cheddar-frango" ? " (frango)" : "") + " - " + brl(preco(l)));
       if (nAdic(l)) t.push("   " + (l.q > 1 ? "cada um com: " : "com: ") + listaAdic(l));
     });
-    t.push("", "*Total: " + brl(soma()) + "*" + (casa ? " (sem a taxa de entrega)" : ""));
+    t.push("", "*Total: " + brl(soma()) + "* (sem a taxa de entrega)");
     if (val("nome")) t.push("", "Nome: " + val("nome"));
-    if (!casa) t.push("Vou buscar na loja");
-    else { if (endereco()) t.push("Entregar em: " + endereco()); if (val("ref")) t.push("Referência: " + val("ref")); }
+    if (endereco()) t.push("Entregar em: " + endereco());
+    if (val("ref")) t.push("Referência: " + val("ref"));
+    if (pag()) t.push("Pago na entrega: " + comoPaga());
     if (val("obs")) t.push("Observação: " + val("obs"));
-    $("#endereco").hidden = !casa; $("#loja").hidden = casa;
-    $("#taxa").textContent = casa ? "Sem a taxa de entrega. A loja confirma o valor na conversa." : "Você busca na loja. Combine a retirada na conversa.";
+    $("#troco").hidden = pag() !== "Dinheiro";
     var a = $("#enviar"); a.href = zap(t.join("\n")); a.target = "_blank"; a.rel = "noopener";
   }
   function confere() { /* devolve true quando dá para fechar */
     var nomes = { nome: "seu nome", rua: "a rua", bairro: "o bairro", num: "o número" };
-    var falta = Object.keys(nomes).filter(function (n) { var f = (n === "nome" || modo() === "entrega") && !val(n); campo(n).setAttribute("aria-invalid", f); return f; });
+    var falta = Object.keys(nomes).filter(function (n) { var f = !val(n); campo(n).setAttribute("aria-invalid", f); return f; });
+    $("#pagar").classList.toggle("ruim", !pag()); if (!pag()) { nomes.pag = "como vai pagar"; falta.push("pag"); }
     var f = $("#falta"); f.hidden = !falta.length;
     if (!falta.length) return true;
     f.textContent = "Falta " + falta.map(function (n) { return nomes[n]; }).join(", ").replace(/, ([^,]*)$/, " e $1") + ".";
-    campo(falta[0]).focus(); return false;
+    (falta[0] === "pag" ? $("[name=pag]") : campo(falta[0])).focus(); return false;
   }
 
-  /* rua e bairro: 1.071 ruas do município em ruas.js, carregadas só quando a sacola abre. Aceita "indaiacu", "indaiassu"... */
+  /* rua e bairro: ruas do município em ruas.js, carregadas só quando a sacola abre. Aceita "indaiacu", "indaiassu"... */
   var som = function (t) { return limpo(t).replace(/manuel/g, "manoel").replace(/ph/g, "f").replace(/g(?=[ei])/g, "j").replace(/m/g, "n").replace(/ss|[cz]/g, "s").replace(/y/g, "i").replace(/w/g, "v").replace(/h/g, "").replace(/(.)\1/g, "$1"); };
   var TIPOS = /^(r|rua|av|avenida|tv|trav|travessa|estrada|est|rod|rodovia|al|alameda|pc|praca|de|da|do|das|dos|as)\.?$/;
   var palavras = function (t) { return limpo(t).replace(/[^a-z0-9]+/g, " ").trim().replace(/\b0+(?=\d)/g, "").split(" "); };
@@ -255,7 +288,7 @@
       var it = c.itens.filter(function (i) { return !b || limpo(i.n + " " + i.d + " " + c.nome).indexOf(b) >= 0; });
       n += it.length; if (!it.length) return "";
       return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" loading="lazy" alt="">' : "") + "</div><ul>" + it.map(function (i) {
-        return '<li class="linha"><img src="assets/img/itens/' + i.f + '.webp" width="480" height="480" loading="lazy" alt=""><div class="linha-texto"><h4>' + i.n + "</h4>" + (i.d ? "<p>" + i.d + "</p>" : "") + '</div><div class="linha-compra"><b class="linha-preco">' + curto(i.p) + "</b>" + (i.esgotado ? "<em>acabou</em>" : controle(i)) + "</div></li>";
+        return '<li class="linha' + (i.esgotado ? " fora" : "") + '"><img src="assets/img/itens/' + i.f + '.webp" width="480" height="480" loading="lazy" alt=""><div class="linha-texto"><h4>' + i.n + "</h4>" + (i.d ? "<p>" + i.d + "</p>" : "") + '</div><div class="linha-compra"><b class="linha-preco">' + curto(i.p) + "</b>" + (i.esgotado ? "<em>Esgotado</em>" : controle(i)) + "</div></li>";
       }).join("") + "</ul></div>";
     }).join("") || '<p class="nada">Nada com esse nome. Tente "bacon", "frango" ou "batata".</p>';
     $("#achados").textContent = b ? n + " itens encontrados" : "";
@@ -313,13 +346,13 @@
     $("#r-outro").textContent = enviou ? "Novo pedido" : "Imprimir de novo";
   }
   function nota() {
-    var v = function (n) { return esc(val(n)); }, d = new Date(), casa = modo() === "entrega", l = function (a, b) { return "<p class=\"par\"><span>" + a + "</span><span>" + b + "</span></p>"; };
+    var v = function (n) { return esc(val(n)); }, d = new Date(), l = function (a, b) { return "<p class=\"par\"><span>" + a + "</span><span>" + b + "</span></p>"; };
     var barras = "", k; for (k = 0; k < 55; k++) barras += '<rect x="' + k * 4 + '" width="' + [1.3, 2.6, 1.3, 3.2, 0, 2][(k * 13 + d.getMinutes() + k * k % 7) % 6] + '" height="34"/>';
-    var dados = "<p>Nome: " + v("nome") + "</p>" + (casa ? "<p>Entrega: " + esc(endereco()) + "</p>" + (v("ref") ? "<p>Ref.: " + v("ref") + "</p>" : "") : "<p>Buscar na loja</p>") + (v("obs") ? "<p>Obs.: " + v("obs") + "</p>" : "");
+    var dados = "<p>Nome: " + v("nome") + "</p>" + "<p>Entrega: " + esc(endereco()) + "</p>" + (v("ref") ? "<p>Ref.: " + v("ref") + "</p>" : "") + "<p>Paga na entrega: " + esc(comoPaga()) + "</p>" + (v("obs") ? "<p>Obs.: " + v("obs") + "</p>" : "");
     $("#papel-corpo").innerHTML = "<h3>" + S.nome + "</h3><p class=\"meio\">Rua Lourival de Mendes Ramos, 60</p><hr>" +
       l(d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + dados + "<hr>" +
       pedido.map(function (x) { return l(x.q + " " + porId[x.f].n, preco(x).toFixed(2).replace(".", ",")) + (nAdic(x) ? '<p class="extra">+ ' + listaAdic(x) + (x.q > 1 ? " (em cada)" : "") + "</p>" : ""); }).join("") + "<hr>" +
-      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + "</span></p>" + (casa ? "<p>Sem a taxa de entrega</p>" : "") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
+      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + "</span></p>" + "<p>Sem a taxa de entrega</p>" + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
   }
   function imprimir() {
     enviou = false; nota(); $("#visor-total").textContent = brl(soma());
@@ -388,7 +421,7 @@
     else if (t === dlg) dlg.close();
   });
   $("#ir-cardapio").addEventListener("click", function () { dlg.close(); $("#cardapio").scrollIntoView(); });
-  $("#campos").addEventListener("input", function (e) { if (e.target.value) e.target.removeAttribute("aria-invalid"); $("#falta").hidden = true; guardar(); link(); });
+  $("#campos").addEventListener("input", function (e) { if (e.target.value) e.target.removeAttribute("aria-invalid"); $("#falta").hidden = true; if (e.target.name === "pag") $("#pagar").classList.remove("ruim"); guardar(); link(); });
 
   /* entrada curta ao rolar */
   if ("IntersectionObserver" in window && !calmo) {
