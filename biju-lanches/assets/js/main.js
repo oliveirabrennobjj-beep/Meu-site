@@ -195,20 +195,23 @@
   }
 
   /* rua e bairro: 1.071 ruas do município em ruas.js, carregadas só quando a sacola abre. Aceita "indaiacu", "indaiassu"... */
-  var som = function (t) { return limpo(t).replace(/ss|[cz]/g, "s").replace(/y/g, "i").replace(/w/g, "v").replace(/h/g, "").replace(/(.)\1/g, "$1"); };
-  var TIPOS = /^(r|rua|av|avenida|tv|trav|travessa|estrada|est|rod|rodovia|al|alameda|pc|praca)\.?$/;
+  var som = function (t) { return limpo(t).replace(/manuel/g, "manoel").replace(/ph/g, "f").replace(/g(?=[ei])/g, "j").replace(/m/g, "n").replace(/ss|[cz]/g, "s").replace(/y/g, "i").replace(/w/g, "v").replace(/h/g, "").replace(/(.)\1/g, "$1"); };
+  var TIPOS = /^(r|rua|av|avenida|tv|trav|travessa|estrada|est|rod|rodovia|al|alameda|pc|praca|de|da|do|das|dos|as)\.?$/;
+  var palavras = function (t) { return limpo(t).replace(/[^a-z0-9]+/g, " ").trim().replace(/\b0+(?=\d)/g, "").split(" "); };
+  var semTipo = function (t) { var p = palavras(t), q = p.filter(function (x) { return !TIPOS.test(x); }); return q.length ? q : p; };
   function sugerir(inp, ul, itens, escolheu) {
-    var base = itens.map(function (x) { return { n: x[0], sub: x[1] || "", b: som(x[0] + " " + (x[1] || "")), nb: som(x[0]) }; }), achados = [], ativo = -1;
+    var base = itens.map(function (x) { return { n: x[0], sub: x[1] || "", b: som(palavras(x[0] + " " + (x[1] || "") + " " + (x[2] || "")).join(" ")), nb: " " + som(palavras(x[0]).join(" ")) + " ", c: semTipo(x[0]).join(" ") }; }), achados = [], ativo = -1;
     function render() {
       ul.innerHTML = achados.map(function (r, k) { return '<li role="option" id="' + ul.id + "-" + k + '" aria-selected="' + (k === ativo) + '" data-k="' + k + '"><span>' + esc(r.n) + "</span>" + (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + "</li>"; }).join("");
       ul.hidden = !achados.length; inp.setAttribute("aria-expanded", !!achados.length);
       if (ativo >= 0) { inp.setAttribute("aria-activedescendant", ul.id + "-" + ativo); ul.children[ativo].scrollIntoView({ block: "nearest" }); } else inp.removeAttribute("aria-activedescendant");
     }
     function buscar() {
-      var t = limpo(inp.value.trim()).split(/\s+/), w = t.filter(function (x) { return !TIPOS.test(x); }), eraVazia = ul.hidden; ativo = -1;
-      if (!w.length) w = t; w = w.map(som).filter(Boolean);
-      achados = inp.value.trim().length < 2 || !w.length ? [] : base.filter(function (r) { return w.every(function (x) { return r.b.indexOf(x) >= 0; }); })
-        .sort(function (a, b) { var i = a.nb.indexOf(w[0]), j = b.nb.indexOf(w[0]); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || a.n.length - b.n.length; }).slice(0, 30);
+      var t = semTipo(inp.value), igual = t.join(" "), w = t.map(som).filter(Boolean), eraVazia = ul.hidden; ativo = -1;
+      /* nome igual primeiro ("Rua A", "Rua 16"), depois palavra inteira, começo de palavra e o resto */
+      var nota = function (r) { return r.c === igual ? 0 : !w.length ? 9 : r.nb.indexOf(" " + w[0] + " ") >= 0 ? 1 : r.nb.indexOf(" " + w[0]) >= 0 ? 2 : 3; };
+      achados = inp.value.trim().length < 2 ? [] : base.filter(function (r) { return r.c === igual || (w.length && w.every(function (x) { return r.b.indexOf(x) >= 0; })); })
+        .sort(function (a, b) { return nota(a) - nota(b) || a.nb.indexOf(w[0]) - b.nb.indexOf(w[0]) || a.n.length - b.n.length; }).slice(0, 30);
       render(); if (eraVazia && achados.length) inp.closest(".auto").scrollIntoView({ block: "start" });
     }
     function fim() { achados = []; ativo = -1; render(); }
