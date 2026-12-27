@@ -85,6 +85,13 @@
   }, { passive: true });
   desfile.addEventListener("keydown", function (e) { var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); passar(slide + n); } });
 
+  /* letreiro com preços do cardápio */
+  (function () {
+    var t = S.cardapio.map(function (c) { return c.itens.filter(function (i) { return !i.esgotado; }).slice(0, 3); }).reduce(function (a, b) { return a.concat(b); }, [])
+      .map(function (i) { return "<span>" + i.n + " <b>" + curto(i.p) + "</b></span>"; }).join("");
+    $("#letreiro").innerHTML = t + t;
+  })();
+
   /* sacola */
   var sacola = {};
   try { var g = JSON.parse(localStorage.getItem("biju-sacola")) || {}; Object.keys(g).forEach(function (k) { if (porId[k] && !porId[k].esgotado && g[k] > 0) sacola[k] = Math.min(99, g[k] | 0); }); } catch (e) {}
@@ -141,7 +148,7 @@
       if (!b && filtro !== "tudo" && c.id !== filtro) return "";
       var it = c.itens.filter(function (i) { return !b || limpo(i.n + " " + i.d + " " + c.nome).indexOf(b) >= 0; });
       n += it.length; if (!it.length) return "";
-      return '<div class="grupo"><h3>' + c.nome + "</h3><ul>" + it.map(function (i) {
+      return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" loading="lazy" alt="">' : "") + "</div><ul>" + it.map(function (i) {
         return '<li class="linha"><button type="button" class="linha-nome" data-ver="' + i.f + '" aria-label="' + i.n + ', ver foto">' + i.n + '</button><span class="pontos"></span><b class="linha-preco">' + curto(i.p) + "</b>" + (i.esgotado ? "<em>acabou</em>" : controle(i)) + (i.d ? "<p>" + i.d + "</p>" : "") + "</li>";
       }).join("") + "</ul></div>";
     }).join("") || '<p class="nada">Nada com esse nome. Tente "bacon", "frango" ou "batata".</p>';
@@ -195,6 +202,68 @@
     K.e.forEach(function (f) { if (f) mudar(f, 1); });
     K.e = ["x-tudo", "", ""]; K.linha = "burguer"; K.etapa = 0; combo(); pintar(); dlg.showModal();
   });
+
+  /* recibo: a maquininha imprime o pedido, o papel rasga ao puxar ou ao enviar */
+  var papel = $("#papel"), recibo = $("#recibo"), fase = "", enviou = false, imprime = null, puxa = null, pos = { x: 0, y: 0, r: 0 };
+  var RASGA = 74, SEGURA = .24, SOLTO = { x: 0, y: 30, r: -2.2 };
+  var motor = (function () { /* linha por linha, com respiros desiguais */
+    var n = 21, w = [], i, t = 0, q = [{ transform: "translateY(-100%)", offset: 0 }], s;
+    for (i = 0; i < n; i++) w.push(1 + (i * 7 % 5) * .13 + (i === 4 || i === 11 || i === 16 ? .9 : 0));
+    s = w.reduce(function (a, b) { return a + b; }, 0);
+    w.forEach(function (v, k) {
+      var y = "translateY(" + ((k + 1) / n - 1) * 100 + "%)";
+      q.push({ transform: y, offset: (t + Math.min(.62, v * .6)) / s }); t += v; q.push({ transform: y, offset: k === n - 1 ? 1 : t / s });
+    });
+    return q;
+  })();
+  var esc = function (t) { return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function por(p, solto) { pos = p; papel.style.transition = solto && !calmo ? "transform .5s cubic-bezier(.3,1.5,.5,1)" : "none"; papel.style.transform = "translate(" + p.x + "px," + p.y + "px) rotate(" + p.r + "deg)"; }
+  function mudaFase(f) {
+    fase = f; recibo.dataset.fase = f;
+    $("#visor-fase").textContent = { imprimindo: "Imprimindo", pronto: "Puxe para rasgar", rasgado: enviou ? "Bom apetite" : "Agora é só enviar" }[f];
+    $("#r-outro").textContent = enviou ? "Novo pedido" : "Imprimir de novo";
+  }
+  function nota() {
+    var v = function (s) { return esc($(s).value.trim()); }, d = new Date(), l = function (a, b) { return "<p class=\"par\"><span>" + a + "</span><span>" + b + "</span></p>"; };
+    var barras = "", k; for (k = 0; k < 55; k++) barras += '<rect x="' + k * 4 + '" width="' + [1.3, 2.6, 1.3, 3.2, 0, 2][(k * 13 + d.getMinutes() + k * k % 7) % 6] + '" height="34"/>';
+    var dados = (v("#c-nome") ? "<p>Nome: " + v("#c-nome") + "</p>" : "") + (v("#c-end") ? "<p>Entrega: " + v("#c-end") + "</p>" : "") + (v("#c-obs") ? "<p>Obs.: " + v("#c-obs") + "</p>" : "");
+    $("#papel-corpo").innerHTML = "<h3>" + S.nome + "</h3><p class=\"meio\">Rua Lourival de Mendes Ramos, 60</p><hr>" +
+      l(d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + dados + "<hr>" +
+      ids().map(function (f) { var i = porId[f]; return l(sacola[f] + " " + i.n, (i.p * sacola[f]).toFixed(2).replace(".", ",")); }).join("") + "<hr>" +
+      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + '</span></p><svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
+  }
+  function imprimir() {
+    enviou = false; nota(); $("#visor-total").textContent = brl(soma());
+    if (imprime) imprime.cancel(); por({ x: 0, y: 0, r: 0 }); recibo.scrollTop = 0;
+    if (calmo || !papel.animate) return mudaFase("pronto");
+    mudaFase("imprimindo");
+    imprime = papel.animate(motor, { duration: 2300, easing: "linear", fill: "backwards", delay: 200 });
+    imprime.onfinish = function () { imprime = null; mudaFase("pronto"); };
+  }
+  function rasgar() { if (imprime) { imprime.cancel(); imprime = null; } mudaFase("rasgado"); if (navigator.vibrate) navigator.vibrate([8, 14, 12]); }
+  function tela(r) { recibo.hidden = !r; dlg.classList.toggle("no-recibo", r); $("#t-sacola").textContent = r ? "Seu pedido" : "Sua sacola"; }
+  $("#fechar").addEventListener("click", function () { link(); tela(true); imprimir(); $("#enviar").focus({ preventScroll: true }); });
+  $("#enviar").addEventListener("click", function () { enviou = true; if (fase !== "rasgado") { rasgar(); por(SOLTO, true); } else mudaFase("rasgado"); });
+  $("#r-mudar").addEventListener("click", function () { tela(false); });
+  $("#r-outro").addEventListener("click", function () {
+    if (!enviou) return imprimir();
+    sacola = {}; try { localStorage.removeItem("biju-sacola"); } catch (e) {}
+    $("#c-obs").value = ""; pintar(); dlg.close();
+  });
+  $("#sacola").addEventListener("close", function () { if (imprime) { imprime.cancel(); imprime = null; } tela(false); });
+  papel.addEventListener("pointerdown", function (e) {
+    if ((fase !== "pronto" && fase !== "rasgado") || puxa || (e.pointerType === "mouse" && e.button)) return;
+    papel.setPointerCapture(e.pointerId);
+    puxa = { id: e.pointerId, x: e.clientX, y: e.clientY, bx: pos.x, by: pos.y, livre: fase === "rasgado" };
+  });
+  papel.addEventListener("pointermove", function (e) {
+    if (!puxa || puxa.id !== e.pointerId) return;
+    var dx = e.clientX - puxa.x, dy = e.clientY - puxa.y;
+    if (!puxa.livre && dy > RASGA) { puxa.livre = true; rasgar(); }
+    if (puxa.livre) por({ x: puxa.bx + dx, y: puxa.by + dy, r: Math.max(-9, Math.min(9, dx * .035)) });
+    else por({ x: dx * .03, y: dy < 0 ? dy * .06 : dy * SEGURA, r: Math.max(-2.4, Math.min(2.4, -dx * .014 * Math.max(0, Math.min(1, dy / RASGA)))) });
+  });
+  ["pointerup", "pointercancel"].forEach(function (t) { papel.addEventListener(t, function (e) { if (!puxa || puxa.id !== e.pointerId) return; por(puxa.livre ? SOLTO : { x: 0, y: 0, r: 0 }, true); puxa = null; }); });
 
   /* cliques */
   var dlg = $("#sacola"), menu = $("#menu");

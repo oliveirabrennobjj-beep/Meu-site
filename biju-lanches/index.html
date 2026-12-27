@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biju Lanches | Hamburgueria em Casimiro de Abreu - RJ</title>
 <meta name="description" content="Hambúrguer, picanha, frango, trios e box na Biju Lanches, em Casimiro de Abreu - RJ. Veja o cardápio completo e peça pelo WhatsApp. Terça a domingo, a partir das 18:30.">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f0d0b">
 <link rel="canonical" href="https://oliveirabrennobjj-beep.github.io/Meu-site/biju-lanches/">
 <meta property="og:type" content="website">
@@ -74,6 +75,8 @@
   <div class="setas"><button type="button" data-passo="-1" aria-label="Lanche anterior"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button><button type="button" data-passo="1" aria-label="Próximo lanche"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button></div>
 </section>
 
+<div class="letreiro" aria-hidden="true"><p id="letreiro"></p></div>
+
 <section class="prova" id="avaliacao" aria-labelledby="t-prova">
   <img src="assets/img/insta/placa.webp" width="1000" height="1000" loading="lazy" alt="Placa Qualidade Diamante da Brendi com o nome Biju Lanches, 4318 pedidos analisados e nota 4,7">
   <div class="prova-nota entra"><b>4,7</b><p>de nota média, em 4.318 pedidos analisados.</p></div>
@@ -116,17 +119,20 @@
 </section>
 
 <section class="mural" aria-labelledby="t-mural">
-  <h2 id="t-mural"><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/">@biju_lanches</a></h2>
   <img class="m1" src="assets/img/insta/egg-x-bacon-duplo.webp" width="972" height="972" loading="lazy" alt="Egg X Bacon Duplo">
   <img class="m2" src="assets/img/insta/box-turbinada.webp" width="894" height="894" loading="lazy" alt="Box Turbinada, batata com cheddar e bacon">
-  <img class="m3" src="assets/img/insta/brioche-fit.webp" width="1000" height="1000" loading="lazy" alt="Arte da loja para o Brioche Fit">
-  <img class="m4" src="assets/img/insta/x-tudo.webp" width="1000" height="1000" loading="lazy" alt="X-Tudo">
-  <img class="m5" src="assets/img/insta/box-biju.webp" width="1000" height="1000" loading="lazy" alt="Box Biju vista de cima">
+  <img class="m3" src="assets/img/insta/box-galera.webp" width="720" height="720" loading="lazy" alt="Box Galera aberta, com quatro sanduíches e batata turbinada">
+  <img class="m4" src="assets/img/insta/brioche-fit.webp" width="1000" height="1000" loading="lazy" alt="Arte da loja para o Brioche Fit">
+  <img class="m5" src="assets/img/insta/x-tudo.webp" width="1000" height="1000" loading="lazy" alt="X-Tudo">
+  <a class="mural-insta" target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/"><h2 id="t-mural">@biju_lanches</h2><span>Ver no Instagram</span></a>
+  <img class="m6" src="assets/img/insta/piscina-de-cheddar.webp" width="720" height="720" loading="lazy" alt="Piscina de Cheddar">
+  <img class="m7" src="assets/img/insta/box-biju.webp" width="1000" height="1000" loading="lazy" alt="Box Biju vista de cima">
 </section>
 </main>
 
 <footer class="rodape" id="contato">
   <div class="rodape-dados">
+    <img class="rodape-logo" src="assets/img/logo-320.webp" width="320" height="320" loading="lazy" alt="Logo da Biju Lanches Hamburgueria">
     <address><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Rua Lourival de Mendes Ramos, 60<br>Casimiro de Abreu - RJ<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Biju+Lanches%2C+Rua+Lourival+de+Mendes+Ramos+60%2C+Casimiro+de+Abreu+-+RJ">Abrir no mapa</a></span></address>
     <p><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Terça a domingo<br>a partir das 18:30<br>Segunda não abre</span></p>
     <p class="rodape-links"><a data-zap href="https://wa.me/5522999350199">(22) 99935-0199</a><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/">@biju_lanches</a></p>
@@ -158,8 +164,17 @@
   </div>
   <div class="sacola-pe" id="sacola-pe">
     <p><span>Total</span><strong id="total"></strong></p>
-    <a class="bt" id="enviar" href="#"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a>
+    <button class="bt" type="button" id="fechar">Fechar pedido</button>
     <small>A loja confirma adicionais e entrega na conversa.</small>
+  </div>
+  <div class="recibo" id="recibo" hidden>
+    <div class="maquina" id="maquina">
+      <div class="visor"><p>Total<b id="visor-total"></b></p><p role="status"><span id="visor-fase"></span><i aria-hidden="true"></i></p></div>
+      <div class="teclas"><button type="button" id="r-mudar">Mudar pedido</button><button type="button" id="r-outro">Imprimir de novo</button></div>
+      <a class="tecla-envia" id="enviar" href="#"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Enviar no WhatsApp</a>
+      <div class="fenda" aria-hidden="true"></div>
+    </div>
+    <div class="saida"><div class="papel" id="papel"><div class="papel-sombra"><div class="papel-corpo" id="papel-corpo"></div></div></div></div>
   </div>
 </dialog>
 
