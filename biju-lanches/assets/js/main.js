@@ -149,30 +149,14 @@
       var it = c.itens.filter(function (i) { return !b || limpo(i.n + " " + i.d + " " + c.nome).indexOf(b) >= 0; });
       n += it.length; if (!it.length) return "";
       return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" loading="lazy" alt="">' : "") + "</div><ul>" + it.map(function (i) {
-        return '<li class="linha"><button type="button" class="linha-nome" data-ver="' + i.f + '" aria-label="' + i.n + ', ver foto">' + i.n + '</button><span class="pontos"></span><b class="linha-preco">' + curto(i.p) + "</b>" + (i.esgotado ? "<em>acabou</em>" : controle(i)) + (i.d ? "<p>" + i.d + "</p>" : "") + "</li>";
+        return '<li class="linha"><img src="assets/img/itens/' + i.f + '.webp" width="480" height="480" loading="lazy" alt=""><div class="linha-texto"><h4>' + i.n + "</h4>" + (i.d ? "<p>" + i.d + "</p>" : "") + '</div><div class="linha-compra"><b class="linha-preco">' + curto(i.p) + "</b>" + (i.esgotado ? "<em>acabou</em>" : controle(i)) + "</div></li>";
       }).join("") + "</ul></div>";
     }).join("") || '<p class="nada">Nada com esse nome. Tente "bacon", "frango" ou "batata".</p>';
     $("#achados").textContent = b ? n + " itens encontrados" : "";
-    esconder();
   }
   $("#busca").addEventListener("input", listar);
 
-  /* foto que aparece perto do nome */
-  var espia = $("#espia"), foto = espia.querySelector("img"), aceso = null;
-  function mostrar(b, x, y) {
-    if (aceso !== b) { if (aceso) aceso.closest(".linha").classList.remove("acesa"); aceso = b; b.closest(".linha").classList.add("acesa"); foto.src = "assets/img/itens/" + b.dataset.ver + ".webp"; }
-    var l = espia.offsetWidth, a = espia.offsetHeight;
-    espia.style.transform = "translate(" + Math.max(8, Math.min(innerWidth - l - 8, x)) + "px," + Math.max(64, Math.min(innerHeight - a - 8, y)) + "px)";
-    espia.classList.add("on");
-  }
-  function esconder() { if (aceso) aceso.closest(".linha").classList.remove("acesa"); aceso = null; espia.classList.remove("on"); }
-  $("#lista").addEventListener("pointermove", function (e) {
-    if (e.pointerType !== "mouse") return;
-    var l = e.target.closest(".linha"); if (l && !e.target.closest(".controle")) mostrar(l.querySelector("[data-ver]"), Math.max(e.clientX, l.querySelector("[data-ver]").getBoundingClientRect().right) + 28, e.clientY - espia.offsetHeight / 2); else esconder();
-  });
-  $("#lista").addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") esconder(); });
-  var rolou = scrollY;
-  addEventListener("scroll", function () { if (aceso && Math.abs(scrollY - rolou) > 60) esconder(); $(".zap").classList.toggle("on", scrollY > innerHeight * .6); }, { passive: true });
+  addEventListener("scroll", function () { $(".zap").classList.toggle("on", scrollY > innerHeight * .6); }, { passive: true });
 
   /* combo em três passos */
   var E = [{ t: "Escolha o lanche", n: "lanche" }, { t: "Vai batata?", n: "porção" }, { t: "E para beber?", n: "bebida" }];
@@ -278,10 +262,6 @@
         var alvo = raiz.querySelector((add ? "[data-add=" : "[data-menos=") + '"' + id + '"]') || raiz.querySelector('[data-add="' + id + '"]') || (naSacola && dlg.querySelector(".quad"));
         if (alvo) alvo.focus({ preventScroll: true });
       }
-    } else if ((b = t.closest("[data-ver]"))) {
-      if (aceso === b && espia.classList.contains("on") && !matchMedia("(hover: hover)").matches) return esconder();
-      var r = b.getBoundingClientRect(); rolou = scrollY;
-      mostrar(b, innerWidth - espia.offsetWidth - 20, r.top - espia.offsetHeight - 10 < 64 ? r.bottom + 44 : r.top - espia.offsetHeight - 10);
     } else if ((b = t.closest("[data-capa]"))) capa(+b.dataset.capa);
     else if ((b = t.closest("[data-passo]"))) passar(slide + +b.dataset.passo);
     else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); }
@@ -291,7 +271,6 @@
     else if (t.closest("#abre-menu")) menu.showModal();
     else if (t.closest("#fecha-menu") || t.closest("#menu a")) menu.close();
     else if (t === dlg) dlg.close();
-    else if (aceso) esconder();
   });
   $("#ir-cardapio").addEventListener("click", function () { dlg.close(); $("#cardapio").scrollIntoView(); });
   ["#c-nome", "#c-end", "#c-obs"].forEach(function (s) { $(s).addEventListener("input", link); });
