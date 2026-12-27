@@ -7,45 +7,67 @@ window.SITE = {
   mensagem: "Olá, Biju Lanches! Vim pelo site e quero fazer um pedido.",
   // por quantos minutos o pedido fica guardado no celular do cliente depois que ele sai do site
   guardarMinutos: 50,
-  // adicionais e preços publicados pela loja no Brendi (27/12/2026). Lista vazia = some do site
+  // adicionais e preços publicados pela loja no Brendi (27/12/2026), em grupos. Lista vazia = some do site
   maxAdicionais: 10,
   adicionais: [
-    { id: "bacon", n: "Bacon", p: 3 },
-    { id: "ovo", n: "Ovo", p: 3 },
-    { id: "ovo-codorna", n: "Ovo de codorna", p: 1 },
-    { id: "mussarela", n: "Mussarela", p: 3 },
-    { id: "cheddar-fatia", n: "Cheddar em fatia", p: 3 },
-    { id: "cheddar-creme", n: "Creme de cheddar da casa", p: 3 },
-    { id: "maionese", n: "Maionese da casa", p: 1 },
-    { id: "presunto", n: "Presunto", p: 3 },
-    { id: "frango", n: "Frango", p: 3 },
-    { id: "carne", n: "Carne de hambúrguer", p: 3 },
-    { id: "carne-picanha", n: "Carne de picanha", p: 7 },
-    { id: "linguica", n: "Linguiça", p: 5 },
-    { id: "salsicha", n: "Salsicha", p: 3 },
-    { id: "onion", n: "Onion rings (4 un.)", p: 5 }
+    { grupo: "Carnes", itens: [
+      { id: "bacon", n: "Bacon", p: 3 },
+      { id: "carne", n: "Carne de hambúrguer", p: 3 },
+      { id: "carne-picanha", n: "Carne de picanha", p: 7 },
+      { id: "frango", n: "Frango", p: 3 },
+      { id: "presunto", n: "Presunto", p: 3 },
+      { id: "linguica", n: "Linguiça", p: 5 },
+      { id: "salsicha", n: "Salsicha", p: 3 }
+    ] },
+    { grupo: "Queijos", itens: [
+      { id: "mussarela", n: "Mussarela", p: 3 },
+      { id: "cheddar-fatia", n: "Cheddar em fatia", p: 3 },
+      { id: "cheddar-creme", n: "Creme de cheddar da casa", p: 3 }
+    ] },
+    { grupo: "Extras", itens: [
+      { id: "ovo", n: "Ovo", p: 3 },
+      { id: "ovo-codorna", n: "Ovo de codorna", p: 1 },
+      { id: "maionese", n: "Maionese da casa", p: 1 },
+      { id: "onion", n: "Onion rings (4 un.)", p: 5 }
+    ] }
   ],
   // categorias e itens que a loja vende sem adicional
   semAdicional: ["porcoes", "bebidas", "nhoque", "box-galera", "box-turbinada", "piscininha-de-cheddar-duplo-picanha"],
-  // sugestões dentro da sacola: some a bebida se já tem bebida, some a porção se já tem porção
-  levaJunto: ["coca-cola-lata", "guaravita", "batata-comum-p", "onion-rings"],
+  // faixa "Quer levar junto?" da sacola, na ordem. O que já está na sacola e o esgotado somem sozinhos
+  levaJunto: ["batata-comum-p", "coca-cola-lata", "onion-rings", "guaravita", "batata-turbinada-p", "guara-crac", "batata-g-mussarela", "coca-cola-2-litros", "batata-turbinada-g", "coca-cola-lata-zero", "batata-comum-g", "flexa-guarana-2-litros", "coca-cola-zero-600ml", "coca-cola-zero-2-litros", "coca-cola-600ml"],
   // f = arquivo em assets/img/itens/ (sem .webp) | d = descrição | esgotado: true tira o botão e avisa
-  // dias: 0 = domingo ... 6 = sábado. fecha: null enquanto a loja não confirmar (o site diz "aberto" de 18:30 à meia-noite).
-  // Pode passar da meia-noite: fecha: "01:00". folgas: dias em que não vai abrir, ex.: ["2027-01-01"]
-  horario: { dias: [0, 2, 3, 4, 5, 6], abre: "18:30", fecha: null, folgas: [] },
-  // capa: 3 linhas da manchete por lanche
+  // horário de cada dia: ["abre", "fecha"]. null = não abre. fecha null = a loja ainda não confirmou:
+  // o site escreve "a partir das 18:30" e mostra "aberto" até meia-noite.
+  // Confirmou? Troque null pela hora, ex.: ["18:30", "23:30"]. Pode passar da meia-noite: ["18:30", "01:00"].
+  horario: {
+    segunda: null,
+    terca: ["18:30", null],
+    quarta: ["18:30", null],
+    quinta: ["18:30", null],
+    sexta: ["18:30", null],
+    sabado: ["18:30", null],
+    domingo: ["18:30", null]
+  },
+  // dias em que não vai abrir (feriado, férias), ex.: ["2027-01-01"]
+  folgas: [],
+  // null = ainda não confirmado com a loja: o site não mostra número. Exemplos: taxa: "R$ 4 a R$ 20", tempo: "30 a 50 min",
+  // minimo: "R$ 20", bairros: "Centro, Mataruna e Industrial"
+  entrega: { taxa: null, tempo: null, minimo: null, bairros: null },
+  // true = aparece a escolha "Entrega" ou "Buscar na loja" na sacola
+  retirada: false,
+  // capa: 3 linhas da manchete por lanche (até uns 10 toques por linha)
   capa: [
-    { f: "x-tudo-picanha", linhas: ["Picanha", "frango", "e bacon"] },
+    { f: "x-tudo-picanha", linhas: ["X-Tudo", "na Biju", "tem frango"] },
     { f: "x-tudo-duplo", linhas: ["O X-Tudo", "vezes", "dois"] },
-    { f: "x-tudo-de-frango", linhas: ["Frango", "desfiado", "e bacon"] },
+    { f: "x-tudo-de-frango", linhas: ["Frango", "desfiado", "da casa"] },
     { f: "egg-x-bacon-duplo", linhas: ["Bacon em", "dobro", "e ovo"] }
   ],
   destaques: [
-    { f: "x-tudo", linhas: ["X-Tudo"], fundo: "#a51c10", frase: "O favorito da casa. O nome já explica.", tem: ["hambúrguer", "frango desfiado", "ovo", "bacon", "queijo", "presunto", "alface", "tomate"] },
-    { f: "duplo-picanha", linhas: ["Duplo", "Picanha"], fundo: "#1b110b", frase: "Sem salada. Pão, carne, queijo e bacon.", tem: ["brioche", "duas carnes de picanha", "quatro fatias de cheddar", "bacon fatiado"] },
-    { f: "box-biju", linhas: ["Box", "Biju"], fundo: "#a8500f", frase: "Abre a caixa no meio da mesa e divide.", tem: ["oito mini sanduíches", "batata com cheddar e bacon", "quatro molhos"] },
-    { f: "brioche-fit", linhas: ["Brioche", "Fit"], fundo: "#3d1f12", frase: "Dá para trocar a carne por frango.", tem: ["brioche", "blend bovino", "mussarela", "salada", "molho da casa"] },
-    { f: "picanha-cheddar-bacon", linhas: ["Picanha", "Cheddar", "Bacon"], fundo: "#7c160e", frase: "Cheddar duas vezes: em fatia e em creme.", tem: ["carne de picanha", "duas fatias de cheddar", "creme de cheddar", "bacon", "salada"] }
+    { f: "x-tudo", linhas: ["X-Tudo"], fundo: "#a51c10" },
+    { f: "duplo-picanha", linhas: ["Duplo", "Picanha"], fundo: "#1b110b" },
+    { f: "box-biju", linhas: ["Box", "Biju"], fundo: "#a8500f" },
+    { f: "brioche-fit", linhas: ["Brioche", "Fit"], fundo: "#3d1f12" },
+    { f: "picanha-cheddar-bacon", linhas: ["Picanha", "Cheddar", "Bacon"], fundo: "#7c160e" }
   ],
   cardapio: [
     { id: "burguer", foto: true, nome: "Burguer", itens: [
@@ -127,7 +149,7 @@ window.SITE = {
       { f: "batata-comum-p", n: "Batata Comum P", p: 10, d: "Porção pequena de batata frita." },
       { f: "onion-rings", n: "Onion Rings", p: 12, d: "Porção com 10 unidades." }
     ] },
-    { id: "bebidas", nome: "Bebidas", itens: [
+    { id: "bebidas", foto: true, nome: "Bebidas", itens: [
       { f: "guara-crac", n: "Guara Crac", p: 2.5, d: "" },
       { f: "guaravita", n: "Guaravita", p: 2.5, d: "" },
       { f: "coca-cola-lata", n: "Coca-Cola Lata", p: 8, d: "" },

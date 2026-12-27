@@ -33,6 +33,9 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9.500 7V4h5v3M6.500 7l1 13.500h9l1-13.500M10.500 11v5.500M13.500 11v5.500"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></g></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21.500S5 15 5 9.700a7 7 0 0 1 14 0c0 5.300-7 11.800-7 11.800Z"/><circle cx="12" cy="9.700" r="2.500"/></g></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.300l3.300 2"/></g></symbol>
   <symbol id="i-seta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h17M13 5l7 7-7 7"/></symbol>
@@ -40,16 +43,16 @@
 
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <div class="carga" id="carga" aria-hidden="true"><i></i><i></i><img src="assets/img/logo-320.webp" width="320" height="320" alt="">
-  <div class="fechada-texto" id="fechada" hidden><h2 id="t-fechada">Estamos fechados</h2><p data-abre-quando></p><p>Funcionamos de terça a domingo.</p><button type="button" id="ver-cardapio">Só olhar o cardápio</button></div>
+  <div class="fechada-texto" id="fechada" hidden><h2 id="t-fechada">Estamos fechados</h2><p data-abre-quando></p><p data-funciona="Maiuscula">Terça a domingo, a partir das 18:30</p><button type="button" id="ver-cardapio">Só olhar o cardápio</button></div>
 </div>
 
 <header class="topo">
   <a class="nome" href="#inicio">Biju Lanches</a>
   <nav class="nav" aria-label="Principal">
-    <a href="#inicio">início</a><a href="#destaques">destaques</a><a href="#cardapio">cardápio</a><a href="#combo">monte seu combo</a><a href="#contato">contato</a>
+    <a href="#inicio">início</a><a href="#destaques">destaques</a><a href="#cardapio">cardápio</a><a href="#entrega">entrega</a><a href="#trios">trios</a><a href="#contato">contato</a>
   </nav>
   <p class="status" id="status"></p>
-  <button class="abre-menu" type="button" id="abre-menu">menu</button>
+  <button class="abre-menu" type="button" id="abre-menu" aria-label="Abrir menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>menu</button>
   <button class="abre-sacola" type="button" data-abrir-sacola aria-label="Abrir sacola"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><b data-conta>0</b></button>
 </header>
 
@@ -58,17 +61,18 @@
 
 <section class="capa" id="inicio" aria-label="Início">
   <div class="capa-foto" id="capa-foto"><img src="assets/img/palco/x-tudo-picanha-900.webp" srcset="assets/img/palco/x-tudo-picanha-560.webp 560w, assets/img/palco/x-tudo-picanha-900.webp 900w" sizes="(min-width: 900px) 58vw, 104vw" width="817" height="626" fetchpriority="high" alt="X-Tudo Picanha"></div>
-  <p class="manchete" id="manchete"><span><i>Picanha</i></span><span><i>frango</i></span><span><i>e bacon</i></span></p>
+  <p class="manchete" id="manchete" style="--cabe:.94"><span><i>X-Tudo</i></span><span><i>na Biju</i></span><span><i>tem frango</i></span></p>
   <p class="etiqueta" id="etiqueta"><span>X-Tudo Picanha</span><b>R$ 24</b></p>
   <div class="capa-texto">
     <p id="capa-desc">Carne de picanha, frango desfiado, ovo, presunto, queijo, bacon, alface e tomate.</p>
     <div class="acoes">
-      <a class="bt" data-zap href="https://wa.me/5522999350199">Pedir no WhatsApp</a>
-      <a class="link" href="#cardapio">Ver cardápio</a>
+      <button class="bt" type="button" id="capa-add" data-add="x-tudo-picanha">Pôr na sacola</button>
+      <a class="bt vazado-bt" href="#cardapio">Cardápio</a>
+      <a class="bt vazado-bt so-ic" data-zap href="https://wa.me/5522999350199" aria-label="Pedir no WhatsApp"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></a>
     </div>
   </div>
   <div class="minis" id="minis" role="group" aria-label="Escolher o lanche da capa"></div>
-  <p class="capa-local">Casimiro de Abreu, <br>terça a domingo, a partir das 18:30</p>
+  <p class="capa-local">Casimiro de Abreu, <br><span data-funciona>terça a domingo, a partir das 18:30</span></p>
 </section>
 
 <section class="desfile" id="destaques" aria-label="Destaques" aria-roledescription="carrossel">
@@ -80,7 +84,7 @@
 <div class="letreiro" aria-hidden="true"><p id="letreiro"></p></div>
 
 <section class="prova" id="avaliacao" aria-labelledby="t-prova">
-  <img src="assets/img/insta/placa.webp" width="1000" height="1000" loading="lazy" alt="Placa Qualidade Diamante da Brendi com o nome Biju Lanches, 4318 pedidos analisados e nota 4,7">
+  <img src="assets/img/insta/placa.webp" width="1000" height="1029" loading="lazy" alt="Placa Qualidade Diamante da Brendi com o nome Biju Lanches, 4318 pedidos analisados e nota 4,7">
   <div class="prova-nota entra"><b>4,7</b><p>de nota média, em 4.318 pedidos analisados.</p></div>
   <div class="prova-texto entra">
     <h2 id="t-prova">Qualidade Diamante 2026</h2>
@@ -88,35 +92,30 @@
   </div>
 </section>
 
+<section class="entrega" id="entrega" aria-labelledby="t-entrega">
+  <h2 id="t-entrega">Entrega</h2>
+  <dl id="entrega-dados"></dl>
+</section>
+
 <section class="cardapio" id="cardapio" aria-labelledby="t-cardapio">
   <div class="cardapio-topo">
     <h2 id="t-cardapio">Cardápio</h2>
     <div>
+      <label class="busca"><svg class="ic" aria-hidden="true"><use href="#i-lupa"/></svg><span class="so-leitor">Buscar no cardápio</span><input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscar no cardápio"></label>
+      <p class="achados" id="achados" role="status"></p>
       <div class="cats" id="cats" role="group" aria-label="Filtrar por categoria"></div>
-      <label class="busca"><span>Buscar</span><input id="busca" type="search" autocomplete="off" enterkeyhint="search"></label>
     </div>
   </div>
   <div class="tira" id="tira" role="group" aria-label="Trocar de categoria"></div>
   <div id="lista"></div>
-  <p class="nota">Preços a partir de. Bacon, ovo, cheddar e outros adicionais você escolhe na sacola.</p>
-  <p class="so-leitor" id="achados" role="status"></p>
+  <p class="nota">Preços a partir de. Bacon, ovo, cheddar e outros adicionais você escolhe ao tocar no lanche.</p>
   <noscript><p class="nota">Ligue o JavaScript para ver o cardápio, ou peça pelo WhatsApp (22) 99935-0199.</p></noscript>
 </section>
 
-<section class="combo" id="combo" aria-labelledby="t-combo">
-  <div class="combo-foto" id="combo-foto">
-    <img class="cf" src="assets/img/grande/x-tudo.webp" width="800" height="800" loading="lazy" alt="">
-    <ul id="combo-extras"></ul>
-    <p class="combo-total"><span id="combo-nome"></span><b id="combo-total"></b></p>
-  </div>
-  <div class="combo-lado">
-    <h2 id="t-combo">Monte seu combo</h2>
-    <ol class="passos" id="passos"></ol>
-    <h3 id="combo-pergunta" tabindex="-1"></h3>
-    <div class="linhas" id="linhas-lanche" role="group" aria-label="Linha do lanche"></div>
-    <div class="opcoes" id="opcoes" role="radiogroup" aria-labelledby="combo-pergunta"></div>
-    <div class="combo-acoes"><button class="bt" type="button" id="combo-ir"></button><button class="link" type="button" id="combo-volta">Voltar</button></div>
-    <p class="nota">Soma dos preços do cardápio. A loja também tem trio pronto <a href="#cardapio" data-cat="trios">a partir de R$ 24</a>.</p>
+<section class="cardapio trios" id="trios" aria-labelledby="t-trios">
+  <div class="grupo">
+    <div class="grupo-topo"><h2 id="t-trios">Trio pronto</h2><p>Lanche, batata e bebida num preço só.</p><img src="assets/img/cat/trios.webp" width="900" height="640" loading="lazy" alt=""></div>
+    <ul id="lista-trios"></ul>
   </div>
 </section>
 
@@ -136,7 +135,7 @@
   <div class="rodape-dados">
     <img class="rodape-logo" src="assets/img/logo-320.webp" width="320" height="320" loading="lazy" alt="Logo da Biju Lanches Hamburgueria">
     <address><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Rua Lourival de Mendes Ramos, 60<br>Casimiro de Abreu - RJ<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Biju+Lanches%2C+Rua+Lourival+de+Mendes+Ramos+60%2C+Casimiro+de+Abreu+-+RJ">Abrir no mapa</a></span></address>
-    <p><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Terça a domingo<br>a partir das 18:30<br>Segunda não abre</span></p>
+    <p><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-funciona="Maiuscula">Terça a domingo, a partir das 18:30</span></p>
     <p class="rodape-links"><a data-zap href="https://wa.me/5522999350199">(22) 99935-0199</a><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/">@biju_lanches</a></p>
   </div>
   <p class="gigante" aria-hidden="true">Biju Lanches</p>
@@ -149,8 +148,23 @@
 <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
 
 <dialog class="menu" id="menu" aria-label="Menu">
-  <button type="button" class="link" id="fecha-menu">fechar</button>
-  <nav><a href="#inicio">início</a><a href="#destaques">destaques</a><a href="#cardapio">cardápio</a><a href="#combo">monte seu combo</a><a href="#contato">contato</a></nav>
+  <button type="button" id="fecha-menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>fechar</button>
+  <nav><a href="#inicio">início</a><a href="#destaques">destaques</a><a href="#cardapio">cardápio</a><a href="#entrega">entrega</a><a href="#trios">trios</a><a href="#contato">contato</a></nav>
+  <div class="menu-pe">
+    <p data-funciona="Maiuscula">Terça a domingo, a partir das 18:30</p>
+    <p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Biju+Lanches%2C+Rua+Lourival+de+Mendes+Ramos+60%2C+Casimiro+de+Abreu+-+RJ">Rua Lourival de Mendes Ramos, 60</a></p>
+    <p class="menu-botoes"><a data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>WhatsApp</a><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/">@biju_lanches</a></p>
+  </div>
+</dialog>
+
+<dialog class="escolha" id="escolha" aria-labelledby="e-nome">
+  <div class="escolha-corpo" id="e-corpo">
+    <button type="button" class="quad" id="e-fecha" aria-label="Voltar sem adicionar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="escolha-topo"><img id="e-foto" src="assets/img/itens/x-tudo.webp" width="480" height="480" loading="lazy" alt=""><div><h2 id="e-nome"></h2><b id="e-preco"></b></div><p id="e-desc"></p></div>
+    <h3>Quer pôr mais alguma coisa?</h3>
+    <div class="adic" id="e-adic"></div>
+  </div>
+  <div class="escolha-pe"><span class="controle"><button type="button" class="quad" id="e-menos" aria-label="Um a menos"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="e-q" aria-live="polite">1</b><button type="button" class="quad mais" id="e-mais" aria-label="Um a mais"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></span><button type="button" class="bt" id="e-add"></button></div>
 </dialog>
 
 <dialog class="sacola" id="sacola" aria-labelledby="t-sacola">
@@ -158,11 +172,13 @@
   <div class="sacola-corpo">
     <div class="vazia" id="vazia"><p>Sua sacola está vazia.</p><button class="bt" type="button" id="ir-cardapio">Escolher no cardápio</button><button class="repetir" type="button" id="repetir" hidden><b>Repetir o último pedido</b><span></span></button></div>
     <ul id="linhas"></ul>
-    <section class="junto" id="junto" aria-labelledby="t-junto" hidden><h3 id="t-junto">Quer levar junto?</h3><ul></ul></section>
-    <button class="apagar" type="button" id="apagar">Apagar tudo</button>
+    <section class="junto" id="junto" aria-labelledby="t-junto" hidden><h3 id="t-junto">Quer levar junto?</h3><ul></ul><div class="trilho" aria-hidden="true"><u></u></div></section>
+    <button class="apagar" type="button" id="apagar"><svg class="ic" aria-hidden="true"><use href="#i-lixo"/></svg><span>Apagar tudo</span></button>
     <div class="campos" id="campos">
       <label>Seu nome<input id="c-nome" autocomplete="name" maxlength="60"></label>
       <p class="quando" id="quando"></p>
+      <fieldset class="pagar" id="modo" hidden><legend>Como quer receber?</legend><label><input type="radio" name="modo" value="entrega" checked><span>Entrega</span></label><label><input type="radio" name="modo" value="retirar"><span>Buscar na loja</span></label></fieldset>
+      <p class="quando" id="retirada" hidden>Busque em: <strong>Rua Lourival de Mendes Ramos, 60, Casimiro de Abreu - RJ</strong></p>
       <div class="endereco" id="endereco">
         <div class="auto"><label>Rua<input id="c-rua" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-rua" autocomplete="off" maxlength="90" placeholder="Digite e escolha na lista"></label><ul id="l-rua" role="listbox" aria-label="Ruas" hidden></ul></div>
         <div class="auto"><label>Bairro<input id="c-bairro" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-bairro" autocomplete="off" maxlength="60"></label><ul id="l-bairro" role="listbox" aria-label="Bairros" hidden></ul></div>
@@ -181,16 +197,12 @@
     <p><span>Total</span><strong id="total"></strong></p>
     <p class="falta" id="falta" role="alert" hidden></p>
     <button class="bt" type="button" id="fechar">Fechar pedido</button>
-    <small>Sem a taxa de entrega. A loja confirma o valor na conversa.</small>
+    <small id="taxa"></small>
   </div>
-  <div class="recibo" id="recibo" hidden>
-    <div class="maquina" id="maquina">
-      <div class="visor"><p>Total<b id="visor-total"></b></p><p role="status"><span id="visor-fase"></span><i aria-hidden="true"></i></p></div>
-      <div class="teclas"><button type="button" id="r-mudar">Mudar pedido</button><button type="button" id="r-outro">Imprimir de novo</button></div>
-      <a class="tecla-envia" id="enviar" href="#"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Enviar no WhatsApp</a>
-      <div class="fenda" aria-hidden="true"></div>
-    </div>
-    <div class="saida"><div class="papel" id="papel"><div class="papel-sombra"><div class="papel-corpo" id="papel-corpo"></div></div></div></div>
+  <div class="recibo" id="recibo" hidden><div class="papel" id="papel"><div class="papel-corpo" id="papel-corpo"></div></div></div>
+  <div class="recibo-pe" id="recibo-pe" hidden>
+    <a class="envia" id="enviar" href="#"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Enviar no WhatsApp</a>
+    <button type="button" class="bt vazado-bt" id="r-mudar">Mudar pedido</button><button type="button" class="bt vazado-bt" id="r-outro" hidden>Começar outro pedido</button>
   </div>
 </dialog>
 
