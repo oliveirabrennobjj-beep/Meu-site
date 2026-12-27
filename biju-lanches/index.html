@@ -39,7 +39,7 @@
 </svg>
 
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="carga" id="carga" aria-hidden="true"><span>Biju Lanches</span><b>0</b></div>
+<div class="carga" id="carga" aria-hidden="true"><i></i><i></i><img src="assets/img/logo-320.webp" width="320" height="320" alt=""></div>
 
 <header class="topo">
   <a class="nome" href="#inicio">Biju Lanches</a>
@@ -95,7 +95,7 @@
     </div>
   </div>
   <div id="lista"></div>
-  <p class="nota">Preços a partir de. Adicional muda o valor.</p>
+  <p class="nota">Preços a partir de. Bacon, ovo, cheddar e outros adicionais você escolhe na sacola.</p>
   <p class="so-leitor" id="achados" role="status"></p>
   <noscript><p class="nota">Ligue o JavaScript para ver o cardápio, ou peça pelo WhatsApp (22) 99935-0199.</p></noscript>
 </section>
@@ -154,17 +154,26 @@
   <div class="sacola-corpo">
     <div class="vazia" id="vazia"><p>Sua sacola está vazia.</p><button class="bt" type="button" id="ir-cardapio">Escolher no cardápio</button></div>
     <ul id="linhas"></ul>
+    <button class="apagar" type="button" id="apagar">Apagar tudo</button>
     <div class="campos" id="campos">
       <label>Seu nome<input id="c-nome" autocomplete="name" maxlength="60"></label>
-      <label>Endereço para entrega<input id="c-end" autocomplete="street-address" maxlength="160"></label>
+      <fieldset class="modo"><legend class="so-leitor">Como quer receber</legend><label><input type="radio" name="modo" value="entrega" checked><span>Entregar</span></label><label><input type="radio" name="modo" value="retirar"><span>Buscar na loja</span></label></fieldset>
+      <div class="endereco" id="endereco">
+        <div class="auto"><label>Rua<input id="c-rua" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-rua" autocomplete="off" maxlength="90" placeholder="Digite e escolha na lista"></label><ul id="l-rua" role="listbox" aria-label="Ruas" hidden></ul></div>
+        <div class="auto"><label>Bairro<input id="c-bairro" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-bairro" autocomplete="off" maxlength="60"></label><ul id="l-bairro" role="listbox" aria-label="Bairros" hidden></ul></div>
+        <label>Número<input id="c-num" autocomplete="off" maxlength="12" placeholder="Ex.: 50 ou s/n"></label>
+        <label>Referência, se quiser<input id="c-ref" autocomplete="off" maxlength="100" placeholder="Ex.: casa azul, perto da praça"></label>
+      </div>
+      <p class="loja" id="loja" hidden>Rua Lourival de Mendes Ramos, 60, Casimiro de Abreu.</p>
       <label>Observação<textarea id="c-obs" rows="2" maxlength="300" aria-describedby="dica-obs"></textarea></label>
       <p id="dica-obs">Exemplo: sem tomate, ponto da carne, troco.</p>
     </div>
   </div>
   <div class="sacola-pe" id="sacola-pe">
     <p><span>Total</span><strong id="total"></strong></p>
+    <p class="falta" id="falta" role="alert" hidden></p>
     <button class="bt" type="button" id="fechar">Fechar pedido</button>
-    <small>A loja confirma adicionais e entrega na conversa.</small>
+    <small id="taxa"></small>
   </div>
   <div class="recibo" id="recibo" hidden>
     <div class="maquina" id="maquina">

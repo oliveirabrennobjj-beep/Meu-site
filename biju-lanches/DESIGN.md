@@ -9,4 +9,4 @@
 - **Fim do pedido:** a maquininha imprime o recibo com os itens; puxar o papel rasga. Adaptado do Receipt Printer de @emiralbayrak038 (21st.dev).
 - **Modo escuro do navegador:** `color-scheme: dark` declarado, para o celular não repintar as cores.
 - **Textura:** grão de papel discreto (`grao.webp`).
-- **Movimento:** contador de entrada uma vez por visita, manchete subindo linha a linha, troca de lanche deslizando. Tudo desligado com movimento reduzido.
+- **Movimento:** abertura com a logo sobre laranja, que abre ao meio, uma vez por visita, manchete subindo linha a linha, troca de lanche deslizando. Tudo desligado com movimento reduzido.

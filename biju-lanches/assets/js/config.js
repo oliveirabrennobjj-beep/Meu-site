@@ -5,6 +5,27 @@ window.SITE = {
   previa: false,
   whatsapp: "5522999350199",
   mensagem: "Olá, Biju Lanches! Vim pelo site e quero fazer um pedido.",
+  // por quantos minutos o pedido fica guardado no celular do cliente depois que ele sai do site
+  guardarMinutos: 50,
+  // adicionais e preços publicados pela loja no Brendi (27/12/2026). Lista vazia = some do site
+  maxAdicionais: 10,
+  adicionais: [
+    { id: "bacon", n: "Bacon", p: 3 },
+    { id: "ovo", n: "Ovo", p: 3 },
+    { id: "ovo-codorna", n: "Ovo de codorna", p: 1 },
+    { id: "mussarela", n: "Mussarela", p: 3 },
+    { id: "cheddar-fatia", n: "Cheddar em fatia", p: 3 },
+    { id: "cheddar-creme", n: "Creme de cheddar da casa", p: 3 },
+    { id: "maionese", n: "Maionese da casa", p: 1 },
+    { id: "presunto", n: "Presunto", p: 3 },
+    { id: "frango", n: "Frango", p: 3 },
+    { id: "carne", n: "Carne de hambúrguer", p: 3 },
+    { id: "carne-picanha", n: "Carne de picanha", p: 7 },
+    { id: "linguica", n: "Linguiça", p: 5 },
+    { id: "salsicha", n: "Salsicha", p: 3 }
+  ],
+  // categorias e itens que a loja vende sem adicional
+  semAdicional: ["porcoes", "bebidas", "box-galera", "box-turbinada", "piscininha-de-cheddar-duplo-picanha"],
   // f = arquivo em assets/img/itens/ (sem .webp) | d = descrição | esgotado: true tira o botão e avisa
   // dias: 0 = domingo ... 6 = sábado. fecha: null enquanto a loja não confirmar (o site diz "aberto" de 18:30 à meia-noite)
   horario: { dias: [0, 2, 3, 4, 5, 6], abre: "18:30", fecha: null },

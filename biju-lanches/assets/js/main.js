@@ -13,16 +13,15 @@
   };
   var zap = function (t) { return "https://wa.me/" + S.whatsapp + "?text=" + encodeURIComponent(t); };
 
-  /* contador de entrada: uma vez por visita, sem segurar o clique */
+  /* abertura: a logo aparece e a tela abre ao meio, uma vez por visita */
   (function () {
-    var c = $("#carga"), visto; try { visto = sessionStorage.getItem("biju-carga"); sessionStorage.setItem("biju-carga", "1"); } catch (e) {}
+    var c = $("#carga"), l = c.querySelector("img"), visto, foi; try { visto = sessionStorage.getItem("biju-carga"); sessionStorage.setItem("biju-carga", "1"); } catch (e) {}
     if (calmo || visto) { c.remove(); document.documentElement.classList.add("pronto"); return; }
-    var n = c.querySelector("b"), t0 = performance.now(), dur = 850;
-    (function anda(t) {
-      var k = Math.min(1, Math.max(0, (t - t0) / dur)); n.textContent = Math.round((1 - Math.pow(1 - k, 2)) * 100);
-      if (k < 1) requestAnimationFrame(anda);
-      else { document.documentElement.classList.add("pronto"); c.classList.add("sai"); setTimeout(function () { c.remove(); }, 600); }
-    })(t0);
+    function vai() {
+      if (foi) return; foi = true; c.classList.add("logo");
+      setTimeout(function () { c.classList.add("abre"); document.documentElement.classList.add("pronto"); setTimeout(function () { c.remove(); }, 700); }, 950);
+    }
+    if (l.complete) vai(); else { l.onload = l.onerror = vai; setTimeout(vai, 900); }
   })();
 
   /* aberto ou fechado, no horário de Brasília */
@@ -92,48 +91,152 @@
     $("#letreiro").innerHTML = t + t;
   })();
 
-  /* sacola */
-  var sacola = {};
-  try { var g = JSON.parse(localStorage.getItem("biju-sacola")) || {}; Object.keys(g).forEach(function (k) { if (porId[k] && !porId[k].esgotado && g[k] > 0) sacola[k] = Math.min(99, g[k] | 0); }); } catch (e) {}
-  var ids = function () { return Object.keys(sacola); };
-  var qtd = function () { return ids().reduce(function (s, k) { return s + sacola[k]; }, 0); };
-  var soma = function () { return ids().reduce(function (s, k) { return s + sacola[k] * porId[k].p; }, 0); };
+  /* sacola: cada linha tem lanche (f), quantidade (q) e adicionais (a). Fica guardada no celular por S.guardarMinutos */
+  var esc = function (t) { return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var CHAVE = "biju-pedido", CAMPOS = ["nome", "rua", "bairro", "num", "ref", "obs"], pedido = [], aberta = 0, serie = 0, voltou = 0;
+  var adic = {}; S.adicionais.forEach(function (a) { adic[a.id] = a; });
+  var campo = function (n) { return $("#c-" + n); }, val = function (n) { return campo(n).value.trim(); };
+  var modo = function () { return $("[name=modo]:checked").value; };
+  function nova(f, q, a) { return { k: ++serie, f: f, q: q, a: a || {} }; }
+  function aceita(f) { return S.adicionais.length && S.semAdicional.indexOf(f) < 0 && !semNaCategoria(f); }
+  function semNaCategoria(f) { return S.cardapio.some(function (c) { return S.semAdicional.indexOf(c.id) >= 0 && c.itens.indexOf(porId[f]) >= 0; }); }
+  var nAdic = function (l) { return Object.keys(l.a).reduce(function (s, x) { return s + l.a[x]; }, 0); };
+  var preco = function (l) { return l.q * (porId[l.f].p + Object.keys(l.a).reduce(function (s, x) { return s + l.a[x] * adic[x].p; }, 0)); };
+  var listaAdic = function (l) { return Object.keys(l.a).map(function (x) { return (l.a[x] > 1 ? l.a[x] + "x " : "") + adic[x].n; }).join(", "); };
+  var qtd = function () { return pedido.reduce(function (s, l) { return s + l.q; }, 0); };
+  var soma = function () { return pedido.reduce(function (s, l) { return s + preco(l); }, 0); };
+  var linhaDe = function (k) { return pedido.filter(function (l) { return l.k === +k; })[0]; };
+
+  function guardar() {
+    var d = {}; CAMPOS.forEach(function (n) { d[n] = campo(n).value; }); d.modo = modo();
+    try {
+      if (!pedido.length && !CAMPOS.some(function (n) { return d[n]; })) localStorage.removeItem(CHAVE);
+      else localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), l: pedido.map(function (l) { return { f: l.f, q: l.q, a: l.a }; }), d: d }));
+    } catch (e) {}
+  }
+  (function () {
+    try {
+      localStorage.removeItem("biju-sacola");
+      var g = JSON.parse(localStorage.getItem(CHAVE)); if (!g) return;
+      if (Date.now() - g.t > S.guardarMinutos * 60000) return localStorage.removeItem(CHAVE);
+      g.l.forEach(function (x) {
+        if (!porId[x.f] || porId[x.f].esgotado || !(x.q > 0)) return;
+        var a = {}; if (aceita(x.f)) Object.keys(x.a || {}).forEach(function (i) { if (adic[i] && x.a[i] > 0) a[i] = Math.min(S.maxAdicionais, x.a[i] | 0); });
+        pedido.push(nova(x.f, Math.min(99, x.q | 0), a));
+      });
+      CAMPOS.forEach(function (n) { campo(n).value = g.d[n] || ""; });
+      if (g.d.modo === "retirar") $("[name=modo][value=retirar]").checked = true;
+      voltou = qtd();
+    } catch (e) {}
+  })();
+  /* os 50 minutos contam a partir da hora em que o cliente sai */
+  document.addEventListener("visibilitychange", function () { if (document.hidden) guardar(); });
+  addEventListener("pagehide", guardar);
+
   function miolo(i) {
-    var q = sacola[i.f] || 0;
+    var q = pedido.reduce(function (s, l) { return s + (l.f === i.f ? l.q : 0); }, 0);
     return (q ? '<button type="button" class="quad" data-menos="' + i.f + '" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + q + "</b>" : "") +
       '<button type="button" class="quad mais" data-add="' + i.f + '" aria-label="Pôr ' + i.n + ' na sacola">' + ic("plus") + "</button>";
   }
   var controle = function (i) { return '<span class="controle" data-controle="' + i.f + '">' + miolo(i) + "</span>"; };
-  function mudar(id, d) {
-    var q = Math.min(99, (sacola[id] || 0) + d);
-    if (q > 0) sacola[id] = q; else delete sacola[id];
-    try { localStorage.setItem("biju-sacola", JSON.stringify(sacola)); } catch (e) {}
-    pintar();
+  function tirar(l, d) { l.q = Math.min(99, l.q + d); if (l.q < 1) pedido.splice(pedido.indexOf(l), 1); }
+  function mudar(f, d) { /* no cardápio: soma na linha sem adicional; tira dela primeiro */
+    var minhas = pedido.filter(function (l) { return l.f === f; }), pura = minhas.filter(function (l) { return !nAdic(l); })[0];
+    if (d > 0 && !pura) pedido.push(nova(f, 1)); else if (pura || minhas.length) tirar(pura || minhas[minhas.length - 1], d);
+    guardar(); pintar();
+  }
+  function painel(l) {
+    var n = nAdic(l), nome = porId[l.f].n;
+    return '<div class="adic" id="adic-' + l.k + '">' + (l.q > 1 ? "<p>Vale para os " + l.q + ' desta linha. <button type="button" data-separar="' + l.k + '">Mudar só um</button></p>' : "") + "<ul>" + S.adicionais.map(function (a) {
+      var q = l.a[a.id] || 0, d = ' data-adic="' + a.id + '" data-de="' + l.k + '"';
+      return "<li><span>" + a.n + "<small>+ " + curto(a.p) + '</small></span><span class="controle">' + (q ? '<button type="button" class="quad" data-d="-1"' + d + ' aria-label="Tirar ' + a.n + '">' + ic("minus") + "</button><b>" + q + "</b>" : "") +
+        '<button type="button" class="quad mais" data-d="1"' + d + (n >= S.maxAdicionais ? " disabled" : "") + ' aria-label="Pôr ' + a.n + " no " + nome + '">' + ic("plus") + "</button></span></li>";
+    }).join("") + "</ul>" + (n >= S.maxAdicionais ? "<p>A loja aceita até " + S.maxAdicionais + " adicionais por lanche.</p>" : "") + "</div>";
   }
   function pintar() {
-    var q = qtd();
+    var q = qtd(), corpo = $(".sacola-corpo"), rola = corpo.scrollTop;
     $("[data-conta]").textContent = q; $(".abre-sacola").classList.toggle("tem", !!q);
     $(".barra").hidden = !q; document.body.classList.toggle("tem-pedido", !!q);
     $("[data-barra-texto]").textContent = "Ver sacola, " + q + (q > 1 ? " itens" : " item");
     $("[data-barra-total]").textContent = brl(soma());
     $$("[data-controle]").forEach(function (c) { c.innerHTML = miolo(porId[c.dataset.controle]); });
-    $("#vazia").hidden = !!q; $("#campos").hidden = !q; $("#sacola-pe").hidden = !q;
+    $("#vazia").hidden = !!q; $("#campos").hidden = $("#apagar").hidden = !q; $("#sacola-pe").hidden = !q;
     $("#total").textContent = brl(soma());
-    $("#linhas").innerHTML = ids().map(function (k) {
-      var i = porId[k];
-      return '<li><img src="assets/img/itens/' + k + '.webp" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + i.cat + "</small><span>" + brl(i.p * sacola[k]) + "</span></div>" + controle(i) + "</li>";
+    $("#linhas").innerHTML = pedido.map(function (l) {
+      var i = porId[l.f], n = nAdic(l), ab = aberta === l.k;
+      return '<li><img src="assets/img/itens/' + l.f + '.webp" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + (n ? (l.q > 1 ? "cada um com " : "com ") + listaAdic(l) : i.cat) + "</small><span>" + brl(preco(l)) + '</span></div><span class="controle"><button type="button" class="quad" data-lin="' + l.k + '" data-d="-1" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + l.q + '</b><button type="button" class="quad mais" data-lin="' + l.k + '" data-d="1" aria-label="Mais um ' + i.n + '">' + ic("plus") + "</button></span>" +
+        (aceita(l.f) ? '<button type="button" class="abre-adic" data-abre="' + l.k + '" aria-expanded="' + ab + '" aria-controls="adic-' + l.k + '">' + (ab ? "Pronto" : n ? "Mudar adicionais" : "Pôr adicionais") + "</button>" + (ab ? painel(l) : "") : "") + "</li>";
     }).join("");
-    link();
+    corpo.scrollTop = rola; link();
   }
+  function endereco() { return [val("rua") + (val("num") ? ", " + val("num") : ""), val("bairro")].filter(Boolean).join(" - "); }
   function link() {
-    var v = function (s) { return $(s).value.trim(); };
-    var t = ["Olá, Biju Lanches! Quero fazer este pedido:", ""];
-    ids().forEach(function (k) { var i = porId[k]; t.push(sacola[k] + "x " + i.n + (k === "egg-cheddar-frango" ? " (frango)" : "") + " - " + brl(i.p * sacola[k])); });
-    t.push("", "*Total: " + brl(soma()) + "*");
-    if (v("#c-nome")) t.push("", "Nome: " + v("#c-nome"));
-    if (v("#c-end")) t.push("Endereço: " + v("#c-end"));
-    if (v("#c-obs")) t.push("Observação: " + v("#c-obs"));
+    var t = ["Olá, Biju Lanches! Quero fazer este pedido:", ""], casa = modo() === "entrega";
+    pedido.forEach(function (l) {
+      t.push(l.q + "x " + porId[l.f].n + (l.f === "egg-cheddar-frango" ? " (frango)" : "") + " - " + brl(preco(l)));
+      if (nAdic(l)) t.push("   " + (l.q > 1 ? "cada um com: " : "com: ") + listaAdic(l));
+    });
+    t.push("", "*Total: " + brl(soma()) + "*" + (casa ? " (sem a taxa de entrega)" : ""));
+    if (val("nome")) t.push("", "Nome: " + val("nome"));
+    if (!casa) t.push("Vou buscar na loja");
+    else { if (endereco()) t.push("Entregar em: " + endereco()); if (val("ref")) t.push("Referência: " + val("ref")); }
+    if (val("obs")) t.push("Observação: " + val("obs"));
+    $("#endereco").hidden = !casa; $("#loja").hidden = casa;
+    $("#taxa").textContent = casa ? "Sem a taxa de entrega. A loja confirma o valor na conversa." : "Você busca na loja. Combine a retirada na conversa.";
     var a = $("#enviar"); a.href = zap(t.join("\n")); a.target = "_blank"; a.rel = "noopener";
+  }
+  function confere() { /* devolve true quando dá para fechar */
+    var nomes = { nome: "seu nome", rua: "a rua", bairro: "o bairro", num: "o número" };
+    var falta = Object.keys(nomes).filter(function (n) { var f = (n === "nome" || modo() === "entrega") && !val(n); campo(n).setAttribute("aria-invalid", f); return f; });
+    var f = $("#falta"); f.hidden = !falta.length;
+    if (!falta.length) return true;
+    f.textContent = "Falta " + falta.map(function (n) { return nomes[n]; }).join(", ").replace(/, ([^,]*)$/, " e $1") + ".";
+    campo(falta[0]).focus(); return false;
+  }
+
+  /* rua e bairro: 1.071 ruas do município em ruas.js, carregadas só quando a sacola abre. Aceita "indaiacu", "indaiassu"... */
+  var som = function (t) { return limpo(t).replace(/ss|[cz]/g, "s").replace(/y/g, "i").replace(/w/g, "v").replace(/h/g, "").replace(/(.)\1/g, "$1"); };
+  var TIPOS = /^(r|rua|av|avenida|tv|trav|travessa|estrada|est|rod|rodovia|al|alameda|pc|praca)\.?$/;
+  function sugerir(inp, ul, itens, escolheu) {
+    var base = itens.map(function (x) { return { n: x[0], sub: x[1] || "", b: som(x[0] + " " + (x[1] || "")), nb: som(x[0]) }; }), achados = [], ativo = -1;
+    function render() {
+      ul.innerHTML = achados.map(function (r, k) { return '<li role="option" id="' + ul.id + "-" + k + '" aria-selected="' + (k === ativo) + '" data-k="' + k + '"><span>' + esc(r.n) + "</span>" + (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + "</li>"; }).join("");
+      ul.hidden = !achados.length; inp.setAttribute("aria-expanded", !!achados.length);
+      if (ativo >= 0) { inp.setAttribute("aria-activedescendant", ul.id + "-" + ativo); ul.children[ativo].scrollIntoView({ block: "nearest" }); } else inp.removeAttribute("aria-activedescendant");
+    }
+    function buscar() {
+      var t = limpo(inp.value.trim()).split(/\s+/), w = t.filter(function (x) { return !TIPOS.test(x); }), eraVazia = ul.hidden; ativo = -1;
+      if (!w.length) w = t; w = w.map(som).filter(Boolean);
+      achados = inp.value.trim().length < 2 || !w.length ? [] : base.filter(function (r) { return w.every(function (x) { return r.b.indexOf(x) >= 0; }); })
+        .sort(function (a, b) { var i = a.nb.indexOf(w[0]), j = b.nb.indexOf(w[0]); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || a.n.length - b.n.length; }).slice(0, 30);
+      render(); if (eraVazia && achados.length) inp.closest(".auto").scrollIntoView({ block: "start" });
+    }
+    function fim() { achados = []; ativo = -1; render(); }
+    function escolher(k) { var r = achados[k]; if (!r) return; inp.value = r.n; fim(); escolheu(r); ["rua", "bairro"].forEach(function (n) { if (val(n)) campo(n).removeAttribute("aria-invalid"); }); $("#falta").hidden = true; guardar(); link(); }
+    inp.addEventListener("input", buscar);
+    inp.addEventListener("keydown", function (e) {
+      if (!achados.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ativo = e.key === "ArrowDown" ? (ativo + 1) % achados.length : (ativo < 1 ? achados.length : ativo) - 1; render(); }
+      else if (e.key === "Enter" && ativo >= 0) { e.preventDefault(); escolher(ativo); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fim(); }
+    });
+    ul.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    ul.addEventListener("click", function (e) { var li = e.target.closest("[data-k]"); if (li) escolher(+li.dataset.k); });
+    inp.addEventListener("blur", function () { setTimeout(fim, 180); });
+    if (document.activeElement === inp) buscar();
+  }
+  var pediuRuas;
+  function carregarRuas() {
+    if (pediuRuas) return; pediuRuas = true;
+    var s = document.createElement("script"); s.src = "assets/js/ruas.js";
+    s.onload = function () {
+      var auto = false, b = campo("bairro");
+      sugerir(campo("rua"), $("#l-rua"), window.RUAS, function (r) { if (r.sub && (!b.value || auto)) { b.value = r.sub; auto = true; } campo(b.value ? "num" : "bairro").focus(); });
+      sugerir(b, $("#l-bairro"), window.BAIRROS.map(function (x) { return [x]; }), function () { auto = false; campo("num").focus(); });
+      b.addEventListener("input", function () { auto = false; });
+    };
+    s.onerror = function () { pediuRuas = false; }; /* sem a lista, o cliente ainda digita livre */
+    document.head.appendChild(s);
   }
   var relogio;
   function avisar(t) { var a = $("#aviso"); a.textContent = t; a.classList.add("on"); clearTimeout(relogio); relogio = setTimeout(function () { a.classList.remove("on"); }, 2600); }
@@ -200,7 +303,6 @@
     });
     return q;
   })();
-  var esc = function (t) { return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   function por(p, solto) { pos = p; papel.style.transition = solto && !calmo ? "transform .5s cubic-bezier(.3,1.5,.5,1)" : "none"; papel.style.transform = "translate(" + p.x + "px," + p.y + "px) rotate(" + p.r + "deg)"; }
   function mudaFase(f) {
     fase = f; recibo.dataset.fase = f;
@@ -208,13 +310,13 @@
     $("#r-outro").textContent = enviou ? "Novo pedido" : "Imprimir de novo";
   }
   function nota() {
-    var v = function (s) { return esc($(s).value.trim()); }, d = new Date(), l = function (a, b) { return "<p class=\"par\"><span>" + a + "</span><span>" + b + "</span></p>"; };
+    var v = function (n) { return esc(val(n)); }, d = new Date(), casa = modo() === "entrega", l = function (a, b) { return "<p class=\"par\"><span>" + a + "</span><span>" + b + "</span></p>"; };
     var barras = "", k; for (k = 0; k < 55; k++) barras += '<rect x="' + k * 4 + '" width="' + [1.3, 2.6, 1.3, 3.2, 0, 2][(k * 13 + d.getMinutes() + k * k % 7) % 6] + '" height="34"/>';
-    var dados = (v("#c-nome") ? "<p>Nome: " + v("#c-nome") + "</p>" : "") + (v("#c-end") ? "<p>Entrega: " + v("#c-end") + "</p>" : "") + (v("#c-obs") ? "<p>Obs.: " + v("#c-obs") + "</p>" : "");
+    var dados = "<p>Nome: " + v("nome") + "</p>" + (casa ? "<p>Entrega: " + esc(endereco()) + "</p>" + (v("ref") ? "<p>Ref.: " + v("ref") + "</p>" : "") : "<p>Buscar na loja</p>") + (v("obs") ? "<p>Obs.: " + v("obs") + "</p>" : "");
     $("#papel-corpo").innerHTML = "<h3>" + S.nome + "</h3><p class=\"meio\">Rua Lourival de Mendes Ramos, 60</p><hr>" +
       l(d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + dados + "<hr>" +
-      ids().map(function (f) { var i = porId[f]; return l(sacola[f] + " " + i.n, (i.p * sacola[f]).toFixed(2).replace(".", ",")); }).join("") + "<hr>" +
-      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + '</span></p><svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
+      pedido.map(function (x) { return l(x.q + " " + porId[x.f].n, preco(x).toFixed(2).replace(".", ",")) + (nAdic(x) ? '<p class="extra">+ ' + listaAdic(x) + (x.q > 1 ? " (em cada)" : "") + "</p>" : ""); }).join("") + "<hr>" +
+      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + "</span></p>" + (casa ? "<p>Sem a taxa de entrega</p>" : "") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
   }
   function imprimir() {
     enviou = false; nota(); $("#visor-total").textContent = brl(soma());
@@ -226,13 +328,16 @@
   }
   function rasgar() { if (imprime) { imprime.cancel(); imprime = null; } mudaFase("rasgado"); if (navigator.vibrate) navigator.vibrate([8, 14, 12]); }
   function tela(r) { recibo.hidden = !r; dlg.classList.toggle("no-recibo", r); $("#t-sacola").textContent = r ? "Seu pedido" : "Sua sacola"; }
-  $("#fechar").addEventListener("click", function () { link(); tela(true); imprimir(); $("#enviar").focus({ preventScroll: true }); });
+  $("#fechar").addEventListener("click", function () { if (!confere()) return; link(); tela(true); imprimir(); $("#enviar").focus({ preventScroll: true }); });
   $("#enviar").addEventListener("click", function () { enviou = true; if (fase !== "rasgado") { rasgar(); por(SOLTO, true); } else mudaFase("rasgado"); });
+  function zerar() { pedido = []; aberta = 0; campo("obs").value = ""; guardar(); pintar(); } /* nome e endereço ficam para o próximo */
+  var certeza;
+  function perguntar(sim) { clearTimeout(certeza); $("#apagar").classList.toggle("certeza", sim); $("#apagar").textContent = sim ? "Toque de novo para apagar" : "Apagar tudo"; if (sim) certeza = setTimeout(perguntar, 4000, false); }
+  $("#apagar").addEventListener("click", function () { if (!this.classList.contains("certeza")) return perguntar(true); perguntar(false); zerar(); });
   $("#r-mudar").addEventListener("click", function () { tela(false); });
   $("#r-outro").addEventListener("click", function () {
     if (!enviou) return imprimir();
-    sacola = {}; try { localStorage.removeItem("biju-sacola"); } catch (e) {}
-    $("#c-obs").value = ""; pintar(); dlg.close();
+    zerar(); dlg.close();
   });
   $("#sacola").addEventListener("close", function () { if (imprime) { imprime.cancel(); imprime = null; } tela(false); });
   papel.addEventListener("pointerdown", function (e) {
@@ -251,29 +356,36 @@
 
   /* cliques */
   var dlg = $("#sacola"), menu = $("#menu");
+  function foco(raiz, sel, reserva) { var a = raiz.querySelector(sel) || (reserva && raiz.querySelector(reserva)); if (a) a.focus({ preventScroll: true }); } /* o botão foi redesenhado */
   document.addEventListener("click", function (e) {
     var b, t = e.target;
     if ((b = t.closest("[data-add], [data-menos]"))) {
-      var add = b.hasAttribute("data-add"), id = add ? b.dataset.add : b.dataset.menos, dentro = b.closest("[data-controle]"), naSacola = dlg.contains(b);
+      var add = b.hasAttribute("data-add"), id = add ? b.dataset.add : b.dataset.menos, dentro = b.closest("[data-controle]");
       mudar(id, add ? 1 : -1);
-      if (add && !naSacola) avisar(porId[id].n + " na sacola");
-      if (dentro) { /* o botão foi redesenhado: devolve o foco para quem usa teclado */
-        var raiz = naSacola ? dlg : $("#lista");
-        var alvo = raiz.querySelector((add ? "[data-add=" : "[data-menos=") + '"' + id + '"]') || raiz.querySelector('[data-add="' + id + '"]') || (naSacola && dlg.querySelector(".quad"));
-        if (alvo) alvo.focus({ preventScroll: true });
-      }
+      if (add) avisar(porId[id].n + " na sacola");
+      if (dentro) foco($("#lista"), (add ? "[data-add=" : "[data-menos=") + '"' + id + '"]', '[data-add="' + id + '"]');
+    } else if ((b = t.closest("[data-lin]"))) {
+      var lin = linhaDe(b.dataset.lin), sel = '[data-lin="' + lin.k + '"][data-d="' + b.dataset.d + '"]'; tirar(lin, +b.dataset.d); guardar(); pintar(); foco(dlg, sel, "[data-lin], #ir-cardapio");
+    } else if ((b = t.closest("[data-abre]"))) {
+      aberta = aberta === +b.dataset.abre ? 0 : +b.dataset.abre; pintar(); foco(dlg, '[data-abre="' + b.dataset.abre + '"]');
+    } else if ((b = t.closest("[data-adic]"))) {
+      var de = linhaDe(b.dataset.de), x = b.dataset.adic, n = (de.a[x] || 0) + +b.dataset.d; if (n > 0) de.a[x] = n; else delete de.a[x];
+      guardar(); pintar(); var q = '[data-adic="' + x + '"]'; foco(dlg, q + '[data-d="' + b.dataset.d + '"]:not(:disabled)', q);
+    } else if ((b = t.closest("[data-separar]"))) {
+      var velha = linhaDe(b.dataset.separar), so = nova(velha.f, 1, JSON.parse(JSON.stringify(velha.a))); velha.q--; pedido.splice(pedido.indexOf(velha) + 1, 0, so); aberta = so.k;
+      guardar(); pintar(); foco(dlg, '[data-abre="' + so.k + '"]'); $('[data-abre="' + so.k + '"]').closest("li").scrollIntoView({ block: "start" });
     } else if ((b = t.closest("[data-capa]"))) capa(+b.dataset.capa);
     else if ((b = t.closest("[data-passo]"))) passar(slide + +b.dataset.passo);
     else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); }
     else if ((b = t.closest("[data-linha]"))) { K.linha = b.dataset.linha; combo(); }
     else if ((b = t.closest("[data-etapa]"))) etapa(+b.dataset.etapa);
-    else if (t.closest("[data-abrir-sacola]")) { pintar(); dlg.showModal(); }
+    else if (t.closest("[data-abrir-sacola]")) { aberta = 0; pintar(); dlg.showModal(); carregarRuas(); }
     else if (t.closest("#abre-menu")) menu.showModal();
     else if (t.closest("#fecha-menu") || t.closest("#menu a")) menu.close();
     else if (t === dlg) dlg.close();
   });
   $("#ir-cardapio").addEventListener("click", function () { dlg.close(); $("#cardapio").scrollIntoView(); });
-  ["#c-nome", "#c-end", "#c-obs"].forEach(function (s) { $(s).addEventListener("input", link); });
+  $("#campos").addEventListener("input", function (e) { if (e.target.value) e.target.removeAttribute("aria-invalid"); $("#falta").hidden = true; guardar(); link(); });
 
   /* entrada curta ao rolar */
   if ("IntersectionObserver" in window && !calmo) {
@@ -281,4 +393,5 @@
     $$(".entra, .mural img").forEach(function (n) { n.classList.add("espera"); io.observe(n); });
   }
   listar(); combo(); pintar();
+  if (voltou) setTimeout(function () { avisar("Seu pedido ficou guardado: " + voltou + (voltou > 1 ? " itens" : " item")); }, $("#carga") ? 1900 : 500);
 })();
