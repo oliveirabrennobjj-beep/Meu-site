@@ -15,7 +15,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Foto de cada categoria do cardápio:** `assets/img/cat/<id>.webp`, ligada por `foto: true` no `config.js`.
 - **Pedido guardado:** a sacola, os adicionais, o nome e o endereço ficam no celular do cliente por 50 minutos depois que ele sai (`guardarMinutos` no `config.js`). Passou disso, zera.
 - **Adicionais:** lista e preços em `adicionais`; o que não aceita adicional fica em `semAdicional`. Vieram do cardápio da loja no Brendi em 27/12/2026.
-- **Ruas:** `assets/js/ruas.js`, 1.071 ruas do município (IBGE, Prefeitura, leis da Câmara e OpenStreetMap). Rua que faltar: acrescente uma linha. O cliente também pode digitar livre.
+- **Ruas:** `assets/js/ruas.js`, 1.085 ruas do município (IBGE, Prefeitura, leis da Câmara, OpenStreetMap e a lista do Brenno, conferida rua por rua). Rua que faltar: acrescente uma linha. O cliente também pode digitar livre.
 - **Demonstração sem chamar a loja:** `previa: true` no `config.js`.
 
 ## Pendências com a loja
