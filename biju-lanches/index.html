@@ -96,6 +96,7 @@
       <label class="busca"><span>Buscar</span><input id="busca" type="search" autocomplete="off" enterkeyhint="search"></label>
     </div>
   </div>
+  <div class="tira" id="tira" role="group" aria-label="Trocar de categoria"></div>
   <div id="lista"></div>
   <p class="nota">Preços a partir de. Bacon, ovo, cheddar e outros adicionais você escolhe na sacola.</p>
   <p class="so-leitor" id="achados" role="status"></p>
@@ -155,13 +156,13 @@
 <dialog class="sacola" id="sacola" aria-labelledby="t-sacola">
   <form method="dialog" class="sacola-topo"><h2 id="t-sacola">Sua sacola</h2><button class="quad" aria-label="Fechar sacola"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></form>
   <div class="sacola-corpo">
-    <div class="vazia" id="vazia"><p>Sua sacola está vazia.</p><button class="bt" type="button" id="ir-cardapio">Escolher no cardápio</button></div>
+    <div class="vazia" id="vazia"><p>Sua sacola está vazia.</p><button class="bt" type="button" id="ir-cardapio">Escolher no cardápio</button><button class="repetir" type="button" id="repetir" hidden><b>Repetir o último pedido</b><span></span></button></div>
     <ul id="linhas"></ul>
     <section class="junto" id="junto" aria-labelledby="t-junto" hidden><h3 id="t-junto">Quer levar junto?</h3><ul></ul></section>
     <button class="apagar" type="button" id="apagar">Apagar tudo</button>
     <div class="campos" id="campos">
       <label>Seu nome<input id="c-nome" autocomplete="name" maxlength="60"></label>
-      <p class="quando"><strong>Entrega</strong> de terça a domingo, a partir das 18:30.</p>
+      <p class="quando" id="quando"></p>
       <div class="endereco" id="endereco">
         <div class="auto"><label>Rua<input id="c-rua" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-rua" autocomplete="off" maxlength="90" placeholder="Digite e escolha na lista"></label><ul id="l-rua" role="listbox" aria-label="Ruas" hidden></ul></div>
         <div class="auto"><label>Bairro<input id="c-bairro" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-bairro" autocomplete="off" maxlength="60"></label><ul id="l-bairro" role="listbox" aria-label="Bairros" hidden></ul></div>

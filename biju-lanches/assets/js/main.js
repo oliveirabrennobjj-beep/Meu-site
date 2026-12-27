@@ -2,7 +2,7 @@
   "use strict";
   var S = window.SITE, $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
   var calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var brl = function (v) { return "R$ " + v.toFixed(2).replace(".", ","); };
+  var brl = function (v) { return "R$ " + v.toFixed(2).replace(".", ",").replace(/(\d)(?=\d{3},)/, "$1."); };
   var curto = function (v) { return "R$ " + (v % 1 ? v.toFixed(2).replace(".", ",") : v); };
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
   var limpo = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/mucarela|muzarela|mozarela/g, "mussarela"); };
@@ -21,25 +21,27 @@
     var abre = function (n) { var d = dia(n); return h.dias.indexOf(d.getUTCDay()) >= 0 && h.folgas.indexOf(d.toISOString().slice(0, 10)) < 0; };
     var vira = h.fecha && h.fecha <= h.abre; /* fecha depois da meia-noite */
     var aberta = (abre(0) && hora >= h.abre && (!h.fecha || vira || hora < h.fecha)) || (vira && abre(-1) && hora < h.fecha);
-    if (forcar) aberta = forcar === "aberta";
-    var n = abre(0) && hora < h.abre ? 0 : 1; while (!abre(n) && n < 60) n++;
+    var antes = !aberta && abre(0) && hora < h.abre; /* dia de abrir, ainda cedo: já aceita pedido */
+    if (forcar) { aberta = forcar === "aberta"; antes = false; }
+    var n = antes ? 0 : 1; while (!abre(n) && n < 60) n++;
     var d = dia(n).getUTCDay();
-    return { aberta: aberta, curto: n > 1 ? NOMES[d] : n ? "amanhã" : "hoje", quando: n > 6 ? "dia " + dia(n).toISOString().slice(5, 10).split("-").reverse().join("/") : n > 1 ? NOMES[d] + (d % 6 ? "-feira" : "") : n ? "amanhã" : "hoje" };
+    return { aberta: aberta, antes: antes, vende: aberta || antes, curto: n > 1 ? NOMES[d] : n ? "amanhã" : "hoje", quando: n > 6 ? "dia " + dia(n).toISOString().slice(5, 10).split("-").reverse().join("/") : n > 1 ? NOMES[d] + (d % 6 ? "-feira" : "") : n ? "amanhã" : "hoje" };
   }
   var L = loja();
   function status() {
-    var antes = L.aberta; L = loja();
-    if (antes && !L.aberta && $("#sacola").open) L.aberta = true; /* não corta quem já está fechando o pedido */
+    var vendia = L.vende; L = loja();
+    if (vendia && !L.vende && $("#sacola").open) L.vende = true; /* não corta quem já está fechando o pedido */
     var e = $("#status"); e.className = "status " + (L.aberta ? "sim" : "nao");
-    e.innerHTML = (L.aberta ? "aberto" : "fechado") + "<span>" + (L.aberta ? "desde " + S.horario.abre : "abre " + L.curto + ", " + S.horario.abre) + "</span>";
-    document.body.classList.toggle("loja-fechada", !L.aberta);
+    e.innerHTML = L.antes ? "abre às " + S.horario.abre : (L.aberta ? "aberto" : "fechado") + "<span>" + (L.aberta ? "desde " + S.horario.abre : "abre " + L.curto + ", " + S.horario.abre) + "</span>";
+    $("#quando").innerHTML = L.antes ? "<strong>A loja abre hoje às " + S.horario.abre + ".</strong> Seu pedido é preparado a partir dessa hora." : "<strong>Entrega</strong> de terça a domingo, a partir das " + S.horario.abre + ".";
+    document.body.classList.toggle("loja-fechada", !L.vende);
     $$("[data-abre-quando]").forEach(function (x) { x.textContent = "Abrimos " + L.quando + ", a partir das " + S.horario.abre + "."; });
-    if (L.aberta && !antes && $("#carga.fechada")) $("#ver-cardapio").click();
+    if (L.vende && !vendia && $("#carga.fechada")) $("#ver-cardapio").click();
   }
   status(); setInterval(status, 30000);
   /* fechada: dá para olhar o cardápio, mas nenhum botão de pedido funciona */
   document.addEventListener("click", function (e) {
-    if (L.aberta || !e.target.closest('[data-add], [data-menos], [data-abrir-sacola], #combo-ir, #fechar, #enviar, a[href*="wa.me"]')) return;
+    if (L.vende || !e.target.closest('[data-add], [data-menos], [data-abrir-sacola], #combo-ir, #fechar, #enviar, a[href*="wa.me"]')) return;
     if (e.target.closest("#combo-ir") && K.etapa < 2) return; /* montar pode, pôr na sacola não */
     e.preventDefault(); e.stopPropagation(); avisar("Estamos fechados. Abrimos " + L.quando + ", a partir das " + S.horario.abre + ".");
   }, true);
@@ -48,7 +50,7 @@
   (function () {
     var c = $("#carga"), l = c.querySelector("img"), raiz = document.documentElement, visto, foi;
     function abrir() { c.classList.add("abre"); raiz.classList.add("pronto"); setTimeout(function () { c.remove(); }, calmo ? 0 : 700); }
-    if (!L.aberta) {
+    if (!L.vende) {
       c.classList.add("logo", "fechada"); raiz.classList.add("travada"); c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-labelledby", "t-fechada"); c.removeAttribute("aria-hidden");
       $("#fechada").hidden = false; c.tabIndex = -1; c.focus({ preventScroll: true });
       $("#ver-cardapio").addEventListener("click", function () { raiz.classList.remove("travada"); abrir(); });
@@ -192,8 +194,14 @@
       return '<li><img src="assets/img/itens/' + l.f + '.webp" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + (n ? (l.q > 1 ? "cada um com " : "com ") + listaAdic(l) : i.cat) + "</small><span>" + brl(preco(l)) + '</span></div><span class="controle"><button type="button" class="quad" data-lin="' + l.k + '" data-d="-1" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + l.q + '</b><button type="button" class="quad mais" data-lin="' + l.k + '" data-d="1" aria-label="Mais um ' + i.n + '">' + ic("plus") + "</button></span>" +
         (aceita(l.f) ? '<button type="button" class="abre-adic" data-abre="' + l.k + '" aria-expanded="' + ab + '" aria-controls="adic-' + l.k + '">' + (ab ? "Pronto" : n ? "Mudar adicionais" : "Pôr adicionais") + "</button>" + (ab ? painel(l) : "") : "") + "</li>";
     }).join("");
+    var u = q ? [] : ultimo(); $("#repetir").hidden = !u.length;
+    $("#repetir span").textContent = u.map(function (x) { return x.q + " " + porId[x.f].n; }).join(", ");
     junto(); corpo.scrollTop = rola; link();
   }
+  function ultimo() { /* só os itens do último pedido enviado, sem nome nem endereço */
+    try { return (JSON.parse(localStorage.getItem("biju-ultimo")) || []).filter(function (x) { return porId[x.f] && !porId[x.f].esgotado; }); } catch (e) { return []; }
+  }
+  $("#repetir").addEventListener("click", function () { pedido = ultimo().map(function (x) { return nova(x.f, x.q, x.a || {}); }); guardar(); pintar(); $("#t-sacola").scrollIntoView(); });
   function junto() { /* trio já vem com batata e bebida; box já vem com batata */
     var tem = {}; pedido.forEach(function (l) { S.cardapio.forEach(function (c) { if (c.itens.indexOf(porId[l.f]) >= 0) tem[c.id] = 1; }); });
     if (tem.trios) tem.porcoes = tem.bebidas = 1; if (tem.box) tem.porcoes = 1;
@@ -279,10 +287,11 @@
 
   /* cardápio em lista */
   var filtro = S.cardapio[0].id;
-  $("#cats").innerHTML = S.cardapio.map(function (c) { return '<button type="button" data-cat="' + c.id + '">' + c.nome + "<sup>" + c.itens.length + "</sup></button>"; }).join("") + '<button type="button" data-cat="tudo">Tudo<sup>' + Object.keys(porId).length + "</sup></button>";
+  $("#cats").innerHTML = $("#tira").innerHTML = S.cardapio.map(function (c) { return '<button type="button" data-cat="' + c.id + '">' + c.nome + "<sup>" + c.itens.length + "</sup></button>"; }).join("") + '<button type="button" data-cat="tudo">Tudo<sup>' + Object.keys(porId).length + "</sup></button>";
   function listar() {
     var b = limpo($("#busca").value.trim()), n = 0;
-    $$("#cats button").forEach(function (x) { x.setAttribute("aria-pressed", !b && x.dataset.cat === filtro); });
+    $$("#cats button, #tira button").forEach(function (x) { x.setAttribute("aria-pressed", !b && x.dataset.cat === filtro); });
+    var tira = $("#tira"), a = tira.querySelector("[aria-pressed=true]"); if (a) tira.scrollTo({ left: a.offsetLeft - (tira.clientWidth - a.offsetWidth) / 2, behavior: calmo ? "auto" : "smooth" });
     $("#lista").innerHTML = S.cardapio.map(function (c) {
       if (!b && filtro !== "tudo" && c.id !== filtro) return "";
       var it = c.itens.filter(function (i) { return !b || limpo(i.n + " " + i.d + " " + c.nome).indexOf(b) >= 0; });
@@ -295,7 +304,12 @@
   }
   $("#busca").addEventListener("input", listar);
 
-  addEventListener("scroll", function () { $(".zap").classList.toggle("on", scrollY > innerHeight * .6); }, { passive: true });
+  function rolou() {
+    $(".zap").classList.toggle("on", scrollY > innerHeight * .6);
+    var l = $("#lista").getBoundingClientRect(), na = l.top < 108 && l.bottom > 220;
+    $("#tira").classList.toggle("on", na); document.body.classList.toggle("com-tira", na);
+  }
+  addEventListener("scroll", rolou, { passive: true });
 
   /* combo em três passos */
   var E = [{ t: "Escolha o lanche", n: "lanche" }, { t: "Vai batata?", n: "porção" }, { t: "E para beber?", n: "bebida" }];
@@ -312,7 +326,7 @@
     $("#combo-pergunta").textContent = E[K.etapa].t;
     $("#linhas-lanche").hidden = K.etapa !== 0;
     $$("[data-linha]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.linha === K.linha); });
-    var html = function (f, n, p) { return '<label class="op"><input type="radio" name="op" value="' + f + '"' + (K.e[K.etapa] === f ? " checked" : "") + "><span>" + n + "</span><b>" + p + "</b></label>"; };
+    var html = function (f, n, p) { return '<label class="op' + (f ? '"><img src="assets/img/itens/' + f + '.webp" width="480" height="480" loading="lazy" alt="">' : ' sem">') + '<input type="radio" name="op" value="' + f + '"' + (K.e[K.etapa] === f ? " checked" : "") + "><span>" + n + "</span><b>" + p + "</b></label>"; };
     $("#opcoes").innerHTML = op.filter(function (o) { return !o.esgotado; }).map(function (o) { return html(o.f, o.n, curto(o.p)); }).join("") + (K.etapa ? html("", K.etapa === 1 ? "Sem porção" : "Sem bebida", "") : "");
     $("#combo-ir").textContent = K.etapa === 2 ? "Adicionar combo à sacola" : "Escolher " + E[K.etapa + 1].n;
     $("#combo-volta").hidden = !K.etapa;
@@ -365,7 +379,7 @@
   function rasgar() { if (imprime) { imprime.cancel(); imprime = null; } mudaFase("rasgado"); if (navigator.vibrate) navigator.vibrate([8, 14, 12]); }
   function tela(r) { recibo.hidden = !r; dlg.classList.toggle("no-recibo", r); $("#t-sacola").textContent = r ? "Seu pedido" : "Sua sacola"; }
   $("#fechar").addEventListener("click", function () { if (!confere()) return; link(); tela(true); imprimir(); $("#enviar").focus({ preventScroll: true }); });
-  $("#enviar").addEventListener("click", function () { enviou = true; if (fase !== "rasgado") { rasgar(); por(SOLTO, true); } else mudaFase("rasgado"); });
+  $("#enviar").addEventListener("click", function () { enviou = true; try { localStorage.setItem("biju-ultimo", JSON.stringify(pedido.map(function (l) { return { f: l.f, q: l.q, a: l.a }; }))); } catch (e) {} if (fase !== "rasgado") { rasgar(); por(SOLTO, true); } else mudaFase("rasgado"); });
   function zerar() { pedido = []; aberta = 0; campo("obs").value = ""; guardar(); pintar(); } /* nome e endereço ficam para o próximo */
   var certeza;
   function perguntar(sim) { clearTimeout(certeza); $("#apagar").classList.toggle("certeza", sim); $("#apagar").textContent = sim ? "Toque de novo para apagar" : "Apagar tudo"; if (sim) certeza = setTimeout(perguntar, 4000, false); }
@@ -412,7 +426,7 @@
       guardar(); pintar(); foco(dlg, '[data-abre="' + so.k + '"]'); $('[data-abre="' + so.k + '"]').closest("li").scrollIntoView({ block: "start" });
     } else if ((b = t.closest("[data-capa]"))) capa(+b.dataset.capa);
     else if ((b = t.closest("[data-passo]"))) passar(slide + +b.dataset.passo);
-    else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); }
+    else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); if (b.closest("#tira")) scrollTo({ top: $("#lista").getBoundingClientRect().top + scrollY - 104, behavior: "instant" }); }
     else if ((b = t.closest("[data-linha]"))) { K.linha = b.dataset.linha; combo(); }
     else if ((b = t.closest("[data-etapa]"))) etapa(+b.dataset.etapa);
     else if (t.closest("[data-abrir-sacola]")) { aberta = 0; pintar(); dlg.showModal(); carregarRuas(); }
