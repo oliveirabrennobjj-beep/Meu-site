@@ -27,8 +27,8 @@ window.SITE = {
   ],
   // categorias e itens que a loja vende sem adicional
   semAdicional: ["porcoes", "bebidas", "nhoque", "box-galera", "box-turbinada", "piscininha-de-cheddar-duplo-picanha"],
-  // sugestões dentro da sacola: some a bebida se já tem bebida, some a porção se já tem porção
-  levaJunto: ["coca-cola-lata", "guaravita", "batata-comum-p", "onion-rings"],
+  // faixa "Quer levar junto?" da sacola, na ordem. O que já está na sacola e o esgotado somem sozinhos
+  levaJunto: ["batata-comum-p", "coca-cola-lata", "onion-rings", "guaravita", "batata-turbinada-p", "guara-crac", "batata-g-mussarela", "coca-cola-2-litros", "batata-turbinada-g", "coca-cola-lata-zero", "batata-comum-g", "flexa-guarana-2-litros", "coca-cola-zero-600ml", "coca-cola-zero-2-litros", "coca-cola-600ml"],
   // f = arquivo em assets/img/itens/ (sem .webp) | d = descrição | esgotado: true tira o botão e avisa
   // dias: 0 = domingo ... 6 = sábado. fecha: null enquanto a loja não confirmar (o site diz "aberto" de 18:30 à meia-noite).
   // Pode passar da meia-noite: fecha: "01:00". folgas: dias em que não vai abrir, ex.: ["2027-01-01"]
@@ -127,7 +127,7 @@ window.SITE = {
       { f: "batata-comum-p", n: "Batata Comum P", p: 10, d: "Porção pequena de batata frita." },
       { f: "onion-rings", n: "Onion Rings", p: 12, d: "Porção com 10 unidades." }
     ] },
-    { id: "bebidas", nome: "Bebidas", itens: [
+    { id: "bebidas", foto: true, nome: "Bebidas", itens: [
       { f: "guara-crac", n: "Guara Crac", p: 2.5, d: "" },
       { f: "guaravita", n: "Guaravita", p: 2.5, d: "" },
       { f: "coca-cola-lata", n: "Coca-Cola Lata", p: 8, d: "" },

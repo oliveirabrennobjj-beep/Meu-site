@@ -202,13 +202,30 @@
     try { return (JSON.parse(localStorage.getItem("biju-ultimo")) || []).filter(function (x) { return porId[x.f] && !porId[x.f].esgotado; }); } catch (e) { return []; }
   }
   $("#repetir").addEventListener("click", function () { pedido = ultimo().map(function (x) { return nova(x.f, x.q, x.a || {}); }); guardar(); pintar(); $("#t-sacola").scrollIntoView(); });
-  function junto() { /* trio já vem com batata e bebida; box já vem com batata */
-    var tem = {}; pedido.forEach(function (l) { S.cardapio.forEach(function (c) { if (c.itens.indexOf(porId[l.f]) >= 0) tem[c.id] = 1; }); });
+  /* faixa que arrasta para o lado: tudo que dá para somar ao pedido. O que ainda falta (bebida ou porção) vem na frente */
+  var faixa = $("#junto ul"), trilho = $(".trilho");
+  function junto() {
+    var tem = {}, dentro = {}; pedido.forEach(function (l) { dentro[l.f] = 1; S.cardapio.forEach(function (c) { if (c.itens.indexOf(porId[l.f]) >= 0) tem[c.id] = 1; }); });
     if (tem.trios) tem.porcoes = tem.bebidas = 1; if (tem.box) tem.porcoes = 1;
-    var op = S.levaJunto.filter(function (f) { return porId[f] && !porId[f].esgotado && !S.cardapio.some(function (c) { return tem[c.id] && c.itens.indexOf(porId[f]) >= 0; }); });
-    $("#junto").hidden = !pedido.length || !op.length;
-    $("#junto ul").innerHTML = op.map(function (f) { var i = porId[f]; return '<li><button type="button" data-add="' + f + '"><img src="assets/img/itens/' + f + '.webp" width="96" height="96" alt=""><span>' + i.n + "</span><b>" + curto(i.p) + '</b><span class="so-leitor">Pôr na sacola</span></button></li>'; }).join("");
+    var op = S.levaJunto.filter(function (f) { return porId[f] && !porId[f].esgotado && !dentro[f]; }), ja = function (f) { return S.cardapio.some(function (c) { return tem[c.id] && c.itens.indexOf(porId[f]) >= 0; }); };
+    op = op.filter(function (f) { return !ja(f); }).concat(op.filter(ja));
+    var x = faixa.scrollLeft; $("#junto").hidden = !pedido.length || !op.length;
+    faixa.innerHTML = op.map(function (f) { var i = porId[f]; return '<li><button type="button" data-add="' + f + '"><img src="assets/img/itens/' + f + '.webp" width="480" height="480" loading="lazy" alt=""><i>' + ic("plus") + "</i><span>" + i.n + "</span><b>" + curto(i.p) + '</b><span class="so-leitor">Pôr na sacola</span></button></li>'; }).join("");
+    faixa.scrollLeft = x; barrinha();
   }
+  function barrinha() {
+    var t = faixa.scrollWidth, v = faixa.clientWidth, u = trilho.firstElementChild; trilho.hidden = t <= v + 2; if (!t) return;
+    var w = trilho.clientWidth * v / t; u.style.width = w + "px"; u.style.transform = "translateX(" + (trilho.clientWidth - w) * faixa.scrollLeft / Math.max(1, t - v) + "px)";
+  }
+  faixa.addEventListener("scroll", barrinha, { passive: true }); addEventListener("resize", barrinha);
+  ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (n) {
+    trilho.addEventListener(n, function (e) {
+      if (n === "pointerdown") { trilho.setPointerCapture(e.pointerId); faixa.style.scrollSnapType = "none"; }
+      if (n === "pointerup" || n === "pointercancel") { faixa.style.scrollSnapType = ""; return; }
+      if (!trilho.hasPointerCapture(e.pointerId)) return;
+      var r = trilho.getBoundingClientRect(), w = trilho.firstElementChild.offsetWidth; faixa.scrollLeft = (e.clientX - r.left - w / 2) / Math.max(1, r.width - w) * (faixa.scrollWidth - faixa.clientWidth);
+    });
+  });
   function endereco() { return [val("rua") + (val("num") ? ", " + val("num") : ""), val("bairro")].filter(Boolean).join(" - "); }
   function link() {
     var t = ["Olá, Biju Lanches! Quero fazer este pedido:", ""];
@@ -337,7 +354,7 @@
   $("#combo-ir").addEventListener("click", function () {
     if (K.etapa < 2) return etapa(K.etapa + 1);
     K.e.forEach(function (f) { if (f) mudar(f, 1); });
-    K.e = ["x-tudo", "", ""]; K.linha = "burguer"; K.etapa = 0; combo(); pintar(); dlg.showModal();
+    K.e = ["x-tudo", "", ""]; K.linha = "burguer"; K.etapa = 0; combo(); pintar(); dlg.showModal(); barrinha();
   });
 
   /* recibo: a maquininha imprime o pedido, o papel rasga ao puxar ou ao enviar */
@@ -382,7 +399,7 @@
   $("#enviar").addEventListener("click", function () { enviou = true; try { localStorage.setItem("biju-ultimo", JSON.stringify(pedido.map(function (l) { return { f: l.f, q: l.q, a: l.a }; }))); } catch (e) {} if (fase !== "rasgado") { rasgar(); por(SOLTO, true); } else mudaFase("rasgado"); });
   function zerar() { pedido = []; aberta = 0; campo("obs").value = ""; guardar(); pintar(); } /* nome e endereço ficam para o próximo */
   var certeza;
-  function perguntar(sim) { clearTimeout(certeza); $("#apagar").classList.toggle("certeza", sim); $("#apagar").textContent = sim ? "Toque de novo para apagar" : "Apagar tudo"; if (sim) certeza = setTimeout(perguntar, 4000, false); }
+  function perguntar(sim) { clearTimeout(certeza); $("#apagar").classList.toggle("certeza", sim); $("#apagar span").textContent = sim ? "Toque de novo para apagar" : "Apagar tudo"; if (sim) certeza = setTimeout(perguntar, 4000, false); }
   $("#apagar").addEventListener("click", function () { if (!this.classList.contains("certeza")) return perguntar(true); perguntar(false); zerar(); });
   $("#r-mudar").addEventListener("click", function () { tela(false); });
   $("#r-outro").addEventListener("click", function () {
@@ -429,7 +446,7 @@
     else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); if (b.closest("#tira")) scrollTo({ top: $("#lista").getBoundingClientRect().top + scrollY - 104, behavior: "instant" }); }
     else if ((b = t.closest("[data-linha]"))) { K.linha = b.dataset.linha; combo(); }
     else if ((b = t.closest("[data-etapa]"))) etapa(+b.dataset.etapa);
-    else if (t.closest("[data-abrir-sacola]")) { aberta = 0; pintar(); dlg.showModal(); carregarRuas(); }
+    else if (t.closest("[data-abrir-sacola]")) { aberta = 0; pintar(); dlg.showModal(); barrinha(); carregarRuas(); }
     else if (t.closest("#abre-menu")) menu.showModal();
     else if (t.closest("#fecha-menu") || t.closest("#menu a")) menu.close();
     else if (t === dlg) dlg.close();

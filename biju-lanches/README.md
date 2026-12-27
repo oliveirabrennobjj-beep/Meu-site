@@ -11,7 +11,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Horário do aviso aberto/fechado:** `horario`, no mesmo arquivo. Sem hora de fechar confirmada, o site mostra "aberto" das 18:30 à meia-noite. Folga ou feriado: ponha a data em `folgas`.
 - **Loja fechada:** no dia que não abre (segunda e `folgas`), a entrada para em "Estamos fechados" e nenhum botão de pedido funciona. Nos outros dias o pedido funciona a qualquer hora; antes das 18:30 a sacola avisa que a loja ainda vai abrir. Para mostrar o site a qualquer hora, use `?loja=aberta` no fim do link (ou `?loja=fechada` para ver o aviso).
 - **Entrega e pagamento:** só entrega. O cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
-- **Sugestões na sacola:** `levaJunto`.
+- **Faixa "Quer levar junto?" da sacola:** `levaJunto`, na ordem em que aparece. Arrasta para o lado.
 - **Endereço e textos de horário:** `index.html`.
 - **Cores e fontes:** topo de `assets/css/styles.css`.
 - **Foto de item:** `assets/img/itens/<nome>.webp` (480 x 480). Para lanche, também `assets/img/grande/<nome>.webp` (800 x 800), usada no combo.
