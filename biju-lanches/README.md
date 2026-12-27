@@ -9,7 +9,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Preço, nome, descrição, item esgotado, WhatsApp:** `assets/js/config.js`. Para esgotar um item, acrescente `esgotado: true`.
 - **Lanches da capa e do carrossel, cor de fundo e frases:** `capa` e `destaques`, no mesmo arquivo.
 - **Horário do aviso aberto/fechado:** `horario`, no mesmo arquivo. Sem hora de fechar confirmada, o site mostra "aberto" das 18:30 à meia-noite. Folga ou feriado: ponha a data em `folgas`.
-- **Loja fechada:** a entrada para em "Estamos fechados" e nenhum botão de pedido funciona. Para mostrar o site a qualquer hora, use `?loja=aberta` no fim do link (ou `?loja=fechada` para ver o aviso).
+- **Loja fechada:** no dia que não abre (segunda e `folgas`), a entrada para em "Estamos fechados" e nenhum botão de pedido funciona. Nos outros dias o pedido funciona a qualquer hora; antes das 18:30 a sacola avisa que a loja ainda vai abrir. Para mostrar o site a qualquer hora, use `?loja=aberta` no fim do link (ou `?loja=fechada` para ver o aviso).
 - **Entrega e pagamento:** só entrega. O cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
 - **Sugestões na sacola:** `levaJunto`.
 - **Endereço e textos de horário:** `index.html`.
