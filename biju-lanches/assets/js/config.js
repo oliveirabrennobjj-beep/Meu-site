@@ -53,8 +53,6 @@ window.SITE = {
   // null = ainda não confirmado com a loja: o site não mostra número. Exemplos: taxa: "R$ 4 a R$ 20", tempo: "30 a 50 min",
   // minimo: "R$ 20", bairros: "Centro, Mataruna e Industrial"
   entrega: { taxa: null, tempo: null, minimo: null, bairros: null },
-  // true = aparece a escolha "Entrega" ou "Buscar na loja" na sacola
-  retirada: false,
   // capa: 3 linhas da manchete por lanche (até uns 10 toques por linha)
   capa: [
     { f: "x-tudo-picanha", linhas: ["X-Tudo", "na Biju", "tem frango"] },
@@ -72,7 +70,7 @@ window.SITE = {
   cardapio: [
     { id: "burguer", foto: true, nome: "Burguer", itens: [
       { f: "x-tudo", n: "X-Tudo", p: 17, d: "Hambúrguer, frango desfiado da casa, ovo, bacon, queijo, presunto, alface e tomate." },
-      { f: "x-tudo-duplo", n: "X Tudo Duplo", p: 26, d: "Dois hambúrgueres, frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
+      { f: "x-tudo-duplo", n: "X-Tudo Duplo", p: 26, d: "Dois hambúrgueres, frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
       { f: "egg-x-bacon-duplo", n: "Egg X Bacon Duplo", p: 24, d: "Dois hambúrgueres, dois ovos, bacon em dobro, queijo, presunto, alface e tomate." },
       { f: "egg-x-burguer-duplo", n: "Egg X Burguer Duplo", p: 22, d: "Duas carnes, dois ovos, presunto e queijo em dobro, alface e tomate." },
       { f: "egg-x-bacon", n: "Egg X Bacon", p: 15, d: "Hambúrguer, ovo, bacon, queijo, presunto, alface e tomate." },
@@ -99,7 +97,7 @@ window.SITE = {
     ] },
     { id: "frango", foto: true, nome: "X Frango", itens: [
       { f: "x-tudo-de-frango", n: "X-Tudo de Frango", p: 18, d: "Frango desfiado, bacon, ovo, presunto, queijo, alface e tomate." },
-      { f: "x-tudo-duplo-de-frango", n: "X Tudo Duplo de Frango", p: 26, d: "Frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
+      { f: "x-tudo-duplo-de-frango", n: "X-Tudo Duplo de Frango", p: 26, d: "Frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
       { f: "egg-x-burguer-duplo-de-frango", n: "Egg X Burguer Duplo de Frango", p: 22, d: "Duas porções de frango desfiado, dois ovos, presunto e queijo em dobro, alface e tomate." },
       { f: "egg-cheddar-frango", n: "Egg Cheddar Burguer", p: 22, d: "" },
       { f: "galis-cheddar-burguer", n: "Galis Cheddar Burguer", p: 18, d: "Creme de cheddar da casa, frango desfiado, muçarela e salada." },
@@ -116,7 +114,7 @@ window.SITE = {
       { f: "crispy-chicken", n: "Crispy Chicken", p: 35, esgotado: true, d: "Pão brioche, hambúrguer artesanal de frango crocante, cheddar, muçarela empanada, alface e maionese de cheddar. Também com hambúrguer bovino." },
       { f: "brioche-supreme", n: "Brioche Supreme", p: 35, esgotado: true, d: "Pão brioche, hambúrguer bovino artesanal, muçarela empanada, bacon, anéis de cebola e maionese de bacon da casa." }
     ] },
-    { id: "trios", foto: true, nome: "Trios", itens: [
+    { id: "trios", foto: true, nome: "Trios", frase: "Lanche, batata e bebida num preço só.", itens: [
       { f: "trio-tradicional", n: "Trio Tradicional", p: 24, d: "X-Tudo, batata frita e um Guara Crac." },
       { f: "trio-duplo", n: "Trio Duplo", p: 27, d: "X-Tudo Duplo, batata frita e um Guara Crac." },
       { f: "trio-turbinado-1", n: "Trio Turbinado 1.0", p: 32, d: "X-Tudo, batata com creme de cheddar e bacon e um Guara Crac." },
