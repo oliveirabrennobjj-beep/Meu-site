@@ -55,6 +55,8 @@ window.SITE = {
   folgas: [],
   // null = ainda não confirmado com a loja: o site não mostra número. Exemplos: taxa: "R$ 4 a R$ 20", tempo: "30 a 50 min",
   // minimo: "R$ 20", bairros: "Centro, Mataruna e Industrial"
+  /* nota e avaliações do Google, conferidas em 30/12/2026. historia: ano que abriu, quem começou. Só com a palavra do dono; enquanto for null, não aparece */
+  loja: { nota: "5,0", avaliacoes: 227, historia: null },
   entrega: { taxa: null, tempo: null, minimo: null, bairros: null },
   // banners do topo, na ordem. Passam sozinhos e no dedo. f = lanche com foto recortada em assets/img/palco/.
   // cor: vermelho, creme, ouro ou dois. Item esgotado some do topo sozinho

@@ -20,8 +20,8 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://hntgmdnbelloljrolggl.supabase.co" crossorigin>
 <link rel="preload" as="image" href="assets/img/palco/x-tudo-560.webp" imagesrcset="assets/img/palco/x-tudo-560.webp 560w, assets/img/palco/x-tudo-900.webp 900w" imagesizes="(min-width: 900px) 42vw, 60vw">
-<link rel="stylesheet" href="assets/css/fonts.css?v=98">
-<link rel="stylesheet" href="assets/css/styles.css?v=98">
+<link rel="stylesheet" href="assets/css/fonts.css?v=99">
+<link rel="stylesheet" href="assets/css/styles.css?v=99">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Biju Lanches","servesCuisine":"Hambúrguer","telephone":"+55 22 99935-0199","address":{"@type":"PostalAddress","addressLocality":"Casimiro de Abreu","addressRegion":"RJ","addressCountry":"BR"},"areaServed":"Casimiro de Abreu - RJ","sameAs":["https://www.instagram.com/biju_lanches/"],"hasMenu":"https://oliveirabrennobjj-beep.github.io/Meu-site/biju-lanches/#cardapio"}
@@ -65,7 +65,7 @@
 <header class="topo">
   <a class="nome" href="#inicio">Biju Lanches</a>
   <nav class="nav" aria-label="Principal">
-    <a href="#inicio">início</a><a href="#cardapio" data-cat="lanches">lanches</a><a href="#cardapio" data-cat="combos">combos</a><a href="#cardapio" data-cat="batata">batata</a><a href="#cardapio" data-cat="bebida">bebida</a><a href="#entrega">entrega</a><a href="#contato">contato</a>
+    <a href="#inicio">início</a><a href="#cardapio" data-cat="lanches">lanches</a><a href="#cardapio" data-cat="combos">combos</a><a href="#cardapio" data-cat="batata">batata</a><a href="#cardapio" data-cat="bebida">bebida</a><a href="#loja">a loja</a><a href="#entrega">entrega</a><a href="#contato">contato</a>
   </nav>
   <p class="status" id="status"></p>
   <button class="abre-menu" type="button" id="abre-menu" aria-label="Abrir menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>menu</button>
@@ -111,9 +111,20 @@
   <noscript><p class="nota">Ligue o JavaScript para ver o cardápio, ou peça pelo WhatsApp (22) 99935-0199.</p></noscript>
 </section>
 
+<section class="casa" id="loja" aria-labelledby="t-casa">
+  <div class="casa-texto entra">
+    <h2 id="t-casa">O sabor que virou referência na cidade</h2>
+    <p>A Biju Lanches faz hambúrguer em Casimiro de Abreu e só trabalha com entrega. De terça a domingo, à noite, sai de tudo: X-Tudo, picanha, trio, porção e box para dividir com a família.</p>
+    <p id="historia" hidden></p>
+    <p>Mais de 5 mil pessoas acompanham a loja no Instagram.</p>
+  </div>
+  <div class="casa-nota entra"><b data-loja="nota">5,0</b><p><span class="estrelas"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg></span><strong><span data-loja="avaliacoes">227</span> avaliações</strong> no Google</p></div>
+  <figure class="casa-fala entra"><blockquote>“Aos nossos clientes, obrigada pela confiança e por escolherem a Biju Lanches. E aos nossos colaboradores, nossa gratidão por toda dedicação e empenho. Essa conquista é de todos nós!”</blockquote><figcaption>A loja, no Instagram, quando ganhou a placa Diamante</figcaption></figure>
+</section>
+
 <section class="prova" id="avaliacao" aria-labelledby="t-prova">
   <img src="assets/img/insta/placa.webp" width="1000" height="1029" loading="lazy" alt="Placa Qualidade Diamante da Brendi com o nome Biju Lanches, 4318 pedidos analisados e nota 4,7">
-  <div class="prova-nota entra"><b>4,7</b><p>de nota média, em 4.318 pedidos analisados.</p></div>
+  <div class="prova-nota entra"><b>4.318</b><p>pedidos analisados, nota média 4,7.</p></div>
   <div class="prova-texto entra">
     <h2 id="t-prova">Qualidade Diamante 2026</h2>
     <p>A placa é da Brendi, a plataforma onde a loja recebe os pedidos.</p>
@@ -157,10 +168,11 @@
 
 <dialog class="menu" id="menu" aria-label="Menu">
   <button type="button" id="fecha-menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>fechar</button>
-  <nav><a href="#inicio">início</a><a href="#cardapio" data-cat="lanches">lanches</a><a href="#cardapio" data-cat="combos">combos</a><a href="#cardapio" data-cat="batata">batata</a><a href="#cardapio" data-cat="bebida">bebida</a><a href="#entrega">entrega</a><a href="#contato">contato</a></nav>
+  <nav><a href="#inicio">início</a><a href="#cardapio" data-cat="lanches">lanches</a><a href="#cardapio" data-cat="combos">combos</a><a href="#cardapio" data-cat="batata">batata</a><a href="#cardapio" data-cat="bebida">bebida</a><a href="#loja">a loja</a><a href="#entrega">entrega</a><a href="#contato">contato</a></nav>
   <div class="menu-pe">
     <p data-funciona="Maiuscula">Terça a domingo, a partir das 18:30</p>
     <p>Só delivery, em Casimiro de Abreu</p>
+    <p>Nota <span data-loja="nota">5,0</span> no Google, <span data-loja="avaliacoes">227</span> avaliações</p>
     <p class="menu-botoes"><a data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>WhatsApp</a><a target="_blank" rel="noopener" href="https://www.instagram.com/biju_lanches/">@biju_lanches</a></p>
   </div>
 </dialog>
@@ -215,7 +227,7 @@
   </div>
 </dialog>
 
-<script src="assets/js/config.js?v=98"></script>
-<script src="assets/js/main.js?v=98"></script>
+<script src="assets/js/config.js?v=99"></script>
+<script src="assets/js/main.js?v=99"></script>
 </body>
 </html>

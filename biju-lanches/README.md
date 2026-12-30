@@ -29,6 +29,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Horário:** `horario`, um por dia da semana: `["18:30", null]` abre 18:30 e o fechamento ainda não foi confirmado; `null` não abre. Trocar o segundo `null` por `"23:30"` já muda o rodapé, o menu, a sacola e o aviso para "das 18:30 às 23:30". Pode passar da meia-noite (`"01:00"`). Sem fechamento, o aviso mostra "aberto" até meia-noite. Folga ou feriado: data em `folgas`.
 - **Loja fechada:** no dia que não abre (segunda e `folgas`), a entrada para em "Estamos fechados" e nenhum botão de pedido funciona. Nos outros dias o pedido funciona a qualquer hora; antes das 18:30 a sacola avisa que a loja ainda vai abrir. Para mostrar o site a qualquer hora, use `?loja=aberta` no fim do link (ou `?loja=fechada` para ver o aviso).
 - **Entrega:** `entrega` (`taxa`, `tempo`, `minimo`, `bairros`). Enquanto for `null`, o site não mostra número: diz que a loja confirma na conversa, ou esconde a linha.
+- **A loja (nota, avaliações e história):** `loja`, no `config.js`. A nota 5,0 e as 227 avaliações são do Google, conferidas em 30/12/2026: atualizar de vez em quando. `historia` é uma frase sobre o começo da loja (ano, quem abriu); só entra com a palavra do dono. O título é a frase da bio do Instagram e o recado é da legenda do post da placa. Não pôr link para as avaliações: a página do Google mostra o endereço.
 - **Só delivery:** não existe retirada. O endereço da loja não aparece em lugar nenhum do site (o dono trabalha de casa), nem link de mapa. Não acrescente.
 - **Pagamento:** o cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
 - **Troco:** valor menor que o total trava o fechamento, com aviso. Maior mostra "Seu troco", que sai também na mensagem e na notinha, sempre sem a taxa.
@@ -48,6 +49,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 ## Pendências com a loja
 - [ ] Confirmar se o (22) 99935-0199 recebe pedidos: um post fixado chama o número de "suporte".
 - [ ] Horário de fechamento de cada dia.
+- [ ] História: em que ano abriu, quem começou e de onde vem o nome "Biju". Vai em `loja.historia`.
 - [ ] Chave Pix, se quiser receber antes da entrega.
 - [ ] Tempo médio de entrega, pedido mínimo e bairros atendidos.
 - [ ] Conferir com o dono a lista de adicionais e valores (veio do Brendi; "Onion Rings" voltou em 27/12/2026).
