@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0d0b">
+<meta name="referrer" content="no-referrer">
+<title>Biju Lanches | Estoque</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=98">
+<style>
+/* Painel do dono: marca o que acabou e o site muda na hora. Os itens vêm do mesmo config.js do site */
+:root { color-scheme: dark; --preto: #0f0d0b; --carvao: #1a1714; --risco: #3b342d; --brasa: #f2a71b; --creme: #f4e8d3; --claro: #f8e8c8; --ouro-claro: #f6c65a; --cobre: #8f5e25; --cafe: #1c0f06; --lado: clamp(16px, 4vw, 48px); }
+* { box-sizing: border-box; margin: 0; } [hidden] { display: none !important; }
+body { min-height: 100dvh; background: var(--preto) url(../assets/img/grao.webp); color: var(--creme); font: 400 1rem/1.45 Rubik, system-ui, sans-serif; }
+h1, h2 { font: 400 2.600rem/1 Anton, Impact, sans-serif; text-transform: uppercase; } h2 { font-size: 1.700rem; color: var(--brasa); }
+input, button { font: inherit; color: inherit; } button { cursor: pointer; touch-action: manipulation; } .ic { width: 22px; height: 22px; flex: none; }
+:focus-visible { outline: 3px solid var(--creme); outline-offset: 2px; }
+.bt { min-height: 54px; padding: 0 22px; border: 2px solid var(--ouro-claro); border-radius: 16px; background: var(--brasa); color: #140a03; font-weight: 600; text-decoration: none; }
+.leve { display: inline-grid; place-items: center; min-height: 46px; padding: 0 16px; border: 2px solid var(--cobre); border-radius: 16px; background: none; color: var(--creme); font-weight: 600; text-decoration: none; }
+
+.entrada { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px var(--lado); text-align: center; } .entrada img { width: 150px; height: 150px; border-radius: 50%; }
+.entrada form { display: grid; gap: 12px; width: min(340px, 86vw); text-align: left; } .entrada label { display: grid; gap: 6px; color: var(--ouro-claro); font-weight: 600; }
+.campo { width: 100%; min-height: 54px; padding: 0 16px; border: 2px solid var(--cobre); border-radius: 16px; background: var(--cafe); color: var(--creme); font-size: 1.1rem; font-weight: 400; } .campo::placeholder { color: #c9964a; opacity: 1; }
+.erro { color: #ff9a80; font-weight: 500; }
+
+.topo { position: sticky; top: 0; z-index: 5; display: grid; gap: 10px; padding: 14px var(--lado) 12px; background: #0c0a09; border-bottom: 1px solid var(--risco); }
+.linha1 { display: flex; align-items: center; gap: 8px; } .linha1 h1 { margin-right: auto; font-size: 2rem; }
+.resumo { color: var(--claro); font-weight: 500; } .resumo b { color: var(--ouro-claro); font-weight: 600; }
+.filtros { display: flex; gap: 8px; } .filtros .campo { min-width: 0; flex: 1; min-height: 48px; font-size: 1rem; } .filtros .leve[aria-pressed=true] { background: var(--brasa); border-color: var(--ouro-claro); color: #140a03; }
+.lista { padding: 8px var(--lado) 120px; } section { padding-top: 22px; } section ul { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.item { width: 100%; height: 100%; display: grid; grid-template-columns: 68px 1fr auto; gap: 12px; align-items: center; padding: 8px 12px 8px 8px; border: 2px solid var(--cobre); border-radius: 16px; background: var(--cafe); text-align: left; }
+.item img { width: 68px; height: 68px; border-radius: 11px; object-fit: cover; } .item strong { display: block; font-weight: 600; line-height: 1.2; } .item em { font-style: normal; color: var(--ouro-claro); font-weight: 500; }
+.chave { position: relative; width: 62px; height: 36px; border: 2px solid var(--ouro-claro); border-radius: 18px; background: var(--brasa); transition: background .16s, border-color .16s; } .chave::after { content: ""; position: absolute; top: 3px; left: 29px; width: 26px; height: 26px; border-radius: 50%; background: #140a03; transition: left .16s, background .16s; }
+.item[aria-checked=false] { background: none; border-color: var(--risco); } .item[aria-checked=false] img { filter: grayscale(.85) brightness(.65); } .item[aria-checked=false] strong { text-decoration: line-through; text-decoration-thickness: 2px; } .item[aria-checked=false] em { color: #ff9a80; } .item[aria-checked=false] .chave { background: none; border-color: var(--claro); } .item[aria-checked=false] .chave::after { left: 3px; background: var(--claro); } .item[aria-busy=true] { opacity: .6; }
+.nada { padding: 40px 0; text-align: center; }
+.aviso { position: fixed; z-index: 9; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); margin: auto; width: fit-content; max-width: calc(100% - 32px); padding: 13px 18px; border-radius: 16px; background: var(--creme); color: #17120d; font-weight: 600; text-align: center; opacity: 0; transform: translateY(16px); transition: opacity .2s, transform .2s; pointer-events: none; } .aviso.on { opacity: 1; transform: none; }
+@media (min-width: 760px) { .topo { grid-template-columns: 1fr minmax(320px, 460px); align-items: center; } .linha1 { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="entrada" id="entrada">
+  <img src="../assets/img/logo-320.webp" width="320" height="320" alt="Biju Lanches">
+  <h1>Estoque</h1>
+  <p>Marque o que acabou. O site muda na hora.</p>
+  <form id="form">
+    <input type="text" name="usuario" value="biju" autocomplete="username" hidden>
+    <label>Senha <input class="campo" id="senha" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></label>
+    <p class="erro" id="erro" role="alert" hidden></p>
+    <button class="bt" id="entra">Entrar</button>
+  </form>
+</main>
+
+<div id="painel" hidden>
+  <header class="topo">
+    <div class="linha1"><h1>Estoque</h1><a class="leve" href="../" target="_blank" rel="noopener">Ver o site</a><button class="leve" type="button" id="sair">Sair</button></div>
+    <p class="resumo" id="resumo" role="status"></p>
+    <div class="filtros"><input class="campo" id="busca" type="search" placeholder="Buscar lanche" aria-label="Buscar lanche" autocomplete="off"><button class="leve" type="button" id="so" aria-pressed="false">Esgotados</button></div>
+  </header>
+  <main class="lista" id="lista"></main>
+</div>
+<p class="aviso" id="aviso" role="status"></p>
+
+<script src="../assets/js/config.js?v=98"></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SITE, $ = function (s) { return document.querySelector(s); }, GUARDA = "biju-painel", senha = "", so = false, itens = [], porId = {}, hora;
+  S.cardapio.forEach(function (c) { c.itens.forEach(function (i) { var x = { f: i.f, n: i.n, p: i.p, cat: c.nome, acabou: !!i.esgotado }; itens.push(x); porId[i.f] = x; }); });
+  var limpo = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); };
+  var preco = function (v) { return "R$\u00a0" + (v % 1 ? v.toFixed(2).replace(".", ",") : v); };
+  function banco(rota, corpo) {
+    return fetch(S.estoque.url + rota, { method: corpo ? "POST" : "GET", cache: "no-store", headers: { apikey: S.estoque.chave, "Content-Type": "application/json" }, body: corpo && JSON.stringify(corpo) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject({ senha: r.status === 401 || r.status === 403 }); });
+  }
+  function avisar(t) { var a = $("#aviso"); a.textContent = t; a.classList.add("on"); clearTimeout(hora); hora = setTimeout(function () { a.classList.remove("on"); }, 2600); }
+  function erro(t) { $("#erro").textContent = t; $("#erro").hidden = !t; }
+  function resumo() { var n = itens.filter(function (i) { return i.acabou; }).length; $("#resumo").innerHTML = "<b>" + (itens.length - n) + "</b> à venda, <b>" + n + "</b> " + (n === 1 ? "esgotado" : "esgotados"); }
+  function botao(i) { return '<li><button type="button" class="item" role="switch" aria-checked="' + !i.acabou + '" data-f="' + i.f + '"><img src="../assets/img/itens/' + i.f + '.webp" width="68" height="68" loading="lazy" alt=""><span><strong>' + i.n + "</strong>" + preco(i.p) + " <em>" + (i.acabou ? "Esgotado" : "À venda") + '</em></span><span class="chave" aria-hidden="true"></span></button></li>'; }
+  function pintar() {
+    var b = limpo($("#busca").value).replace(/ /g, ""), h = S.cardapio.map(function (c) {
+      var l = itens.filter(function (i) { return i.cat === c.nome && (!so || i.acabou) && limpo(i.n + c.nome).replace(/ /g, "").indexOf(b) >= 0; });
+      return l.length ? "<section><h2>" + c.nome + "</h2><ul>" + l.map(botao).join("") + "</ul></section>" : "";
+    }).join("");
+    $("#lista").innerHTML = h || '<p class="nada">' + (so && !b ? "Nada esgotado. Está tudo à venda." : "Nada com esse nome.") + "</p>"; resumo();
+  }
+  function trocar(i, acabou) { /* mexe só no botão tocado: a lista não pula */
+    i.acabou = acabou; var b = $('[data-f="' + i.f + '"]'); if (b) { b.setAttribute("aria-checked", !acabou); b.querySelector("em").textContent = acabou ? "Esgotado" : "À venda"; } resumo();
+  }
+  function ler() { return banco("itens?select=f,esgotado").then(function (l) { l.forEach(function (x) { if (porId[x.f]) porId[x.f].acabou = x.esgotado; }); }); }
+  function abrir() { $("#entrada").hidden = true; $("#painel").hidden = false; pintar(); }
+  function sair(t) { try { localStorage.removeItem(GUARDA); } catch (e) {} senha = ""; $("#senha").value = ""; $("#painel").hidden = true; $("#entrada").hidden = false; erro(t || ""); }
+  function entrar(s) {
+    $("#entra").disabled = true; $("#entra").textContent = "Entrando"; erro("");
+    return banco("rpc/entrar", { chave: s }).then(function (ok) { if (!ok) return sair("Senha errada. Confira e tente de novo."); senha = s; try { localStorage.setItem(GUARDA, s); } catch (e) {} return ler().then(abrir); })
+      .catch(function () { erro("Sem conexão com o estoque. Veja a internet e tente de novo."); }).then(function () { $("#entra").disabled = false; $("#entra").textContent = "Entrar"; });
+  }
+  $("#form").addEventListener("submit", function (e) { e.preventDefault(); entrar($("#senha").value.trim()); });
+  $("#sair").addEventListener("click", function () { sair(); });
+  $("#busca").addEventListener("input", pintar);
+  $("#so").addEventListener("click", function () { so = !so; this.setAttribute("aria-pressed", so); pintar(); scrollTo(0, 0); });
+  $("#lista").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-f]"); if (!b || b.getAttribute("aria-busy") === "true") return;
+    var i = porId[b.dataset.f], novo = !i.acabou; trocar(i, novo); b.setAttribute("aria-busy", true);
+    banco("rpc/marcar", { chave: senha, item: i.f, acabou: novo }).then(function () { avisar(i.n + (novo ? " saiu do site" : " voltou para o site")); }, function (r) {
+      trocar(i, !novo); if (r && r.senha) return sair("A senha mudou. Entre de novo."); avisar("Não salvou. Veja a internet e toque de novo.");
+    }).then(function () { b.removeAttribute("aria-busy"); });
+  });
+  /* voltou para a tela: pega o que foi marcado em outro celular */
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && senha && !$("[aria-busy=true]")) ler().then(pintar, function () {}); });
+  try { var g = localStorage.getItem(GUARDA); if (g) entrar(g); } catch (e) {}
+})();
+</script>
+</body>
+</html>

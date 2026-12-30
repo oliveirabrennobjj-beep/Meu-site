@@ -4,6 +4,9 @@ window.SITE = {
   // true = botões de WhatsApp mostram um aviso em vez de abrir a conversa (bom para demonstração)
   previa: false,
   whatsapp: "5522999350199",
+  // esgotado ao vivo: o que o dono marca em /painel/ vale por cima do "esgotado" daqui. null = só este arquivo.
+  // A chave é pública: só deixa ler. Para marcar, o banco pede a senha do painel
+  estoque: { url: "https://hntgmdnbelloljrolggl.supabase.co/rest/v1/", chave: "sb_publishable_OdgSbWlfHzVb72_eubrrRA_Q8ofIfFm" },
   mensagem: "Olá, Biju Lanches! Vim pelo site e quero fazer um pedido.",
   // por quantos minutos o pedido fica guardado no celular do cliente depois que ele sai do site
   guardarMinutos: 50,
@@ -53,19 +56,24 @@ window.SITE = {
   // null = ainda não confirmado com a loja: o site não mostra número. Exemplos: taxa: "R$ 4 a R$ 20", tempo: "30 a 50 min",
   // minimo: "R$ 20", bairros: "Centro, Mataruna e Industrial"
   entrega: { taxa: null, tempo: null, minimo: null, bairros: null },
-  // capa: 3 linhas da manchete por lanche (até uns 10 toques por linha)
-  capa: [
-    { f: "x-tudo-picanha", linhas: ["X-Tudo", "na Biju", "tem frango"] },
-    { f: "x-tudo-duplo", linhas: ["O X-Tudo", "vezes", "dois"] },
-    { f: "x-tudo-de-frango", linhas: ["Frango", "desfiado", "da casa"] },
-    { f: "egg-x-bacon-duplo", linhas: ["Bacon em", "dobro", "e ovo"] }
+  // banners do topo, na ordem. Passam sozinhos e no dedo. f = lanche com foto recortada em assets/img/palco/.
+  // cor: vermelho, creme, ouro ou dois. Item esgotado some do topo sozinho
+  vitrine: [
+    { f: "x-tudo", cor: "vermelho" },
+    { f: "x-tudo-duplo", cor: "creme" },
+    { f: "box-biju", cor: "ouro" },
+    { f: "duplo-picanha", cor: "ouro" },
+    { f: "egg-x-bacon-duplo", cor: "dois" },
+    { f: "x-tudo-de-frango", cor: "creme" },
+    { f: "x-tudo-picanha", cor: "vermelho" }
   ],
-  destaques: [
-    { f: "x-tudo", linhas: ["X-Tudo"], fundo: "#a51c10" },
-    { f: "duplo-picanha", linhas: ["Duplo", "Picanha"], fundo: "#1b110b" },
-    { f: "box-biju", linhas: ["Box", "Biju"], fundo: "#a8500f" },
-    { f: "brioche-fit", linhas: ["Brioche", "Fit"], fundo: "#3d1f12" },
-    { f: "picanha-cheddar-bacon", linhas: ["Picanha", "Cheddar", "Bacon"], fundo: "#7c160e" }
+  // botões do rodapé no celular e do menu no computador. cats = categorias que cada um abre
+  abas: [
+    { id: "lanches", n: "Lanches", cats: ["burguer", "picanha", "frango", "artesanais", "dogs"] },
+    { id: "combos", n: "Combos", cats: ["trios", "box"] },
+    { id: "batata", n: "Batata", cats: ["porcoes"] },
+    { id: "massa", n: "Massa", cats: ["nhoque"] },
+    { id: "bebida", n: "Bebida", cats: ["bebidas"] }
   ],
   cardapio: [
     { id: "burguer", foto: true, nome: "Burguer", itens: [
@@ -115,23 +123,23 @@ window.SITE = {
       { f: "brioche-supreme", n: "Brioche Supreme", p: 35, esgotado: true, d: "Pão brioche, hambúrguer bovino artesanal, muçarela empanada, bacon, anéis de cebola e maionese de bacon da casa." }
     ] },
     { id: "trios", foto: true, nome: "Trios", frase: "Lanche, batata e bebida num preço só.", itens: [
-      { f: "trio-tradicional", n: "Trio Tradicional", p: 24, d: "X-Tudo, batata frita e um Guara Crac." },
-      { f: "trio-duplo", n: "Trio Duplo", p: 27, d: "X-Tudo Duplo, batata frita e um Guara Crac." },
-      { f: "trio-turbinado-1", n: "Trio Turbinado 1.0", p: 32, d: "X-Tudo, batata com creme de cheddar e bacon e um Guara Crac." },
-      { f: "trio-turbinado-2", n: "Trio Turbinado 2.0", p: 36, d: "X-Tudo, batata com creme de cheddar e bacon e uma Coca-Cola lata." }
+      { f: "trio-tradicional", n: "Trio Tradicional", p: 24, vem: ["1 X-Tudo", "1 batata frita", "1 Guara Crac"], d: "X-Tudo, batata frita e um Guara Crac." },
+      { f: "trio-duplo", n: "Trio Duplo", p: 27, vem: ["1 X-Tudo Duplo", "1 batata frita", "1 Guara Crac"], d: "X-Tudo Duplo, batata frita e um Guara Crac." },
+      { f: "trio-turbinado-1", n: "Trio Turbinado 1.0", p: 32, vem: ["1 X-Tudo", "1 batata turbinada", "1 Guara Crac"], d: "X-Tudo, batata com creme de cheddar e bacon e um Guara Crac." },
+      { f: "trio-turbinado-2", n: "Trio Turbinado 2.0", p: 36, vem: ["1 X-Tudo", "1 batata turbinada", "1 Coca-Cola lata"], d: "X-Tudo, batata com creme de cheddar e bacon e uma Coca-Cola lata." }
     ] },
     { id: "box", foto: true, nome: "Box", itens: [
-      { f: "box-biju", n: "Box Biju", p: 95, d: "Oito mini sanduíches variados, batata turbinada com cheddar e bacon e quatro molhos." },
-      { f: "box-galera", n: "Box Galera", p: 100, d: "Dois X-Tudo, dois Egg X Bacon e uma porção de batata turbinada." },
-      { f: "box-casal", n: "Box Casal", p: 60, d: "Dois mini X-Tudo, dois mini Picanha Cheddar Bacon, batata turbinada e quatro molhos." },
-      { f: "box-explosao", n: "Box Explosão", p: 55, d: "Dois X-Tudo no tamanho tradicional, batata turbinada, maionese caseira e ketchup." },
-      { f: "box-turbinada", n: "Box Turbinada", p: 55, d: "Caixa de batata com cheddar e bacon." }
+      { f: "box-biju", n: "Box Biju", p: 95, vem: ["8 mini sanduíches", "Batata turbinada", "4 molhos"], esgotado: true, d: "Oito mini sanduíches variados, batata turbinada com cheddar e bacon e quatro molhos." },
+      { f: "box-galera", n: "Box Galera", p: 100, vem: ["2 X-Tudo", "2 Egg X Bacon", "1 batata turbinada"], d: "Dois X-Tudo, dois Egg X Bacon e uma porção de batata turbinada." },
+      { f: "box-casal", n: "Box Casal", p: 60, vem: ["2 mini X-Tudo", "2 mini Picanha Cheddar Bacon", "Batata turbinada", "4 molhos"], esgotado: true, d: "Dois mini X-Tudo, dois mini Picanha Cheddar Bacon, batata turbinada e quatro molhos." },
+      { f: "box-explosao", n: "Box Explosão", p: 55, vem: ["2 X-Tudo", "Batata turbinada", "Maionese e ketchup"], d: "Dois X-Tudo no tamanho tradicional, batata turbinada, maionese caseira e ketchup." },
+      { f: "box-turbinada", n: "Box Turbinada", p: 55, vem: ["Batata com cheddar e bacon"], d: "Caixa de batata com cheddar e bacon." }
     ] },
     { id: "dogs", foto: true, nome: "Cachorro-quente", itens: [
-      { f: "cachorro-quente", n: "Cachorro Quente", p: 7, esgotado: true, d: "Salsicha, milho, ervilha, ovo de codorna, bacon, batata palha, maionese e ketchup." },
-      { f: "cachorro-quente-mussarela", n: "Cachorro Quente com Mussarela", p: 9, esgotado: true, d: "Salsicha, milho, ervilha, ovo de codorna, bacon e batata palha, coberto com muçarela derretida." },
-      { f: "cachorro-quente-linguica", n: "Cachorro Quente Linguiça", p: 10, esgotado: true, d: "Linguiça, milho, ervilha, ovo de codorna, bacon, batata palha, maionese e ketchup." },
-      { f: "dog-frango-cheddar", n: "Dog Frango Cheddar", p: 14, esgotado: true, d: "Frango desfiado, milho, muçarela, creme de cheddar da casa, bacon, batata palha, molho verde e ovo de codorna." }
+      { f: "cachorro-quente", n: "Cachorro Quente", p: 7, d: "Salsicha, milho, ervilha, ovo de codorna, bacon, batata palha, maionese e ketchup." },
+      { f: "cachorro-quente-mussarela", n: "Cachorro Quente com Mussarela", p: 9, d: "Salsicha, milho, ervilha, ovo de codorna, bacon e batata palha, coberto com muçarela derretida." },
+      { f: "cachorro-quente-linguica", n: "Cachorro Quente Linguiça", p: 10, d: "Linguiça, milho, ervilha, ovo de codorna, bacon, batata palha, maionese e ketchup." },
+      { f: "dog-frango-cheddar", n: "Dog Frango Cheddar", p: 14, d: "Frango desfiado, milho, muçarela, creme de cheddar da casa, bacon, batata palha, molho verde e ovo de codorna." }
     ] },
     { id: "nhoque", foto: true, nome: "Nhoque", itens: [
       { f: "nhoque-4-queijos-bacon", n: "Nhoque 4 Queijos com Bacon", p: 30, esgotado: true, d: "500 g. Massa de aipim, molho branco caseiro, provolone, parmesão, mussarela, gorgonzola e bacon crocante." },
@@ -149,14 +157,14 @@ window.SITE = {
     ] },
     { id: "bebidas", foto: true, nome: "Bebidas", itens: [
       { f: "guara-crac", n: "Guara Crac", p: 2.5, d: "" },
-      { f: "guaravita", n: "Guaravita", p: 2.5, d: "" },
+      { f: "guaravita", n: "Guaravita", p: 2.5, esgotado: true, d: "" },
       { f: "coca-cola-lata", n: "Coca-Cola Lata", p: 8, d: "" },
       { f: "coca-cola-lata-zero", n: "Coca-Cola Lata Zero", p: 8, d: "" },
       { f: "coca-cola-zero-600ml", n: "Coca-Cola Zero 600ml", p: 10, d: "" },
-      { f: "flexa-guarana-2-litros", n: "Flexa Guaraná 2 litros", p: 10, d: "" },
+      { f: "flexa-guarana-2-litros", n: "Flexa Guaraná 2 litros", p: 10, esgotado: true, d: "" },
       { f: "coca-cola-2-litros", n: "Coca-Cola 2 litros", p: 15, d: "" },
-      { f: "coca-cola-zero-2-litros", n: "Coca-Cola Zero 2 litros", p: 15, d: "" },
-      { f: "coca-cola-600ml", n: "Coca-Cola 600ml", p: 10, esgotado: true, d: "" }
+      { f: "coca-cola-zero-2-litros", n: "Coca-Cola Zero 2 litros", p: 15, esgotado: true, d: "" },
+      { f: "coca-cola-600ml", n: "Coca-Cola 600ml", p: 10, d: "" }
     ] }
   ]
 };
