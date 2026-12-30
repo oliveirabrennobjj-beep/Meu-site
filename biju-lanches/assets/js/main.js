@@ -516,6 +516,20 @@
   }
   estoque(); setInterval(estoque, 60000); document.addEventListener("visibilitychange", estoque);
 
+  /* O celular guarda a página por até 10 minutos. Se a que está no ar é mais nova, recarrega uma vez.
+     Não mexe com janela aberta nem com quem está digitando; a sacola fica guardada. */
+  function atualizar() {
+    if (document.hidden) return;
+    fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then(function (r) {
+      var nova = Date.parse(r.headers.get("last-modified")), dig = document.activeElement;
+      if (!r.ok || !(nova > Date.parse(document.lastModified) + 1500)) return;
+      if ($("dialog[open]") || (dig && /^(INPUT|TEXTAREA|SELECT)$/.test(dig.tagName))) return;
+      if (sessionStorage.getItem("biju-versao") === String(nova)) return;
+      sessionStorage.setItem("biju-versao", nova); location.reload();
+    }).catch(function () {});
+  }
+  atualizar(); document.addEventListener("visibilitychange", atualizar);
+
   abas(); listar(); pintar();
   if (voltou) setTimeout(function () { avisar("Seu pedido ficou guardado: " + voltou + (voltou > 1 ? " itens" : " item")); }, $("#carga") ? 1900 : 500);
 })();
