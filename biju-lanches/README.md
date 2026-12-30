@@ -14,7 +14,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Buscar na loja:** `retirada: false`. Com `true`, a sacola pergunta "Entrega" ou "Buscar na loja", esconde o endereço e a mensagem sai com "Retirada na loja".
 - **Pagamento:** o cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
 - **Mensagem do WhatsApp:** cada item, cada adicional e cada dado sai em uma linha, com um risco entre os itens. Montada em `link()` e `dados()`, no `assets/js/main.js`; a notinha usa os mesmos dados.
-- **Versão dos arquivos:** o `index.html` chama os CSS e JS com `?v=95`. Ao mudar um deles, aumente o número: sem isso o celular pode mostrar a versão antiga guardada.
+- **Versão dos arquivos:** o `index.html` chama os CSS e JS com `?v=NÚMERO`. Ao mudar um deles, aumente o número: sem isso o celular pode mostrar a versão antiga guardada.
 - **Faixa "Quer levar junto?" da sacola:** `levaJunto`, na ordem em que aparece. Arrasta para o lado.
 - **Endereço:** `index.html`.
 - **Cores e fontes:** topo de `assets/css/styles.css`.
