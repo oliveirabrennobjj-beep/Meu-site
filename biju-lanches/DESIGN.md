@@ -6,7 +6,7 @@
 - **Modo escuro do Samsung Internet:** escurece todo fundo claro e clareia texto escuro, sem opção para o site evitar. Por isso o que está escolhido é marcado por contorno, ícone e visto, nunca só por fundo claro. Ele também apaga letra cinza ou bege: texto pequeno é sempre creme claro ou dourado.
 - **Fontes:** Anton em caixa-alta para manchetes e preços; Rubik para o resto: cheia e de canto macio, como as letras da logo. A Barlow fina foi recusada pelo Brenno ("letra apagada").
 - **Formas:** todo botão tem canto de 14 a 16 px (`--raio`) e contorno dourado ou cobre; nem quadrado, nem pílula (o Brenno recusou os dois). Fotos do cardápio e do mural ficam de canto reto, encostadas. Topo e categorias são chips redondos. Nada de cartão com sombra ou degradê sobre foto. Ação nunca é só texto sublinhado: é botão.
-- **Cada seção com um desenho próprio:** capa em pôster, carrossel de tela cheia, prova em papel claro com a placa e o 4,7 gigante, cardápio em lista com a foto de cada item ao lado do nome e do preço, trios prontos, mural desalinhado.
+- **Cada seção com um desenho próprio:** capa em pôster, carrossel de tela cheia, prova em papel claro com a placa e o 4,7 gigante, cardápio em lista (trios são uma categoria, sem seção repetida) com a foto de cada item ao lado do nome e do preço, mural desalinhado.
 - **Sem vazio:** todo bloco fecha de borda a borda (mural em mosaico, foto por categoria, letreiro de preços).
 - **Lanche:** o "+" abre uma tela rápida com adicionais em grupos, quantidade e o total no botão. Bebida e porção vão direto para a sacola.
 - **Fim do pedido:** a notinha sai linha por linha; "Enviar no WhatsApp" fica sempre à vista. Animação adaptada do Receipt Printer de @emiralbayrak038 (21st.dev).
