@@ -13,6 +13,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Entrega:** `entrega` (`taxa`, `tempo`, `minimo`, `bairros`). Enquanto for `null`, o site não mostra número: diz que a loja confirma na conversa, ou esconde a linha.
 - **Buscar na loja:** `retirada: false`. Com `true`, a sacola pergunta "Entrega" ou "Buscar na loja", esconde o endereço e a mensagem sai com "Retirada na loja".
 - **Pagamento:** o cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
+- **Mensagem do WhatsApp:** cada item, cada adicional e cada dado sai em uma linha, com um risco entre os itens. Montada em `link()` e `dados()`, no `assets/js/main.js`; a notinha usa os mesmos dados.
 - **Faixa "Quer levar junto?" da sacola:** `levaJunto`, na ordem em que aparece. Arrasta para o lado.
 - **Endereço:** `index.html`.
 - **Cores e fontes:** topo de `assets/css/styles.css`.
