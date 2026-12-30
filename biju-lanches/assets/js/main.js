@@ -147,13 +147,14 @@
   var adic = {}; S.adicionais.forEach(function (g) { g.itens.forEach(function (a) { adic[a.id] = a; }); });
   var campo = function (n) { return $("#c-" + n); }, val = function (n) { return campo(n).value.trim(); };
   var pag = function () { var r = $("[name=pag]:checked"); return r ? r.value : ""; };
-  var comoPaga = function () { var t = val("troco"); return pag() + (pag() === "Dinheiro" && t ? ", troco para " + (/^\d+([.,]\d+)?$/.test(t) ? "R$ " + t : t) : ""); };
+  var troco = function () { var t = pag() === "Dinheiro" ? val("troco") : ""; return /^\d+([.,]\d+)?$/.test(t) ? "R$ " + t : t; };
   function nova(f, q, a) { return { k: ++serie, f: f, q: q, a: a || {} }; }
   function aceita(f) { return S.adicionais.length && S.semAdicional.indexOf(f) < 0 && !semNaCategoria(f); }
   function semNaCategoria(f) { return S.cardapio.some(function (c) { return S.semAdicional.indexOf(c.id) >= 0 && c.itens.indexOf(porId[f]) >= 0; }); }
   var nAdic = function (l) { return Object.keys(l.a).reduce(function (s, x) { return s + l.a[x]; }, 0); };
   var preco = function (l) { return l.q * (porId[l.f].p + Object.keys(l.a).reduce(function (s, x) { return s + l.a[x] * adic[x].p; }, 0)); };
-  var listaAdic = function (l) { return Object.keys(l.a).map(function (x) { return (l.a[x] > 1 ? l.a[x] + "x " : "") + adic[x].n; }).join(", "); };
+  var adicionados = function (l) { return Object.keys(l.a).map(function (x) { return (l.a[x] > 1 ? l.a[x] + "x " : "") + adic[x].n; }); };
+  var listaAdic = function (l) { return adicionados(l).join(", "); };
   var qtd = function () { return pedido.reduce(function (s, l) { return s + l.q; }, 0); };
   var soma = function () { return pedido.reduce(function (s, l) { return s + preco(l); }, 0); };
   var linhaDe = function (k) { return pedido.filter(function (l) { return l.k === +k; })[0]; };
@@ -273,22 +274,28 @@
   });
   var retira = function () { return S.retirada && $("[name=modo]:checked").value === "retirar"; };
   $("#modo").hidden = !S.retirada;
-  function endereco() { return [val("rua") + (val("num") ? ", " + val("num") : ""), val("bairro")].filter(Boolean).join(" - "); }
+  var nomeDe = function (l) { return porId[l.f].n + (l.f === "egg-cheddar-frango" ? " (frango)" : ""); };
+  /* cada dado em uma linha, igual na mensagem e na notinha */
+  function dados() {
+    var d = [["Nome", val("nome")]];
+    if (retira()) d.push(["Entrega", "Retirada na loja"]);
+    else d.push(["Endereço", val("rua")], ["Número", val("num")], ["Bairro", val("bairro")], ["Referência", val("ref")]);
+    d.push(["Pagamento", pag() && pag() + (retira() ? ", na retirada" : ", na entrega")], ["Troco para", troco()], ["Observação", val("obs")]);
+    return d.filter(function (x) { return x[1]; });
+  }
   function link() {
-    var t = ["Olá, Biju Lanches! Quero fazer este pedido:", ""];
+    var risco = "────────────", t = ["Olá, Biju Lanches! Quero fazer este pedido:", "", risco];
     pedido.forEach(function (l) {
-      t.push(l.q + "x " + porId[l.f].n + (l.f === "egg-cheddar-frango" ? " (frango)" : "") + " - " + curto(preco(l)));
-      if (nAdic(l)) t.push("   " + (l.q > 1 ? "cada um com: " : "com: ") + listaAdic(l));
+      t.push("*" + l.q + "x " + nomeDe(l) + "*", curto(preco(l)));
+      if (nAdic(l) && l.q > 1) t.push("Em cada um:");
+      adicionados(l).forEach(function (x) { t.push("+ " + x); });
+      t.push(risco);
     });
-    t.push("", "*Total: " + brl(soma()) + "*" + (retira() ? "" : " (sem a taxa de entrega)"));
-    if (val("nome")) t.push("", "Nome: " + val("nome"));
-    if (retira()) t.push("Retirada na loja");
-    else { if (endereco()) t.push("Entregar em: " + endereco()); if (val("ref")) t.push("Referência: " + val("ref")); }
-    if (pag()) t.push((retira() ? "Pago na retirada: " : "Pago na entrega: ") + comoPaga());
-    if (val("obs")) t.push("Observação: " + val("obs"));
+    t.push("*TOTAL: " + brl(soma()) + "*"); if (!retira()) t.push("Sem a taxa de entrega");
+    t.push(risco, ""); dados().forEach(function (x) { t.push("*" + x[0] + ":* " + x[1]); });
     $("#troco").hidden = pag() !== "Dinheiro"; $("#endereco").hidden = retira(); $("#retirada").hidden = !retira();
     $("#taxa").textContent = retira() ? "Você paga quando buscar na loja." : S.entrega.taxa ? "Mais a taxa de entrega: " + S.entrega.taxa + "." : "Sem a taxa de entrega. A loja confirma o valor na conversa.";
-    $("#pagar legend").textContent = "Como vai pagar? Você paga na hora da " + (retira() ? "retirada." : "entrega.");
+    $("#pagar legend small").textContent = "Você paga na hora da " + (retira() ? "retirada." : "entrega.");
     var a = $("#enviar"); a.href = zap(t.join("\n")); a.target = "_blank"; a.rel = "noopener";
   }
   function confere() { /* devolve true quando dá para fechar */
@@ -394,13 +401,12 @@
     return q;
   })();
   function nota() {
-    var v = function (n) { return esc(val(n)); }, d = new Date(), l = function (a, b) { return "<p class=\"par\"><span>" + a + "</span><span>" + b + "</span></p>"; };
+    var d = new Date(), l = function (a, b) { return "<p class=\"par\"><span>" + a + "</span><span>" + b + "</span></p>"; };
     var barras = "", k; for (k = 0; k < 55; k++) barras += '<rect x="' + k * 4 + '" width="' + [1.3, 2.6, 1.3, 3.2, 0, 2][(k * 13 + d.getMinutes() + k * k % 7) % 6] + '" height="34"/>';
-    var dados = "<p>Nome: " + v("nome") + "</p>" + (retira() ? "<p>Retirada na loja</p>" : "<p>Entrega: " + esc(endereco()) + "</p>" + (v("ref") ? "<p>Ref.: " + v("ref") + "</p>" : "")) + "<p>Paga na " + (retira() ? "retirada: " : "entrega: ") + esc(comoPaga()) + "</p>" + (v("obs") ? "<p>Obs.: " + v("obs") + "</p>" : "");
     $("#papel-corpo").innerHTML = "<h3>" + S.nome + "</h3><p class=\"meio\">Rua Lourival de Mendes Ramos, 60</p><hr>" +
-      l(d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + dados + "<hr>" +
-      pedido.map(function (x) { return l(x.q + " " + porId[x.f].n, curto(preco(x))) + (nAdic(x) ? '<p class="extra">+ ' + listaAdic(x) + (x.q > 1 ? " (em cada)" : "") + "</p>" : ""); }).join("") + "<hr>" +
-      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + "</span></p>" + (retira() ? "" : "<p>Sem a taxa de entrega</p>") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
+      l(d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + "<hr>" +
+      pedido.map(function (x) { return l("<b>" + x.q + "x " + nomeDe(x) + "</b>", curto(preco(x))) + (nAdic(x) && x.q > 1 ? '<p class="extra">Em cada um:</p>' : "") + adicionados(x).map(function (a) { return '<p class="extra">+ ' + a + "</p>"; }).join("") + "<hr>"; }).join("") +
+      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + "</span></p>" + (retira() ? "" : "<p>Sem a taxa de entrega</p>") + "<hr>" + dados().map(function (x) { return '<p class="dado"><b>' + x[0] + "</b><span>" + esc(x[1]) + "</span></p>"; }).join("") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
   }
   function imprimir() {
     nota(); if (imprime) imprime.cancel(); recibo.scrollTop = 0; $("#r-outro").hidden = true; $("#r-mudar").hidden = false;
