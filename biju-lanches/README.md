@@ -5,20 +5,27 @@ Prévia do site da Biju Lanches (Casimiro de Abreu - RJ). HTML, CSS e JavaScript
 ## Como ver
 Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://oliveirabrennobjj-beep.github.io/Meu-site/biju-lanches/>.
 
-## As três versões (um site só)
+## Links
 | Versão | Link | O que faz |
 |---|---|---|
-| Programador | `/programador/` | Mostra o site em moldura, com botão de celular ou computador e de loja aberta, fechada ou pelo horário. Copia os links do cliente. |
-| Cliente, aberta | `/aberta/` | Entra direto, loja aberta a qualquer hora. |
-| Cliente, fechada | `/fechada/` | Entra direto no aviso de fechado. |
+| Oficial | `/` | Abre e fecha pelo horário e chama o WhatsApp da loja de verdade. |
+| Prévia aberta | `/aberta/` | Loja aberta a qualquer hora. O WhatsApp só mostra um aviso. |
+| Prévia fechada | `/fechada/` | Mostra o aviso de fechado. |
+| Painel do dono | `/painel/` | Marca o que acabou; o site muda na hora. Pede senha. |
 
-As três abrem o mesmo `index.html`: mudou o site, mudou em todas. Celular ou computador é automático. Nelas o WhatsApp só mostra um aviso (`previa` no fim do link). O link oficial, sem nada no fim, abre e fecha pelo horário e chama a loja de verdade.
+É um site só: mudou o `index.html`, mudou em todas. Celular ou computador é automático. O site não tem link para nenhuma das outras; cada uma é mandada quando o Brenno pedir.
 
-**Combinado para depois:** painel do dono para marcar item como esgotado e o site mudar na hora. Precisa de um banco de dados com senha, porque o site hoje é só arquivo.
+## Painel de estoque
+- Os itens marcados ficam em um banco Supabase (`estoque`, no `config.js`). O site lê ao abrir, a cada minuto, ao voltar para a aba e ao abrir a sacola. Item que acabou já dentro da sacola trava o fechamento, com aviso.
+- A chave do `config.js` é pública e só lê. Para marcar é preciso a senha, conferida dentro do banco. **A senha não fica no repositório.**
+- O que está no banco vale mais que o `esgotado: true` do `config.js`. Sem internet ou com o banco parado, vale o `config.js`.
+- O plano grátis do Supabase para sozinho depois de uma semana sem uso: é só reativar no painel do Supabase.
 
 ## Onde mudar
-- **Preço, nome, descrição, item esgotado, WhatsApp:** `assets/js/config.js`. Para esgotar um item, acrescente `esgotado: true`.
-- **Lanches da capa e do carrossel e cor de fundo:** `capa` e `destaques`, no mesmo arquivo. O texto do carrossel é a descrição do próprio item.
+- **Preço, nome, descrição, item esgotado, WhatsApp:** `assets/js/config.js`. Para esgotar um item, use o painel (ou `esgotado: true`).
+- **Banners do topo:** `vitrine`, no mesmo arquivo: o lanche (`f`) e a cor (`vermelho`, `creme`, `ouro`, `dois`). Entram os seis primeiros; esgotado é pulado. Foto recortada em `assets/img/palco/`.
+- **O que vem nos trios e boxes:** `vem`, em cada item.
+- **Botões do rodapé:** `abas`, com as categorias de cada um. Aba com tudo esgotado some e volta sozinha.
 - **Horário:** `horario`, um por dia da semana: `["18:30", null]` abre 18:30 e o fechamento ainda não foi confirmado; `null` não abre. Trocar o segundo `null` por `"23:30"` já muda o rodapé, o menu, a sacola e o aviso para "das 18:30 às 23:30". Pode passar da meia-noite (`"01:00"`). Sem fechamento, o aviso mostra "aberto" até meia-noite. Folga ou feriado: data em `folgas`.
 - **Loja fechada:** no dia que não abre (segunda e `folgas`), a entrada para em "Estamos fechados" e nenhum botão de pedido funciona. Nos outros dias o pedido funciona a qualquer hora; antes das 18:30 a sacola avisa que a loja ainda vai abrir. Para mostrar o site a qualquer hora, use `?loja=aberta` no fim do link (ou `?loja=fechada` para ver o aviso).
 - **Entrega:** `entrega` (`taxa`, `tempo`, `minimo`, `bairros`). Enquanto for `null`, o site não mostra número: diz que a loja confirma na conversa, ou esconde a linha.
@@ -45,12 +52,12 @@ As três abrem o mesmo `index.html`: mudou o site, mudou em todas. Celular ou co
 - [ ] Tempo médio de entrega, pedido mínimo e bairros atendidos.
 - [ ] Conferir com o dono a lista de adicionais e valores (veio do Brendi; "Onion Rings" voltou em 27/12/2026).
 - [ ] Desconto de combo: o "Monte seu combo" saiu porque só somava os preços e ficava mais caro que o trio pronto. Volta se a loja der um valor.
-- [ ] Aprovar as frases da capa.
+- [ ] Conferir o conteúdo dos boxes (`vem`), tirado das descrições do Brendi.
 - [ ] Taxa de entrega: o Brendi mostra R$ 4 até 6 km, Tabicun R$ 6 ou R$ 8, Ipuca R$ 15, Professor Souza e Córrego da Luz R$ 20. O site ainda não soma; confirmar antes.
 - [ ] Descrição do Egg Cheddar Burguer da linha X Frango (no Brendi o texto fala em carne, a foto mostra frango).
 - [ ] Logo oficial em alta, sem o gorro de Natal (a loja usa três versões).
 
-Em 27/12/2026 estavam esgotados no Brendi e aparecem como "Esgotado": nhoques, cachorros-quentes, Crispy Chicken, Brioche Supreme e Coca-Cola 600ml. Voltou? Apague `esgotado: true` do item.
+Em 30/12/2026 estavam esgotados no Brendi e aparecem como "Esgotado": nhoques, Crispy Chicken, Brioche Supreme, Box Biju, Box Casal, Guaravita, Flexa Guaraná 2L e Coca-Cola Zero 2L. Voltou? Marque no painel.
 
 ## De onde vieram as fotos
-Instagram @biju_lanches (mural, parte da capa e do carrossel, placa Diamante, logo). A foto da placa foi endireitada e o reflexo do celular saiu; os números são os da placa e cardápio da loja no Brendi (70 itens).
+Instagram @biju_lanches (mural, parte dos banners, placa Diamante, logo). A foto da placa foi endireitada e o reflexo do celular saiu; os números são os da placa e cardápio da loja no Brendi (70 itens).

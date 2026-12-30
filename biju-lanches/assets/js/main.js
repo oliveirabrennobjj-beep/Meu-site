@@ -89,58 +89,51 @@
     if (a) { e.preventDefault(); e.stopPropagation(); $("#sacola").close(); avisar("Prévia do site: no ar, este botão abre o WhatsApp da loja."); }
   }, true);
 
-  /* capa */
-  var naCapa = 0;
-  $("#minis").innerHTML = S.capa.map(function (c, k) {
-    return '<button type="button" data-capa="' + k + '" aria-pressed="' + !k + '" aria-label="' + porId[c.f].n + '"><img src="assets/img/itens/' + c.f + '.webp" width="480" height="480" alt=""></button>';
-  }).join("");
-  function manchete(k) { $("#manchete").innerHTML = S.capa[k].linhas.map(function (x) { return "<span><i>" + x + "</i></span>"; }).join(""); cabe(); }
-  function cabe() { /* linha comprida encolhe a letra até caber na tela */
-    var m = $("#manchete"), larga = innerWidth >= 900; m.style.setProperty("--cabe", 1);
-    var topo = $("#manchete i").getBoundingClientRect().left, livre = larga ? [.47, .45, .66] : [1, 1, 1];
-    m.style.setProperty("--cabe", Math.min.apply(null, [1].concat($$("#manchete i").map(function (i, k) { return (larga ? innerWidth : m.clientWidth - 4) * livre[k] / (i.getBoundingClientRect().right - topo); }))));
+  /* topo: banners que passam sozinhos ou no dedo. A rolagem é a do próprio navegador, sem conta em JavaScript a cada quadro */
+  var fila = $("#banners"), pontos = $("#pontos"), nBan = 0, atual = 0, passoW = 1, quieto = 0, vista = true, quadro = 0, assenta;
+  var valor = function (v) { return '<b class="valor"><i>R$</i>' + brl(v).slice(3).replace(/,(\d+)/, "<sup>,$1</sup>") + "</b>"; };
+  function banner(b, k) {
+    var i = porId[b.f];
+    return '<li class="banner b-' + b.cor + '" data-add="' + b.f + '"' + (k < 0 ? ' aria-hidden="true" inert' : "") + ">" + palco(b.f, "(min-width: 900px) 42vw, 60vw", (k ? 'loading="lazy" ' : 'fetchpriority="high" ') + 'decoding="async"') +
+      '<div><h2>' + i.n + "</h2><p>" + i.d + "</p>" + valor(i.p) + '<button class="bt" type="button" data-add="' + b.f + '">Pedir agora</button></div></li>';
   }
-  addEventListener("resize", cabe); if (document.fonts) document.fonts.ready.then(cabe);
-  function capa(k) {
-    if (k === naCapa) return; naCapa = k;
-    var c = S.capa[k], i = porId[c.f], caixa = $("#capa-foto"), velha = caixa.querySelector("img:not(.vai)");
-    $$("[data-capa]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.capa === k); });
-    if (velha) { velha.classList.add("vai"); setTimeout(function () { velha.remove(); }, calmo ? 0 : 420); }
-    caixa.insertAdjacentHTML("beforeend", palco(c.f, "(min-width: 900px) 58vw, 104vw", 'class="vem"'));
-    manchete(k); $("#capa-add").dataset.add = c.f;
-    $("#manchete").classList.add("troca");
-    $("#capa-desc").textContent = i.d; $("#etiqueta").innerHTML = "<span>" + i.n + "</span><b>" + brl(i.p) + "</b>";
+  function vitrine() {
+    var l = S.vitrine.filter(function (b) { return !porId[b.f].esgotado; }).slice(0, 6); nBan = l.length; atual = 0; $("#vitrine").hidden = pontos.hidden = !nBan; if (!nBan) return;
+    fila.innerHTML = l.map(banner).join("") + (nBan > 1 ? banner(l[0], -1) : ""); /* o primeiro repete no fim: a volta não tem corte */
+    pontos.innerHTML = nBan > 1 ? l.map(function (b, k) { return '<button type="button" data-ponto="' + k + '" aria-label="Ver ' + porId[b.f].n + '"' + (k ? "" : ' aria-current="true"') + "><i></i></button>"; }).join("") : "";
+    mede(); fila.scrollLeft = 0;
   }
+  function mede() { var c = fila.children; if (c.length) passoW = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 1; }
+  function vai(k, seco) { fila.scrollTo({ left: k * passoW, behavior: seco || calmo ? "instant" : "smooth" }); }
+  function marca() {
+    quadro = 0; var k = Math.round(fila.scrollLeft / passoW), p = k % nBan; if (p !== atual) { atual = p; [].forEach.call(pontos.children, function (b, j) { if (j === p) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
+    clearTimeout(assenta); assenta = setTimeout(function () { if (fila.scrollLeft >= nBan * passoW - 2) vai(0, true); }, 90);
+  }
+  function passar(d) { var k = Math.round(fila.scrollLeft / passoW) + d; if (k < 0) { vai(nBan, true); k = nBan - 1; } vai(k); }
+  fila.addEventListener("scroll", function () { if (!quadro) quadro = requestAnimationFrame(marca); }, { passive: true });
+  ["touchstart", "pointerdown", "focusin", "wheel"].forEach(function (n) { $("#vitrine").addEventListener(n, function () { quieto = Date.now() + 9000; }, { passive: true }); });
+  $("#vitrine").addEventListener("mouseenter", function () { quieto = Infinity; }); $("#vitrine").addEventListener("mouseleave", function () { quieto = Date.now() + 2500; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { vista = e[0].isIntersecting; }, { threshold: .6 }).observe(fila);
+  addEventListener("resize", function () { var k = atual; mede(); vai(k, true); });
+  if (!calmo) setInterval(function () { if (vista && nBan > 1 && !document.hidden && Date.now() > quieto && !$("dialog[open]") && !$("#carga")) passar(1); }, 4500);
 
-  /* desfile de destaques */
-  var D = S.destaques, slide = 0, desfile = $("#destaques");
-  $("#slides").innerHTML = D.map(function (d, k) {
-    var i = porId[d.f];
-    return '<article class="slide s' + (k + 1) + '" aria-label="' + (k + 1) + " de " + D.length + '"><p class="vazado" aria-hidden="true">' + d.linhas.join("<br>") + "</p>" +
-      palco(d.f, "(min-width: 900px) 56vw, 96vw", 'loading="lazy"') + '<div class="slide-texto"><h2>' + d.linhas.join("<br>") + "</h2><p>" + i.d + '</p><div class="slide-pe"><b>' + brl(i.p) + '</b><button class="bt" type="button" data-add="' + d.f + '">Pôr na sacola</button></div></div></article>';
-  }).join("");
-  function passar(k) {
-    slide = (k + D.length) % D.length;
-    $$(".slide").forEach(function (s, j) { s.classList.toggle("on", j === slide); s.inert = j !== slide; });
-    desfile.style.backgroundColor = D[slide].fundo;
-    var c = $("#contador"); c.querySelector("b").textContent = "0" + (slide + 1); c.querySelector("span").textContent = "0" + D.length;
-    c.querySelector("u").style.transform = "scaleX(" + (slide + 1) / D.length + ")";
+  /* trios e box: o que vem em cada um, sem precisar abrir */
+  function combos() {
+    var tem = function (id) { return cat[id].itens.filter(function (i) { return !i.esgotado; }); }, t = tem("trios"), x = tem("box");
+    $("#lista-trios").innerHTML = t.map(function (i) { return '<li class="trio" data-add="' + i.f + '"><img src="assets/img/palco/' + i.f + '.webp" width="630" height="448" loading="lazy" decoding="async" alt="">' + valor(i.p) + "<div><h3>" + i.n + "</h3><ul>" + i.vem.map(function (v) { return "<li>" + v + "</li>"; }).join("") + '</ul></div><button class="bt" type="button" data-add="' + i.f + '" aria-label="Pedir ' + i.n + '">Pedir</button></li>'; }).join("");
+    $("#lista-box").innerHTML = x.map(function (i) { return '<li class="caixa" data-add="' + i.f + '"><img src="assets/img/itens/' + i.f + '.webp" width="480" height="480" loading="lazy" decoding="async" alt=""><h3>' + i.n + "</h3><ul>" + i.vem.map(function (v) { return "<li>" + v + "</li>"; }).join("") + '</ul><button class="bt" type="button" data-add="' + i.f + '" aria-label="Pedir ' + i.n + ", " + brl(i.p) + '">' + brl(i.p) + ic("plus") + "</button></li>"; }).join("");
+    $("#trios").hidden = !t.length; $("#box").hidden = !x.length;
   }
-  passar(0);
-  var toque = null;
-  desfile.addEventListener("touchstart", function (e) { toque = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
-  desfile.addEventListener("touchend", function (e) {
-    if (!toque) return; var x = e.changedTouches[0].clientX - toque[0], y = e.changedTouches[0].clientY - toque[1]; toque = null;
-    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.4) passar(slide + (x < 0 ? 1 : -1));
-  }, { passive: true });
-  desfile.addEventListener("keydown", function (e) { var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); passar(slide + n); } });
+  vitrine(); combos();
 
   /* letreiro com preços do cardápio */
-  (function () {
-    var t = S.cardapio.map(function (c) { return c.itens.filter(function (i) { return !i.esgotado; }).slice(0, 3); }).reduce(function (a, b) { return a.concat(b); }, [])
+  function letreiro() {
+    var t = S.cardapio.map(function (c) { return c.itens.filter(function (i) { return !i.esgotado; }).slice(0, 2); }).reduce(function (a, b) { return a.concat(b); }, [])
       .map(function (i) { return "<span>" + i.n + " <b>" + brl(i.p) + "</b></span>"; }).join("");
     $("#letreiro").innerHTML = t + t;
-  })();
+  }
+  letreiro();
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { $("#letreiro").style.animationPlayState = e[0].isIntersecting ? "" : "paused"; }).observe($(".letreiro"));
 
   /* sacola: cada linha tem lanche (f), quantidade (q) e adicionais (a). Fica guardada no celular por S.guardarMinutos */
   var esc = function (t) { return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -227,6 +220,7 @@
   $("#e-menos").addEventListener("click", function () { novo.q = Math.max(1, novo.q - 1); pintarEscolha(); });
   $("#e-mais").addEventListener("click", function () { novo.q = Math.min(99, novo.q + 1); pintarEscolha(); });
   $("#e-add").addEventListener("click", function () {
+    if (porId[novo.f].esgotado) { escolha.close(); return avisar(porId[novo.f].n + " acabou agora."); }
     var chave = function (l) { return l.f + JSON.stringify(Object.keys(l.a).sort().map(function (x) { return [x, l.a[x]]; })); };
     var igual = pedido.filter(function (l) { return chave(l) === chave(novo); })[0];
     if (igual) igual.q = Math.min(99, igual.q + novo.q); else pedido.push(nova(novo.f, novo.q, novo.a));
@@ -243,7 +237,7 @@
     $("#total").textContent = brl(soma());
     $("#linhas").innerHTML = pedido.map(function (l) {
       var i = porId[l.f], n = nAdic(l), ab = aberta === l.k;
-      return '<li><img src="assets/img/itens/' + l.f + '.webp" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + (n ? (l.q > 1 ? "cada um com " : "com ") + listaAdic(l) : i.cat) + "</small><span>" + brl(preco(l)) + '</span></div><span class="controle"><button type="button" class="quad" data-lin="' + l.k + '" data-d="-1" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + l.q + '</b><button type="button" class="quad mais" data-lin="' + l.k + '" data-d="1" aria-label="Mais um ' + i.n + '">' + ic("plus") + "</button></span>" +
+      return '<li' + (i.esgotado ? ' class="acabou"' : "") + '><img src="assets/img/itens/' + l.f + '.webp" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + (i.esgotado ? "Acabou. Tire da sacola" : n ? (l.q > 1 ? "cada um com " : "com ") + listaAdic(l) : i.cat) + "</small><span>" + brl(preco(l)) + '</span></div><span class="controle"><button type="button" class="quad" data-lin="' + l.k + '" data-d="-1" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + l.q + '</b><button type="button" class="quad mais" data-lin="' + l.k + '" data-d="1" aria-label="Mais um ' + i.n + '">' + ic("plus") + "</button></span>" +
         (aceita(l.f) ? '<button type="button" class="abre-adic" data-abre="' + l.k + '" aria-expanded="' + ab + '" aria-controls="adic-' + l.k + '">' + (ab ? "Pronto" : n ? "Mudar adicionais" : "Pôr adicionais") + "</button>" + (ab ? painel(l) : "") : "") + "</li>";
     }).join("");
     var u = q ? [] : ultimo(); $("#repetir").hidden = !u.length;
@@ -312,6 +306,8 @@
     if (!p.hidden) p.textContent = cola(e || (v > soma() ? "Seu troco: " + brl(v - soma()) + ", menos a taxa de entrega." : "É o valor certo dos lanches. Separe também o da taxa de entrega."));
   }
   function confere() { /* devolve true quando dá para fechar */
+    var fim = pedido.filter(function (l) { return porId[l.f].esgotado; })[0];
+    if (fim) { $("#falta").hidden = false; $("#falta").textContent = porId[fim.f].n + " acabou. Tire da sacola para fechar o pedido."; $("#t-sacola").scrollIntoView({ block: "end" }); return false; }
     var nomes = { nome: "seu nome", rua: "a rua", bairro: "o bairro", num: "o número" };
     var falta = Object.keys(nomes).filter(function (n) { var f = !val(n); campo(n).setAttribute("aria-invalid", f); return f; });
     $("#pagar").classList.toggle("ruim", !pag()); if (!pag()) { nomes.pag = "como vai pagar"; falta.push("pag"); }
@@ -379,7 +375,13 @@
   function avisar(t) { var a = $("#aviso"); a.textContent = t; a.classList.add("on"); clearTimeout(relogio); relogio = setTimeout(function () { a.classList.remove("on"); }, 2600); }
 
   /* cardápio em lista */
-  var filtro = S.cardapio[0].id;
+  var filtro = S.cardapio[0].id, daAba = function (id) { return S.abas.filter(function (a) { return a.id === id; })[0]; };
+  /* uma aba abre várias categorias de uma vez */
+  function aberto(id) { var a = daAba(filtro); return filtro === "tudo" ? id === "tudo" : a ? a.cats.indexOf(id) >= 0 : id === filtro; }
+  function abas() { /* aba com tudo esgotado some e volta sozinha */
+    $("#abas").innerHTML = '<button type="button" data-inicio>' + ic("aba-inicio") + "Início</button>" + S.abas.filter(function (a) { return a.cats.some(function (c) { return cat[c].itens.some(function (i) { return !i.esgotado; }); }); })
+      .map(function (a) { return '<button type="button" data-cat="' + a.id + '">' + ic("aba-" + a.id) + a.n + "</button>"; }).join(""); ultimoEstado = null; rolou();
+  }
   $("#cats").innerHTML = $("#tira").innerHTML = S.cardapio.map(function (c) { return '<button type="button" data-cat="' + c.id + '">' + c.nome + "<sup>" + c.itens.length + "</sup></button>"; }).join("") + '<button type="button" data-cat="tudo">Tudo<sup>' + Object.keys(porId).length + "</sup></button>";
   function linha(i) {
     return '<li class="linha' + (i.esgotado ? " fora" : "") + '"><img src="assets/img/itens/' + i.f + '.webp" width="480" height="480" loading="lazy" alt=""><div class="linha-texto"><h4>' + i.n + "</h4>" + (i.d ? "<p>" + i.d + "</p>" : "") + '</div><div class="linha-compra"><b class="linha-preco">' + brl(i.p) + "</b>" + (i.esgotado ? "<em>Esgotado</em>" : controle(i)) + "</div></li>";
@@ -387,22 +389,23 @@
   /* busca: "x tudo", "xtudo" e "X-Tudo" acham o mesmo; "ovo bacon" acha quem tem os dois; "burger" vale "burguer" */
   var chave = function (t) { return limpo(t).replace(/burg(?=er)/g, "burgu").replace(/[^a-z0-9]+/g, " ").trim(); };
   function acha(b, t) { t = chave(t); return b.split(" ").every(function (x) { return t.indexOf(x) >= 0; }) || t.replace(/ /g, "").indexOf(b.replace(/ /g, "")) >= 0; }
-  function listar() {
+  function listar(parado) { /* parado: não rola as categorias, só redesenha */
     var b = chave($("#busca").value), n = 0;
-    $$("#cats button, #tira button").forEach(function (x) { x.setAttribute("aria-pressed", !b && x.dataset.cat === filtro); });
-    ["#tira", "#cats"].forEach(function (q) { var f = $(q), a = f.querySelector("[aria-pressed=true]"); if (a) f.scrollTo({ left: a.offsetLeft - (f.clientWidth - a.offsetWidth) / 2, behavior: calmo ? "auto" : "smooth" }); });
+    $$("#cats button, #tira button").forEach(function (x) { x.setAttribute("aria-pressed", !b && aberto(x.dataset.cat)); });
+    if (parado !== true) ["#tira", "#cats"].forEach(function (q) { var f = $(q), a = f.querySelector("[aria-pressed=true]"); if (a) f.scrollTo({ left: a.offsetLeft - (f.clientWidth - a.offsetWidth) / 2, behavior: calmo ? "auto" : "smooth" }); });
     $("#lista").innerHTML = S.cardapio.map(function (c) {
-      if (!b && filtro !== "tudo" && c.id !== filtro) return "";
+      if (!b && filtro !== "tudo" && !aberto(c.id)) return "";
       var it = c.itens.filter(function (i) { return !b || acha(b, i.n + " " + i.d + " " + c.nome); });
       n += it.length; if (!it.length) return "";
       return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.frase && !b ? "<p>" + c.frase + "</p>" : "") + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" loading="lazy" alt="">' : "") + "</div><ul>" + it.map(linha).join("") + "</ul></div>";
     }).join("") || '<p class="nada">Nada com esse nome. Tente "bacon", "frango" ou "batata".</p>';
     $("#achados").textContent = b ? (n === 1 ? "1 item encontrado" : n + " itens encontrados") : "";
+    ultimoEstado = null; rolou(); /* trocou de categoria sem rolar: o botão do rodapé acompanha */
   }
   $("#busca").addEventListener("input", listar);
 
   /* o botão do WhatsApp aparece quando a pessoa rola para cima e para, e só onde não tampa texto, foto nem botão */
-  var altura = 0, subindo = false, parou, zapBt = $(".zap");
+  var altura = 0, subindo = false, ultimoEstado, parou, zapBt = $(".zap");
   function tampa() {
     var z = zapBt.getBoundingClientRect(), g = document.createRange(), bate = function (c) { return c.width && c.left < z.right + 4 && c.right > z.left - 4 && c.top < z.bottom + 4 && c.bottom > z.top - 4; };
     return $$("main h2, main h3, main p, main dt, main dd, main b, main span, main img, main button, main a, footer p, footer a, footer address, footer img").some(function (n) {
@@ -414,11 +417,14 @@
   function rolou() {
     var y = scrollY; if (Math.abs(y - altura) > 6) { subindo = y < altura; altura = y; }
     var l = $("#lista").getBoundingClientRect();
+    var dentro = l.top < innerHeight * .6 && l.bottom > 160, qual = dentro ? filtro : "", estado = qual + (l.top < 108 && l.bottom > 220);
+    if (zapBt.classList.contains("on")) zapBt.classList.remove("on");
+    clearTimeout(parou); if (subindo && y > innerHeight * .6) parou = setTimeout(function () { zapBt.classList.toggle("on", !tampa()); }, 160);
+    if (estado === ultimoEstado) return; ultimoEstado = estado; /* nada mudou: não mexe na página */
     $("#tira").classList.toggle("on", l.top < 108 && l.bottom > 220);
-    zapBt.classList.remove("on"); clearTimeout(parou);
-    if (subindo && y > innerHeight * .6) parou = setTimeout(function () { zapBt.classList.toggle("on", !tampa()); }, 160);
+    $$("#abas button").forEach(function (b) { var a = daAba(b.dataset.cat), on = a ? qual === a.id || a.cats.indexOf(qual) >= 0 : !dentro; if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
   }
-  addEventListener("scroll", rolou, { passive: true });
+  var pede = 0; addEventListener("scroll", function () { if (!pede) pede = requestAnimationFrame(function () { pede = 0; rolou(); }); }, { passive: true });
 
   /* notinha de conferência: o papel sai linha por linha, e os botões ficam sempre à vista */
   var papel = $("#papel"), recibo = $("#recibo"), imprime = null;
@@ -464,6 +470,7 @@
     var b, t = e.target;
     if ((b = t.closest("[data-add], [data-menos]"))) {
       var add = b.hasAttribute("data-add"), id = add ? b.dataset.add : b.dataset.menos, dentro = b.closest("[data-controle]"), caixa = b.closest("section");
+      if (add && porId[id].esgotado) return avisar(porId[id].n + " acabou hoje.");
       if (add && aceita(id)) return escolher(id);
       mudar(id, add ? 1 : -1);
       if (add) avisar(porId[id].n + " na sacola");
@@ -478,10 +485,11 @@
     } else if ((b = t.closest("[data-separar]"))) {
       var velha = linhaDe(b.dataset.separar), so = nova(velha.f, 1, JSON.parse(JSON.stringify(velha.a))); velha.q--; pedido.splice(pedido.indexOf(velha) + 1, 0, so); aberta = so.k;
       guardar(); pintar(); foco(dlg, '[data-abre="' + so.k + '"]'); $('[data-abre="' + so.k + '"]').closest("li").scrollIntoView({ block: "start" });
-    } else if ((b = t.closest("[data-capa]"))) capa(+b.dataset.capa);
-    else if ((b = t.closest("[data-passo]"))) passar(slide + +b.dataset.passo);
-    else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); if (b.closest("#menu")) menu.close(); if (b.closest("#tira")) scrollTo({ top: $("#lista").getBoundingClientRect().top + scrollY - 104, behavior: "instant" }); }
-    else if (t.closest("[data-abrir-sacola]")) { aberta = 0; pintar(); dlg.showModal(); barrinha(); carregarRuas(); }
+    } else if ((b = t.closest("[data-passo]"))) passar(+b.dataset.passo);
+    else if ((b = t.closest("[data-ponto]"))) { quieto = Date.now() + 9000; vai(+b.dataset.ponto); }
+    else if (t.closest("[data-inicio]")) scrollTo({ top: 0, behavior: "instant" });
+    else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); if (b.closest("#menu")) menu.close(); if (b.closest("#tira, #abas")) scrollTo({ top: $("#lista").getBoundingClientRect().top + scrollY - 104, behavior: "instant" }); }
+    else if (t.closest("[data-abrir-sacola]")) { aberta = 0; pintar(); dlg.showModal(); barrinha(); carregarRuas(); estoque(); }
     else if (t.closest("#abre-menu")) menu.showModal();
     else if (t.closest("#fecha-menu") || t.closest("#menu a[href^='#']")) menu.close();
     else if (t === dlg || t === escolha || t.closest("#e-fecha")) (t === dlg ? dlg : escolha).close();
@@ -498,6 +506,16 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("visto"); io.unobserve(x.target); } }); }, { threshold: .01, rootMargin: "0px 0px -8% 0px" });
     $$(".entra, .mural img").forEach(function (n) { n.classList.add("espera"); io.observe(n); });
   }
-  manchete(0); listar(); pintar();
+  /* esgotado ao vivo: lê o que o dono marcou no painel. Sem internet ou sem banco, vale o config.js */
+  function estoque() {
+    if (!S.estoque || document.hidden || !window.fetch) return;
+    fetch(S.estoque.url + "itens?select=f,esgotado", { headers: { apikey: S.estoque.chave }, cache: "no-store" }).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (l) {
+      var mudou = l.filter(function (x) { var i = porId[x.f]; if (!i || !!i.esgotado === x.esgotado) return false; i.esgotado = x.esgotado; return true; });
+      if (mudou.length) { vitrine(); combos(); abas(); listar(true); pintar(); letreiro(); }
+    }).catch(function () {});
+  }
+  estoque(); setInterval(estoque, 60000); document.addEventListener("visibilitychange", estoque);
+
+  abas(); listar(); pintar();
   if (voltou) setTimeout(function () { avisar("Seu pedido ficou guardado: " + voltou + (voltou > 1 ? " itens" : " item")); }, $("#carga") ? 1900 : 500);
 })();
