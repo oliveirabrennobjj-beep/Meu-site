@@ -42,7 +42,7 @@
     var vendia = L.vende; L = loja();
     if (vendia && !L.vende && $("#sacola").open) L.vende = true; /* não corta quem já está fechando o pedido */
     var e = $("#status"); e.className = "status " + (L.aberta ? "sim" : "nao");
-    e.innerHTML = L.antes ? "abre às " + L.abre : (L.aberta ? "aberto" : "fechado") + "<span>" + (L.aberta ? (L.ate ? "até " + L.ate : L.desde ? "desde " + L.desde : "") : "abre " + L.curto + ", " + L.abre) + "</span>";
+    e.innerHTML = L.antes ? "<em>abre <i>às </i>" + L.abre + "</em>" : (L.aberta ? "aberto" : "fechado") + "<span>" + (L.aberta ? (L.ate ? "até " + L.ate : L.desde ? "desde " + L.desde : "") : "abre " + L.curto + ", " + L.abre) + "</span>";
     $("#quando").innerHTML = L.antes ? "<strong>A loja abre hoje às " + L.abre + ".</strong> Seu pedido é preparado a partir dessa hora." : "<strong>Funcionamento:</strong> " + FUNCIONA + ".";
     document.body.classList.toggle("loja-fechada", !L.vende);
     $$("[data-abre-quando]").forEach(function (x) { x.textContent = "Abrimos " + L.quando + ", a partir das " + L.abre + "."; });
@@ -466,7 +466,7 @@
   $("#sacola").addEventListener("close", function () { if (imprime) { imprime.cancel(); imprime = null; } tela(false); });
 
   /* cliques */
-  var dlg = $("#sacola"), menu = $("#menu");
+  var dlg = $("#sacola");
   function foco(raiz, sel, reserva) { var a = raiz.querySelector(sel) || (reserva && raiz.querySelector(reserva)); if (a) a.focus({ preventScroll: true }); } /* o botão foi redesenhado */
   document.addEventListener("click", function (e) {
     var b, t = e.target;
@@ -490,10 +490,8 @@
     } else if ((b = t.closest("[data-passo]"))) passar(+b.dataset.passo);
     else if ((b = t.closest("[data-ponto]"))) { quieto = Date.now() + 9000; vai(+b.dataset.ponto); }
     else if (t.closest("[data-inicio]")) scrollTo({ top: 0, behavior: "instant" });
-    else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); if (b.closest("#menu")) menu.close(); if (b.closest("#tira, #abas")) scrollTo({ top: $("#lista").getBoundingClientRect().top + scrollY - 104, behavior: "instant" }); }
+    else if ((b = t.closest("[data-cat]"))) { filtro = b.dataset.cat; $("#busca").value = ""; listar(); if (b.closest("#tira, #abas")) scrollTo({ top: $("#lista").getBoundingClientRect().top + scrollY - 104, behavior: "instant" }); }
     else if (t.closest("[data-abrir-sacola]")) { aberta = 0; pintar(); dlg.showModal(); barrinha(); carregarRuas(); estoque(); }
-    else if (t.closest("#abre-menu")) menu.showModal();
-    else if (t.closest("#fecha-menu") || t.closest("#menu a[href^='#']")) menu.close();
     else if (t === dlg || t === escolha || t.closest("#e-fecha")) (t === dlg ? dlg : escolha).close();
   });
   $("#ir-cardapio").addEventListener("click", function () { dlg.close(); $("#cardapio").scrollIntoView(); });

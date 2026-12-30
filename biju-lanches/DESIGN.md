@@ -14,3 +14,4 @@
 - **Textura:** grão de papel discreto (`grao.webp`).
 - **Movimento:** abertura com a logo sobre laranja, que abre ao meio, uma vez por visita. Os banners passam sozinhos a cada 4,5 s e param no toque, com o mouse em cima, fora da tela ou com janela aberta. Tudo desligado com movimento reduzido.
 - **Celular fraco:** a rolagem dos banners é a do próprio navegador, sem biblioteca; o letreiro para quando não aparece e a rolagem só mexe na página quando a categoria muda. `content-visibility` nas linhas do cardápio foi medido e piorou a rolagem: não usar.
+- **"Cardápio" no topo, nunca "menu":** em lanchonete, menu é comida. O botão leva direto para os lanches, sem abrir tela de links. A nota do Google é um botão embaixo dos banners e desce até "a loja", no fim da página. História sozinha não ganha botão.
