@@ -49,6 +49,8 @@
     if (L.vende && !vendia && $("#carga.fechada")) $("#ver-cardapio").click();
   }
   status(); setInterval(status, 30000);
+  $$("[data-loja]").forEach(function (x) { x.textContent = S.loja[x.dataset.loja]; });
+  if (S.loja.historia) { $("#historia").textContent = S.loja.historia; $("#historia").hidden = false; }
   $$("[data-funciona]").forEach(function (x) { x.textContent = x.dataset.funciona === "Maiuscula" ? FUNCIONA.charAt(0).toUpperCase() + FUNCIONA.slice(1) : FUNCIONA; });
   /* fechada: dá para olhar o cardápio, mas nenhum botão de pedido funciona */
   document.addEventListener("click", function (e) {
@@ -356,7 +358,7 @@
     });
     ul.addEventListener("mousedown", function (e) { e.preventDefault(); });
     ul.addEventListener("click", function (e) { var li = e.target.closest("[data-k]"); if (li) escolher(+li.dataset.k); });
-    inp.addEventListener("blur", function () { setTimeout(fim, 180); });
+    inp.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== inp) fim(); }, 180); }); /* saiu e voltou rápido: a lista fica */
     if (document.activeElement === inp) buscar();
   }
   var pediuRuas;
