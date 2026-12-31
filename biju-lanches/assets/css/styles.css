@@ -29,6 +29,8 @@ a { color: inherit; }
 button, input, textarea { font: inherit; color: inherit; border-radius: 0; }
 button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
 [hidden] { display: none !important; }
+/* tira o azul que o Android pinta em tudo que se toca; no lugar, o próprio botão escurece */
+html { -webkit-tap-highlight-color: transparent; } button, nav, .pagar, .banner, .trio, .caixa { -webkit-user-select: none; user-select: none; } :where(a, button, .pagar label, .banner, .trio, .caixa):active { opacity: .72; }
 ::selection { background: var(--brasa); color: var(--preto); }
 :focus-visible { outline: 2px solid var(--creme); outline-offset: 3px; }
 h2, .gigante { font: 400 1rem/.98 var(--cartaz); text-transform: uppercase; letter-spacing: -.012em; }
@@ -99,8 +101,8 @@ h2, .gigante { font: 400 1rem/.98 var(--cartaz); text-transform: uppercase; lett
 .abas { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: var(--abas); padding: 0 4px env(safe-area-inset-bottom); background: #17100b; border-top: 2px solid var(--cafe-2); } .abas button { display: grid; place-content: center; justify-items: center; gap: 3px; min-width: 0; color: var(--claro); font-size: .82rem; font-weight: 600; line-height: 1.1; } .abas .ic { width: 27px; height: 27px; } .abas [aria-current] { color: var(--brasa); font-weight: 600; } .abas button:active .ic { transform: scale(.9); }
 body { padding-bottom: var(--abas); } body:has(#busca:focus) .abas { display: none; }
 
-/* letreiro de preços */
-.letreiro { height: 56px; overflow: hidden; background: #0c0a09; } .letreiro p { display: flex; width: max-content; }
+/* letreiro de preços: só para ver, toque não para nem seleciona */
+.letreiro { height: 56px; overflow: hidden; background: #0c0a09; pointer-events: none; -webkit-user-select: none; user-select: none; } .letreiro p { display: flex; width: max-content; }
 .letreiro span { padding: 0 1.500rem; font: 400 1.250rem/56px var(--cartaz); text-transform: uppercase; white-space: nowrap; } .letreiro b { font-weight: 400; color: var(--brasa); margin-left: .3em; }
 
 /* a loja: vermelho dos banners, nota do Google gigante */
@@ -268,7 +270,7 @@ address { font-style: normal; grid-column: 1 / -1; } .rodape-dados > :not(.rodap
 @media (prefers-reduced-motion: no-preference) {
   .zap.on, .fala { animation: vibra 4s 1.500s infinite; } .zap:hover, .zap:focus-visible, .fala:hover, .fala:focus-visible { animation: none; }
   @keyframes vibra { 0%, 16%, 100% { transform: none; } 2%, 6%, 10%, 14% { transform: rotate(-3.500deg) translateX(-2px); } 4%, 8%, 12% { transform: rotate(3.500deg) translateX(2px); } }
-  .letreiro p { animation: anda 48s linear infinite; } .letreiro:hover p { animation-play-state: paused; } @keyframes anda { to { transform: translateX(-50%); } }
+  .letreiro p { animation: anda 48s linear infinite; } @keyframes anda { to { transform: translateX(-50%); } }
   .espera { opacity: 0; transform: translateY(22px); } .espera.visto { opacity: 1; transform: none; transition: opacity .5s, transform .6s var(--sai); }
 }
 @media (max-width: 345px) { .praca .ic, .avalia .ic:first-child { display: none; } .avalia { font-size: .86rem; } .praca b { font-size: .9rem; } .falar { padding: 0 8px; font-size: .8rem; } .banner h2 { font-size: calc(var(--h) * .122); } .trio ul { font-size: .78rem; } .trio h3 { font-size: 1.100rem; } }
