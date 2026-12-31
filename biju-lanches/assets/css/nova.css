@@ -26,12 +26,12 @@
 /* 4. WhatsApp: barra creme com a logo. O creme e o texto são imagem: em cor, o modo escuro do Samsung viraria marrom */
 .n4 .zapbar { position: relative; display: block; width: 100%; max-width: 460px; height: 60px; min-height: 0; margin-inline: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--raio); background: #f3e9d7; box-shadow: none; }
 .n4 .zapbar .face { width: 100%; height: 100%; object-fit: cover; } .n4 .zapbar .marca { position: absolute; left: 8px; top: 8px; width: 44px; height: 44px; border-radius: 50%; } .n4 .zapbar:active { transform: scale(.985); }
-.n4 .fala { margin-top: 1.400rem; } .n4 .zap { background: #f3e9d7; color: #1c0f06; }
+.n4 .fala { margin-top: 1.400rem; } .n4 .zap { overflow: hidden; background: none; } .n4 .zap img { width: 100%; height: 100%; } /* imagem: o Samsung apaga fundo claro */
 
 /* 5. cores: vermelho para ação, amarelo só em preço e nota, verde só no ponto de aberto */
 .n5 { --brasa: #c4261a; --brasa-img: none; --ouro-claro: #f8e8c8; --exemplo: #c9a77c; }
 .n5 .bt { border: 0; background: var(--acao); box-shadow: none; color: #fff6e8; } .n5 .vazado-bt { border: 2px solid var(--cobre); background: none; }
-.n5 .b-vermelho .bt { background: #fff3dc; color: #2a1405; } .n5 .b-ouro .bt { background: var(--acao-2); } .n5 .trio .bt { background: var(--acao); }
+.n5 .b-vermelho .bt { background: #1c0f06; } .n5 .b-ouro .bt { background: var(--acao-2); } .n5 .trio .bt { background: var(--acao); }
 .n5 .status.sim { border-color: #54483d; background: #1b1613; color: var(--claro); } .n5 .status::before { background: #e0a24a; } .n5 .status.sim::before { background: #4cc983; } .n5 .status.nao::before { background: #d8483a; }
 .n5 .abre-sacola.tem, .n5 .barra, .n5 .faixa-fechada, .n5 .cats [aria-pressed=true], .n5 .junto i { color: #fff6e8; }
 .n5 .praca .ic, .n5 .fileira h2 .ic, .n5 .rodape-dados .ic, .n5 .cx > .ic, .n5 .pagar span > .ic { color: #e05a45; } .n5 .falar, .n5 .avalia { border-color: var(--cobre); } .n5 .avalia .ic, .n5 .avalia b { color: var(--preco); }
