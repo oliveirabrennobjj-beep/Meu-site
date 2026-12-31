@@ -36,6 +36,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Botão do WhatsApp:** o ícone solto só aparece quando a pessoa rola para cima, para, e o canto está livre: nunca em cima de texto, foto ou botão.
 - **Mensagem do WhatsApp:** cada item, cada adicional e cada dado sai em uma linha, com um risco entre os itens. Montada em `link()` e `dados()`, no `assets/js/main.js`; a notinha usa os mesmos dados.
 - **Versão dos arquivos:** o `index.html` chama os CSS e JS com `?v=NÚMERO`. Ao mudar um deles, aumente o número: sem isso o celular pode mostrar a versão antiga guardada.
+- **Atualização sozinha:** ao abrir ou voltar para a página, o site confere se a versão no ar é mais nova que a guardada no celular e recarrega uma vez (`atualizar()` no `main.js`). Não recarrega com a sacola aberta nem com alguém digitando.
 - **Faixa "Quer levar junto?" da sacola:** `levaJunto`, na ordem em que aparece. Arrasta para o lado.
 - **Frase de cada categoria:** `frase`, no `config.js` (só os Trios usam).
 - **Cores e fontes:** topo de `assets/css/styles.css`.
