@@ -34,7 +34,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Pagamento:** o cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
 - **Troco:** valor menor que o subtotal trava o fechamento, com aviso. O site não calcula o troco: a loja calcula sobre o valor final, com a taxa.
 - **Botão do WhatsApp:** o ícone solto só aparece quando a pessoa rola para cima, para, e o canto está livre: nunca em cima de texto, foto ou botão.
-- **Mensagem do WhatsApp:** cada item, cada adicional e cada dado sai em uma linha, com um risco entre os itens. Montada em `link()` e `dados()`, no `assets/js/main.js`; a notinha usa os mesmos dados.
+- **Mensagem do WhatsApp:** feita para o atendente ler rápido, em blocos: itens (adicional colado no lanche, com preço), "ATENÇÃO, COZINHA" (só se tiver observação), endereço e cobrança. Diz se o Pix ainda não foi pago, o troco para levar e quando levar a maquininha. Não leva telefone, porque sai do WhatsApp do próprio cliente. Montada em `link()`, no `assets/js/main.js`. A notinha é a versão do cliente e usa `dados()`.
 - **Versão dos arquivos:** o `index.html` chama os CSS e JS com `?v=NÚMERO`. Ao mudar um deles, aumente o número: sem isso o celular pode mostrar a versão antiga guardada.
 - **Atualização sozinha:** ao abrir ou voltar para a página, o site confere se a versão no ar é mais nova que a guardada no celular e recarrega uma vez (`atualizar()` no `main.js`). Não recarrega com a sacola aberta nem com alguém digitando.
 - **Faixa "Quer levar junto?" da sacola:** `levaJunto`, na ordem em que aparece. Arrasta para o lado.

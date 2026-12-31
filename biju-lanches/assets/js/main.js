@@ -277,7 +277,7 @@
     });
   });
   var nomeDe = function (l) { return porId[l.f].n; };
-  /* cada dado em uma linha, igual na mensagem e na notinha */
+  /* dados da notinha, um por linha. A mensagem para a loja é montada em link() */
   function dados() {
     var v = valorTroco(), d = [["Nome", val("nome")], ["Endereço", val("rua")], ["Número", val("num")], ["Bairro", val("bairro")], ["Referência", val("ref")], ["Pagamento", pag() && pag() + ", na entrega"]];
     if (v) d.push(["Troco para", brl(v) + ", calculado sobre o valor final com a taxa"]);
@@ -285,15 +285,21 @@
     return d.filter(function (x) { return x[1]; });
   }
   function link() {
-    var risco = "────────────", t = ["Olá, Biju Lanches! Quero fazer este pedido:", "", risco];
+    /* quem lê é o atendente, no meio da correria: adicional colado no lanche, observação logo depois dos itens, um risco só entre os blocos */
+    var risco = "────────────", v = valorTroco(), n = pedido.reduce(function (a, l) { return a + l.q; }, 0), p = pag();
+    var t = ["*NOVO PEDIDO PELO SITE*", "Cliente: " + val("nome"), n + (n > 1 ? " itens" : " item") + ", para entrega", "", risco, "*ITENS*"];
     pedido.forEach(function (l) {
-      t.push("*" + l.q + "x " + nomeDe(l) + "*", brl(preco(l)));
-      if (nAdic(l) && l.q > 1) t.push("Em cada um:");
-      adicionados(l).forEach(function (x) { t.push("+ " + x); });
-      t.push(risco);
+      t.push("", "*" + l.q + "x " + nomeDe(l) + "*");
+      if (nAdic(l)) t.push(l.q > 1 ? "Adicionais em cada um:" : "Adicionais:");
+      Object.keys(l.a).forEach(function (x) { t.push("• " + (l.a[x] > 1 ? l.a[x] + "x " : "") + adic[x].n + " (+ " + brl(l.a[x] * adic[x].p) + ")"); });
+      t.push((l.q > 1 ? "Valor dos " + l.q + ": " : "Valor: ") + brl(preco(l)));
     });
-    t.push("*SUBTOTAL (sem a taxa): " + brl(soma()) + "*", "Taxa de entrega: a loja confirma aqui na conversa");
-    t.push(risco, ""); dados().forEach(function (x) { t.push("*" + x[0] + ":* " + x[1]); });
+    if (val("obs")) t.push("", risco, "*ATENÇÃO, COZINHA*", val("obs"));
+    t.push("", risco, "*ENTREGAR EM*");
+    [["Endereço", "rua"], ["Número", "num"], ["Bairro", "bairro"], ["Referência", "ref"]].forEach(function (x) { if (val(x[1])) t.push(x[0] + ": " + val(x[1])); });
+    t.push("", risco, "*COBRAR NA ENTREGA*", "Pagamento: " + p + (p === "Pix" ? " (ainda não foi pago)" : /^Cartão/.test(p) ? " (levar a maquininha)" : ""));
+    if (v) t.push("Levar troco para " + brl(v));
+    t.push("Taxa de entrega: " + (S.entrega.taxa || "a loja confirma aqui na conversa"), "*TOTAL: " + brl(soma()) + (S.entrega.taxa ? " + a taxa" : " + taxa de entrega") + "*");
     $("#troco").hidden = pag() !== "Dinheiro"; dicaTroco();
     $("#taxa").textContent = S.entrega.taxa ? "Mais a taxa de entrega: " + S.entrega.taxa + "." : "A loja confirma a taxa no WhatsApp.";
     var a = $("#enviar"); a.href = zap(t.join("\n")); a.target = "_blank"; a.rel = "noopener";
