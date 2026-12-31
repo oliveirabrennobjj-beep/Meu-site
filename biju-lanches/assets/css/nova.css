@@ -1,0 +1,70 @@
+/* Versão nova do visual, em teste. Só carrega no link com ?nova (pasta /nova/).
+   Cada bloco nX é uma mudança e sai sozinha: tire o número da lista no começo do index.html.
+   Texto apagado é creme com opacidade, não cinza: o Samsung Internet some com cinza e bege. */
+.nova { --acao: #c4261a; --acao-2: #a51c10; --preco: #f2a71b; --nome: #fff3dc; --cartao: #1b130e; --fio: #35261b; }
+
+/* 1. cardápio: foto quadrada no fundo marrom, cartão e "+" vermelho */
+.n1 .grupo > ul { display: grid; gap: 10px; }
+.n1 .linha, .n1 .linha + .linha { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 14px; min-height: 0; margin: 0; padding: 10px; border-radius: 24px; background: var(--cartao); }
+.n1 .linha > img { align-self: center; width: 100%; height: auto; min-height: 0; aspect-ratio: 1; border-radius: 18px; background: #2e1d12; }
+.n1 .linha-texto { padding: 3px 4px 0 0; } .n1 .linha h4 { font-size: 1.18rem; color: var(--nome); } .n1 .linha p { margin-top: 4px; font-size: .88rem; line-height: 1.36; opacity: .78; }
+.n1 .linha-compra { padding: 6px 0 0; border: 0; } .n1 .linha-preco { font-size: 2.100rem; color: var(--preco); }
+.n1 .linha .quad { width: 46px; height: 46px; border-radius: 50%; } .n1 .linha .quad.mais { border: 0; background: var(--acao); color: #fff6e8; } .n1 .linha .quad.mais:hover { color: #fff6e8; filter: brightness(1.12); } .n1 .linha .quad.mais:active { background: var(--acao-2); transform: scale(.94); } .n1 .linha .quad.mais .ic { width: 21px; height: 21px; }
+.n1 .escolha-topo img, .n1 .sacola .sacola-corpo > ul > li > img { border-radius: 16px; background: #2e1d12; }
+
+/* 2. esgotados: juntos no fim da categoria, pequenos e apagados */
+.n2 .acabaram { margin: 10px 0 0; padding: 0 2px; font-weight: 500; opacity: .72; }
+.n2 .linha.fora.fora { grid-template-columns: 60px minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; column-gap: 12px; min-height: 0; margin: 0; padding: 4px 10px; background: none; opacity: .58; }
+.n2 .linha.fora.fora > img { grid-row: 1; width: 60px; height: 60px; min-height: 0; border-radius: 13px; filter: grayscale(1); } .n2 .linha.fora.fora p { display: none; } .n2 .linha.fora.fora .linha-texto { align-self: center; padding: 0; } .n2 .linha.fora.fora h4 { font-size: 1rem; font-weight: 500; }
+.n2 .linha.fora.fora .linha-compra { flex-direction: column; align-items: flex-end; gap: 0; padding: 0; border: 0; } .n2 .linha.fora.fora .linha-preco { font: 500 1rem/1.3 var(--texto); color: var(--claro); } .n2 .linha.fora.fora em { min-height: 0; font-size: .82rem; }
+
+/* 3. entrega: rótulo pequeno e apagado, valor forte */
+.n3 .entrega dl div { display: block; padding: 14px 0 15px; border-color: var(--fio); }
+.n3 .entrega dt { margin: 0; font-size: .78rem; font-weight: 500; letter-spacing: .13em; text-transform: uppercase; color: var(--claro); opacity: .74; }
+.n3 .entrega dd { margin-top: 5px; font-size: 1.300rem; font-weight: 600; line-height: 1.28; color: var(--nome); } .n3 .entrega dd small { display: block; margin-top: 4px; font-size: 1rem; font-weight: 400; line-height: 1.4; color: var(--claro); }
+
+/* 4. WhatsApp: barra creme com a logo. O creme e o texto são imagem: em cor, o modo escuro do Samsung viraria marrom */
+.n4 .zapbar { position: relative; display: block; width: 100%; max-width: 460px; height: 60px; min-height: 0; margin-inline: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--raio); background: #f3e9d7; box-shadow: none; }
+.n4 .zapbar .face { width: 100%; height: 100%; object-fit: cover; } .n4 .zapbar .marca { position: absolute; left: 8px; top: 8px; width: 44px; height: 44px; border-radius: 50%; } .n4 .zapbar:active { transform: scale(.985); }
+.n4 .fala { margin-top: 1.400rem; } .n4 .zap { background: #f3e9d7; color: #1c0f06; }
+
+/* 5. cores: vermelho para ação, amarelo só em preço e nota, verde só no ponto de aberto */
+.n5 { --brasa: #c4261a; --brasa-img: none; --ouro-claro: #f8e8c8; --exemplo: #c9a77c; }
+.n5 .bt { border: 0; background: var(--acao); box-shadow: none; color: #fff6e8; } .n5 .vazado-bt { border: 2px solid var(--cobre); background: none; }
+.n5 .b-vermelho .bt { background: #fff3dc; color: #2a1405; } .n5 .b-ouro .bt { background: var(--acao-2); } .n5 .trio .bt { background: var(--acao); }
+.n5 .status.sim { border-color: #54483d; background: #1b1613; color: var(--claro); } .n5 .status::before { background: #e0a24a; } .n5 .status.sim::before { background: #4cc983; } .n5 .status.nao::before { background: #d8483a; }
+.n5 .abre-sacola.tem, .n5 .barra, .n5 .faixa-fechada, .n5 .cats [aria-pressed=true], .n5 .junto i { color: #fff6e8; }
+.n5 .praca .ic, .n5 .fileira h2 .ic, .n5 .rodape-dados .ic, .n5 .cx > .ic, .n5 .pagar span > .ic { color: #e05a45; } .n5 .falar, .n5 .avalia { border-color: var(--cobre); } .n5 .avalia .ic, .n5 .avalia b { color: var(--preco); }
+.n5 .trio .valor, .n5 .letreiro b, .n5 .linha-preco, .n5 .escolha-topo b, .n5 .sacola-pe strong, .n5 .junto b, .n5 #linhas li > div > span { color: var(--preco); } .n5 .fora .linha-preco { color: var(--claro); }
+.n5 .grupo h3, .n5 .campos h3, .n5 .adic h4 { color: var(--creme); } .n5 .link:hover, .n5 .rodape a:hover, .n5 .junto button:hover > span, .n5 .quad:hover { color: var(--nome); }
+.n5 .abas { border-top-color: var(--fio); } .n5 .abas button { position: relative; } .n5 .abas .ic { box-sizing: content-box; padding: 2px 13px; border-radius: 16px; } .n5 .abas [aria-current] { color: var(--nome); } .n5 .abas [aria-current] .ic { background: var(--acao); color: #fff6e8; }
+.n5 .estrelas, .n5 .casa-nota { color: #f6c65a; } .n5 .mural-insta { background: #2e1d12; color: var(--nome); } .n5 .mural-insta:hover { background: #3a2416; }
+.n5 .carga { color: #fff6e8; } .n5 .carga i { background: var(--acao-2); } .n5 .fechada-texto button { background: #fff3dc; color: #2a1405; }
+.n5 .campos { border: 1.500px solid #5d3b1e; } .n5 .campos::before, .n5 .estrela { display: none; } .n5 .cx, .n5 .pagar span { border-color: #6b4726; } .n5 .cx > span { opacity: .78; } .n5 .cx:focus-within { border-color: var(--nome); box-shadow: 0 0 0 3px rgb(255 243 220 / .16); }
+.n5 .pagar i { background: var(--acao); color: #fff6e8; } .n5 .pagar input:checked + span { border-color: var(--acao); } .n5 .abre-adic { border-color: var(--cobre); color: var(--claro); } .n5 .seta { border-color: var(--cobre); } .n5 .seta:hover { color: #fff6e8; }
+.n5 .busca:focus-within { border-color: var(--nome); } .n5 .escolha { border-top-color: var(--cobre); } .n5 .auto ul { border-color: var(--cobre); }
+
+/* 6. confiança no topo: selos embaixo dos banners e os números da loja depois dos trios */
+.n6 .avalia { display: none; } .n6 .base { padding-bottom: 0; }
+.selos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--lado) 8px; } .selos li { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 10px; border-radius: 18px; background: #241812; color: var(--claro); font-size: .87rem; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.selos a { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -3px -10px; padding: 0 10px; text-decoration: none; } .selos .ic { width: 17px; height: 17px; color: #f2a71b; } #selo-hora::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #d8483a; } #selo-hora.sim::before { background: #4cc983; }
+.forca { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin: 14px var(--lado) 6px; padding: 16px 16px 15px; border-radius: 22px; background: #241812; text-decoration: none; } .forca span { max-width: 7.200rem; font-size: .84rem; font-weight: 500; line-height: 1.25; color: var(--claro); }
+.forca b { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; font: 400 2.350rem/1 var(--cartaz); color: var(--nome); white-space: nowrap; } .forca .ic { width: 23px; height: 23px; color: #f2a71b; }
+
+/* 7. subtotal: o rodapé da sacola fica mais baixo, com o aviso da taxa ao lado do valor */
+.n7 .sacola:not(.no-recibo) .sacola-pe { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; } .n7 .sacola-pe p:first-child { display: contents; } .n7 .sacola-pe p:first-child span { align-self: end; font-weight: 600; line-height: 1.2; } .n7 .sacola-pe strong { grid-area: 1 / 2 / 3 / 3; } .n7 .sacola-pe small { grid-area: 2 / 1; line-height: 1.25; } .n7 .sacola-pe .falta { grid-column: 1 / -1; margin: 8px 0 0; } .n7 .sacola-pe .bt { grid-column: 1 / -1; margin: 10px 0 0; }
+
+/* 8. nada escondido atrás das barras fixas */
+.n8 #lista { padding-top: 12px; } .n8 .grupo, .n8 .linha { scroll-margin: 118px 0 20px; }
+.n8 .sacola-corpo { scroll-padding: 12px 0 96px; padding-bottom: 32px; } .n8 .tem-pedido .cardapio { padding-bottom: 5.400rem; } .n8:has(.tem-pedido) { scroll-padding-bottom: calc(var(--abas) + 78px); }
+
+@media (max-width: 385px) { .n1 .linha, .n1 .linha + .linha { grid-template-columns: 108px minmax(0, 1fr); column-gap: 12px; } .selos { gap: 5px; } .selos li { gap: 5px; padding: 0 7px; font-size: .79rem; } .selos a { gap: 4px; margin-inline: -7px; padding: 0 7px; } .selos .ic { width: 15px; height: 15px; } .forca { padding: 14px 12px; gap: 8px; } .forca b { font-size: 1.950rem; } .forca span { font-size: .78rem; } .forca .ic { width: 19px; height: 19px; } }
+@media (max-width: 345px) { .n1 .linha, .n1 .linha + .linha { grid-template-columns: 92px minmax(0, 1fr); column-gap: 10px; } .n1 .linha-preco { font-size: 1.700rem; } .n1 .linha .quad { width: 44px; height: 44px; } .forca b { font-size: 1.650rem; } }
+
+@media (min-width: 900px) {
+  .n1 .linha, .n1 .linha + .linha { grid-template-columns: 168px minmax(0, 1fr) auto; grid-template-rows: auto; column-gap: 26px; padding: 12px 24px 12px 12px; } .n1 .linha h4 { font-size: 1.500rem; } .n1 .linha p { font-size: 1rem; } .n1 .linha-compra { padding: 0; } .n1 .linha-preco { font-size: 2.500rem; } .n1 .linha-texto { padding: 0; }
+  .n2 .linha.fora.fora { grid-template-columns: 72px minmax(0, 1fr) auto; padding: 4px 24px 4px 12px; } .n2 .linha.fora.fora > img { width: 72px; height: 72px; } .n2 .linha.fora.fora h4 { font-size: 1.120rem; }
+  .n3 .entrega dl div { border-top: 1px solid var(--fio); } .n3 .entrega dd { font-size: 1.250rem; } .n4 .zapbar { width: 380px; } .n4 .fala { margin: 0; } .n4 .envia.zapbar { width: 100%; }
+  .selos { justify-content: center; padding-top: 4px; } .selos li { flex: none; min-height: 40px; padding: 0 16px; font-size: .98rem; } .selos a { margin-inline: -16px; padding: 0 16px; }
+  .forca { justify-content: space-evenly; margin-top: 22px; padding: 26px 30px; } .forca span { max-width: none; font-size: 1.050rem; } .forca b { font-size: 4rem; margin-bottom: 8px; } .forca .ic { width: 38px; height: 38px; }
+}

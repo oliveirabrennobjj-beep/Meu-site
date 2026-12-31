@@ -57,6 +57,15 @@ window.SITE = {
   // minimo: "R$ 20", bairros: "Centro, Mataruna e Industrial"
   /* nota e avaliações do Google, conferidas em 30/12/2026. historia: ano que abriu, quem começou. Só com a palavra do dono; enquanto for null, não aparece */
   loja: { nota: "5,0", avaliacoes: 227, historia: null },
+  /* só na versão nova (mudança 9). tirar: item repetido. No cardápio do Brendi há dois "Egg Cheddar Burguer": o de R$ 14 bate com a foto
+     e com a descrição; o de R$ 22 tem foto de frango e texto de carne. Falta a loja dizer o que ele é.
+     d: tamanho das bebidas, lido no nome e no rótulo */
+  nova: { tirar: ["egg-cheddar-frango"], d: {
+    "guara-crac": "Refresco de guaraná, copo de 290 ml.", "guaravita": "Bebida de guaraná, copo de 290 ml.",
+    "coca-cola-lata": "Lata de 350 ml.", "coca-cola-lata-zero": "Lata de 350 ml, sem açúcar.",
+    "coca-cola-600ml": "Garrafa de 600 ml.", "coca-cola-zero-600ml": "Garrafa de 600 ml, sem açúcar.",
+    "coca-cola-2-litros": "Garrafa de 2 litros.", "coca-cola-zero-2-litros": "Garrafa de 2 litros, sem açúcar.", "flexa-guarana-2-litros": "Refrigerante de guaraná, garrafa de 2 litros."
+  } },
   entrega: { taxa: null, tempo: null, minimo: null, bairros: null },
   // banners do topo, na ordem. Passam sozinhos e no dedo. f = lanche com foto recortada em assets/img/palco/.
   // cor: vermelho, creme, ouro ou dois. Item esgotado some do topo sozinho
