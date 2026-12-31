@@ -57,15 +57,6 @@ window.SITE = {
   // minimo: "R$ 20", bairros: "Centro, Mataruna e Industrial"
   /* nota e avaliações do Google, conferidas em 30/12/2026. historia: ano que abriu, quem começou. Só com a palavra do dono; enquanto for null, não aparece */
   loja: { nota: "5,0", avaliacoes: 227, historia: null },
-  /* só na versão nova (mudança 9). tirar: item repetido. No cardápio do Brendi há dois "Egg Cheddar Burguer": o de R$ 14 bate com a foto
-     e com a descrição; o de R$ 22 tem foto de frango e texto de carne. Falta a loja dizer o que ele é.
-     d: tamanho das bebidas, lido no nome e no rótulo */
-  nova: { tirar: ["egg-cheddar-frango"], d: {
-    "guara-crac": "Refresco de guaraná, copo de 290 ml.", "guaravita": "Bebida de guaraná, copo de 290 ml.",
-    "coca-cola-lata": "Lata de 350 ml.", "coca-cola-lata-zero": "Lata de 350 ml, sem açúcar.",
-    "coca-cola-600ml": "Garrafa de 600 ml.", "coca-cola-zero-600ml": "Garrafa de 600 ml, sem açúcar.",
-    "coca-cola-2-litros": "Garrafa de 2 litros.", "coca-cola-zero-2-litros": "Garrafa de 2 litros, sem açúcar.", "flexa-guarana-2-litros": "Refrigerante de guaraná, garrafa de 2 litros."
-  } },
   entrega: { taxa: null, tempo: null, minimo: null, bairros: null },
   // banners do topo, na ordem. Passam sozinhos e no dedo. f = lanche com foto recortada em assets/img/palco/.
   // cor: vermelho, creme, ouro ou dois. Item esgotado some do topo sozinho
@@ -118,7 +109,7 @@ window.SITE = {
       { f: "x-tudo-de-frango", n: "X-Tudo de Frango", p: 18, d: "Frango desfiado, bacon, ovo, presunto, queijo, alface e tomate." },
       { f: "x-tudo-duplo-de-frango", n: "X-Tudo Duplo de Frango", p: 26, d: "Frango desfiado em dobro, dois ovos, presunto, queijo, bacon, alface e tomate." },
       { f: "egg-x-burguer-duplo-de-frango", n: "Egg X Burguer Duplo de Frango", p: 22, d: "Duas porções de frango desfiado, dois ovos, presunto e queijo em dobro, alface e tomate." },
-      { f: "egg-cheddar-frango", n: "Egg Cheddar Burguer", p: 22, d: "" },
+      // fora até a loja explicar: "Egg Cheddar Burguer" de R$ 22, com foto de frango e texto de carne no cardápio antigo (egg-cheddar-frango)
       { f: "galis-cheddar-burguer", n: "Galis Cheddar Burguer", p: 18, d: "Creme de cheddar da casa, frango desfiado, muçarela e salada." },
       { f: "x-frango-bacon", n: "X-Frango Bacon", p: 17, d: "Frango desfiado, bacon, presunto, queijo, alface e tomate." },
       { f: "egg-x-frango", n: "Egg X Frango", p: 16, d: "Frango desfiado, ovo, presunto, queijo, alface e tomate." },
@@ -167,15 +158,15 @@ window.SITE = {
       { f: "onion-rings", n: "Onion Rings", p: 12, d: "Porção com 10 unidades." }
     ] },
     { id: "bebidas", foto: true, nome: "Bebidas", itens: [
-      { f: "guara-crac", n: "Guara Crac", p: 2.5, d: "" },
-      { f: "guaravita", n: "Guaravita", p: 2.5, esgotado: true, d: "" },
-      { f: "coca-cola-lata", n: "Coca-Cola Lata", p: 8, d: "" },
-      { f: "coca-cola-lata-zero", n: "Coca-Cola Lata Zero", p: 8, d: "" },
-      { f: "coca-cola-zero-600ml", n: "Coca-Cola Zero 600ml", p: 10, d: "" },
-      { f: "flexa-guarana-2-litros", n: "Flexa Guaraná 2 litros", p: 10, esgotado: true, d: "" },
-      { f: "coca-cola-2-litros", n: "Coca-Cola 2 litros", p: 15, d: "" },
-      { f: "coca-cola-zero-2-litros", n: "Coca-Cola Zero 2 litros", p: 15, esgotado: true, d: "" },
-      { f: "coca-cola-600ml", n: "Coca-Cola 600ml", p: 10, d: "" }
+      { f: "guara-crac", n: "Guara Crac", p: 2.5, d: "Refresco de guaraná, copo de 290 ml." },
+      { f: "guaravita", n: "Guaravita", p: 2.5, esgotado: true, d: "Bebida de guaraná, copo de 290 ml." },
+      { f: "coca-cola-lata", n: "Coca-Cola Lata", p: 8, d: "Lata de 350 ml." },
+      { f: "coca-cola-lata-zero", n: "Coca-Cola Lata Zero", p: 8, d: "Lata de 350 ml, sem açúcar." },
+      { f: "coca-cola-zero-600ml", n: "Coca-Cola Zero 600ml", p: 10, d: "Garrafa de 600 ml, sem açúcar." },
+      { f: "flexa-guarana-2-litros", n: "Flexa Guaraná 2 litros", p: 10, esgotado: true, d: "Refrigerante de guaraná, garrafa de 2 litros." },
+      { f: "coca-cola-2-litros", n: "Coca-Cola 2 litros", p: 15, d: "Garrafa de 2 litros." },
+      { f: "coca-cola-zero-2-litros", n: "Coca-Cola Zero 2 litros", p: 15, esgotado: true, d: "Garrafa de 2 litros, sem açúcar." },
+      { f: "coca-cola-600ml", n: "Coca-Cola 600ml", p: 10, d: "Garrafa de 600 ml." }
     ] }
   ]
 };

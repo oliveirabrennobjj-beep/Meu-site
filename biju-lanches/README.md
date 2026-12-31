@@ -32,7 +32,7 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **A loja (nota, avaliações e história):** `loja`, no `config.js`. A nota 5,0 e as 227 avaliações são do Google, conferidas em 30/12/2026: atualizar de vez em quando. `historia` é uma frase sobre o começo da loja (ano, quem abriu); só entra com a palavra do dono. O título é a frase da bio do Instagram e o recado é da legenda do post da placa. Não pôr link para as avaliações: a página do Google mostra o endereço. Fica no fim da página; quem leva até lá é o botão da nota, embaixo dos banners.
 - **Só delivery:** não existe retirada. O endereço da loja não aparece em lugar nenhum do site (o dono trabalha de casa), nem link de mapa. Não acrescente.
 - **Pagamento:** o cliente escolhe Pix, dinheiro (com troco), débito ou crédito e paga na hora.
-- **Troco:** valor menor que o total trava o fechamento, com aviso. Maior mostra "Seu troco", que sai também na mensagem e na notinha, sempre sem a taxa.
+- **Troco:** valor menor que o subtotal trava o fechamento, com aviso. O site não calcula o troco: a loja calcula sobre o valor final, com a taxa.
 - **Botão do WhatsApp:** o ícone solto só aparece quando a pessoa rola para cima, para, e o canto está livre: nunca em cima de texto, foto ou botão.
 - **Mensagem do WhatsApp:** cada item, cada adicional e cada dado sai em uma linha, com um risco entre os itens. Montada em `link()` e `dados()`, no `assets/js/main.js`; a notinha usa os mesmos dados.
 - **Versão dos arquivos:** o `index.html` chama os CSS e JS com `?v=NÚMERO`. Ao mudar um deles, aumente o número: sem isso o celular pode mostrar a versão antiga guardada.
@@ -40,7 +40,8 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 - **Faixa "Quer levar junto?" da sacola:** `levaJunto`, na ordem em que aparece. Arrasta para o lado.
 - **Frase de cada categoria:** `frase`, no `config.js` (só os Trios usam).
 - **Cores e fontes:** topo de `assets/css/styles.css`.
-- **Foto de item:** `assets/img/itens/<nome>.webp` (480 x 480).
+- **Foto de item:** `assets/img/marrom/<nome>.webp` (480 x 480, fundo marrom) no cardápio. A foto original fica em `assets/img/itens/`, usada nas caixas e no painel. Item novo precisa das duas.
+- **Segurar o dedo:** no celular não marca texto nem abre menu de copiar (`pointer: coarse` no `styles.css` e `contextmenu` no `main.js`). Campo de escrever continua normal.
 - **Foto de cada categoria do cardápio:** `assets/img/cat/<id>.webp`, ligada por `foto: true` no `config.js`.
 - **Pedido guardado:** a sacola, os adicionais, o nome e o endereço ficam no celular do cliente por 50 minutos depois que ele sai (`guardarMinutos` no `config.js`). Passou disso, zera.
 - **Adicionais:** lista, grupos e preços em `adicionais`; o que não aceita adicional fica em `semAdicional` e vai direto para a sacola. Vieram do cardápio da loja no Brendi em 27/12/2026.
@@ -65,18 +66,6 @@ Em 30/12/2026 estavam esgotados no Brendi e aparecem como "Esgotado": nhoques, C
 ## De onde vieram as fotos
 Instagram @biju_lanches (mural, parte dos banners, placa Diamante, logo). A foto da placa foi endireitada e o reflexo do celular saiu; os números são os da placa e cardápio da loja no Brendi (70 itens).
 
-## Versão nova do visual (em teste desde 31/12/2026)
-O site oficial não muda até o Brenno aprovar. A versão nova é a mesma página com `?nova` no fim do link (atalho: `/nova/`).
-`?nova=1,3` liga só essas mudanças. Visual em `assets/css/nova.css`; textos e ordem no `main.js`, onde aparece `N(número)`.
-
-1. Cardápio com foto quadrada no fundo marrom (`assets/img/marrom/`), cartão e "+" vermelho
-2. Esgotados juntos no fim da categoria, pequenos e sem botão
-3. Entrega com rótulo pequeno e valor forte
-4. Barra creme "Pedir no WhatsApp" com a logo. É imagem (`pedir-zap.webp`), porque o Samsung Internet repinta cor
-5. Vermelho para ação, amarelo só em preço e nota, verde só no ponto de aberto
-6. Selos embaixo dos banners e números da loja depois dos trios
-7. "Subtotal (sem a taxa)" e troco sobre o valor final
-8. Títulos e campo do troco longe das barras fixas
-9. Um "Egg Cheddar Burguer" só (sai o de R$ 22) e tamanho das bebidas
-
-Recusou uma? Tire o número da lista no começo do `index.html`. Aprovou tudo? Passe o CSS para o `styles.css`, tire os `N()` e apague `/nova/`.
+## Visual aprovado em 31/12/2026
+O Brenno aprovou a versão nova, que virou o site principal. O endereço `/nova/` só leva para ele. O visual anterior está no histórico do Git (commit `694ef28`).
+As regras aprovadas ficam no fim do `assets/css/styles.css`.
