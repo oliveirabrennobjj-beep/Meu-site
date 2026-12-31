@@ -18,6 +18,8 @@ Abra `index.html` com dois cliques. Depois do merge em `main`, fica em <https://
 ## Painel de estoque
 - Os itens marcados ficam em um banco Supabase (`estoque`, no `config.js`). O site lê ao abrir, a cada minuto, ao voltar para a aba e ao abrir a sacola. Item que acabou já dentro da sacola trava o fechamento, com aviso.
 - A chave do `config.js` é pública e só lê. Para marcar é preciso a senha, conferida dentro do banco. **A senha não fica no repositório.**
+- Verde é à venda, vermelho é esgotado. A chave é imagem (`chave-sim.webp` e `chave-nao.webp`), porque o Samsung Internet escurece cor de fundo.
+- Cada item é marcado sozinho: acabou o X-Tudo, os trios e boxes que levam X-Tudo continuam à venda até serem marcados também.
 - O que está no banco vale mais que o `esgotado: true` do `config.js`. Sem internet ou com o banco parado, vale o `config.js`.
 - O plano grátis do Supabase para sozinho depois de uma semana sem uso: é só reativar no painel do Supabase.
 
