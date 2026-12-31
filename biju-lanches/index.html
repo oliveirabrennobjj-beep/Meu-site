@@ -20,13 +20,10 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://hntgmdnbelloljrolggl.supabase.co" crossorigin>
 <link rel="preload" as="image" href="assets/img/palco/x-tudo-560.webp" imagesrcset="assets/img/palco/x-tudo-560.webp 560w, assets/img/palco/x-tudo-900.webp 900w" imagesizes="(min-width: 900px) 42vw, 60vw">
-<link rel="stylesheet" href="assets/css/fonts.css?v=103">
-<link rel="stylesheet" href="assets/css/styles.css?v=103">
+<link rel="stylesheet" href="assets/css/fonts.css?v=104">
+<link rel="stylesheet" href="assets/css/styles.css?v=104">
 <script>
-/* versão nova do visual, em teste: ?nova liga tudo, ?nova=1,3 liga só essas. Sem isso, o site é o de sempre. Números no README */
 document.documentElement.classList.add("js");
-window.NOVA = (location.search.match(/[?&]nova(?:=([\d,]*))?(?=&|$)/) || []).slice(0, 2); NOVA = !NOVA.length ? [] : NOVA[1] ? NOVA[1].split(",").map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9];
-if (NOVA.length) { document.documentElement.className += " nova n" + NOVA.join(" n"); document.write('<link rel="stylesheet" href="assets/css/nova.css?v=103">'); }
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Biju Lanches","servesCuisine":"Hambúrguer","telephone":"+55 22 99935-0199","address":{"@type":"PostalAddress","addressLocality":"Casimiro de Abreu","addressRegion":"RJ","addressCountry":"BR"},"areaServed":"Casimiro de Abreu - RJ","sameAs":["https://www.instagram.com/biju_lanches/"],"hasMenu":"https://oliveirabrennobjj-beep.github.io/Meu-site/biju-lanches/#cardapio"}
@@ -85,13 +82,15 @@ if (NOVA.length) { document.documentElement.className += " nova n" + NOVA.join("
     <ul id="banners"></ul>
     <button type="button" class="seta antes" data-passo="-1" aria-label="Lanche anterior"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button><button type="button" class="seta" data-passo="1" aria-label="Próximo lanche"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button>
   </div>
-  <div class="base"><div class="pontos" id="pontos"></div><a class="avalia" href="#loja"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><b data-loja="nota">5,0</b><span>no Google, <span data-loja="avaliacoes">227</span> avaliações</span><svg class="ic desce" aria-hidden="true"><use href="#i-seta"/></svg></a></div>
+  <div class="base"><div class="pontos" id="pontos"></div></div>
+  <ul class="selos"><li id="selo-hora"></li><li>Só delivery</li><li><a href="#loja"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><span><span data-loja="nota">5,0</span> no Google</span></a></li><li>Taxa: a loja confirma no WhatsApp</li></ul>
 </section>
 
 <section class="fileira" id="trios" aria-labelledby="t-trios">
   <h2 id="t-trios"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg>Trios</h2>
   <ul id="lista-trios"></ul>
 </section>
+<a class="forca" href="#loja" aria-label="Ver as avaliações da loja"><span><b><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><span data-loja="nota">5,0</span></b><span data-loja="avaliacoes">227</span> avaliações no Google</span><span><b>4.318</b>pedidos analisados</span><span><b>+5 mil</b>pessoas no Instagram</span></a>
 
 <section class="fileira" id="box" aria-labelledby="t-box">
   <h2 id="t-box"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg>Box para dividir</h2>
@@ -118,7 +117,7 @@ if (NOVA.length) { document.documentElement.className += " nova n" + NOVA.join("
 <section class="entrega" id="entrega" aria-labelledby="t-entrega">
   <h2 id="t-entrega">Entrega</h2>
   <dl id="entrega-dados"></dl>
-  <a class="bt fala" data-zap href="https://wa.me/5522999350199"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Perguntar no WhatsApp</a>
+  <a class="bt fala zapbar" data-zap href="https://wa.me/5522999350199" aria-label="Pedir no WhatsApp"><img class="face" src="assets/img/pedir-zap.webp" width="1440" height="180" alt=""><img class="marca" src="assets/img/logo-320.webp" width="320" height="320" alt=""></a>
 </section>
 
 <section class="mural" aria-labelledby="t-mural">
@@ -164,7 +163,7 @@ if (NOVA.length) { document.documentElement.className += " nova n" + NOVA.join("
   <p class="credito">Site feito por <a href="https://oliveirabrennobjj-beep.github.io/Meu-site/">BN Digital</a></p>
 </footer>
 
-<a class="zap" data-zap href="https://wa.me/5522999350199" aria-label="Falar no WhatsApp"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></a>
+<a class="zap" data-zap href="https://wa.me/5522999350199" aria-label="Falar no WhatsApp"><img src="assets/img/zap-creme.webp" width="156" height="156" alt=""></a>
 <button class="barra" type="button" data-abrir-sacola hidden><span data-barra-texto></span><strong data-barra-total></strong></button>
 <p class="faixa-fechada"><strong>Estamos fechados.</strong> <span data-abre-quando></span></p>
 <nav class="abas" id="abas" aria-label="Atalhos do cardápio"></nav>
@@ -173,7 +172,7 @@ if (NOVA.length) { document.documentElement.className += " nova n" + NOVA.join("
 <dialog class="escolha" id="escolha" aria-labelledby="e-nome">
   <div class="escolha-corpo" id="e-corpo">
     <button type="button" class="quad" id="e-fecha" aria-label="Voltar sem adicionar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <div class="escolha-topo"><img id="e-foto" src="assets/img/itens/x-tudo.webp" width="480" height="480" loading="lazy" alt=""><div><h2 id="e-nome"></h2><b id="e-preco"></b></div><p id="e-desc"></p></div>
+    <div class="escolha-topo"><img id="e-foto" src="assets/img/marrom/x-tudo.webp" width="480" height="480" loading="lazy" alt=""><div><h2 id="e-nome"></h2><b id="e-preco"></b></div><p id="e-desc"></p></div>
     <h3>Quer pôr mais alguma coisa?</h3>
     <div class="adic" id="e-adic"></div>
   </div>
@@ -208,19 +207,19 @@ if (NOVA.length) { document.documentElement.className += " nova n" + NOVA.join("
     </div>
   </div>
   <div class="sacola-pe" id="sacola-pe">
-    <p><span>Total</span><strong id="total"></strong></p>
+    <p><span>Subtotal (sem a taxa)</span><strong id="total"></strong></p>
     <p class="falta" id="falta" role="alert" hidden></p>
     <button class="bt" type="button" id="fechar">Fechar pedido</button>
     <small id="taxa"></small>
   </div>
   <div class="recibo" id="recibo" hidden><div class="papel" id="papel"><div class="papel-corpo" id="papel-corpo"></div></div></div>
   <div class="recibo-pe" id="recibo-pe" hidden>
-    <a class="envia" id="enviar" href="#"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Enviar no WhatsApp</a>
+    <a class="envia zapbar" id="enviar" href="#" aria-label="Pedir no WhatsApp"><img class="face" src="assets/img/pedir-zap.webp" width="1440" height="180" alt=""><img class="marca" src="assets/img/logo-320.webp" width="320" height="320" alt=""></a>
     <button type="button" class="bt vazado-bt" id="r-mudar">Mudar pedido</button><button type="button" class="bt vazado-bt" id="r-outro" hidden>Começar outro pedido</button>
   </div>
 </dialog>
 
-<script src="assets/js/config.js?v=103"></script>
-<script src="assets/js/main.js?v=103"></script>
+<script src="assets/js/config.js?v=104"></script>
+<script src="assets/js/main.js?v=104"></script>
 </body>
 </html>

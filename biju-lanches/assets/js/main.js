@@ -6,10 +6,7 @@
   var brl = function (v) { var c = Math.round(v * 100); return "R$ " + (c % 100 ? (c / 100).toFixed(2).replace(".", ",") : String(c / 100)).replace(/(\d)(?=\d{3}(,|$))/, "$1."); };
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
   var limpo = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/mucarela|muzarela|mozarela/g, "mussarela"); };
-  /* versão nova em teste: N(3) = a mudança 3 está ligada */
-  var N = function (n) { return (window.NOVA || []).indexOf(n) >= 0; };
-  if (N(9)) S.cardapio.forEach(function (c) { c.itens = c.itens.filter(function (i) { return S.nova.tirar.indexOf(i.f) < 0; }); c.itens.forEach(function (i) { i.d = i.d || S.nova.d[i.f] || ""; }); });
-  var foto = function (f) { return "assets/img/" + (N(1) ? "marrom/" : "itens/") + f + ".webp"; };
+  var foto = function (f) { return "assets/img/marrom/" + f + ".webp"; };
   var porId = {}, cat = {};
   S.cardapio.forEach(function (c) { cat[c.id] = c; c.itens.forEach(function (i) { porId[i.f] = i; i.cat = c.nome; }); });
   var palco = function (f, sizes, extra) {
@@ -49,16 +46,10 @@
     e.innerHTML = L.antes ? "<em>abre <i>às </i>" + L.abre + "</em>" : (L.aberta ? "aberto" : "fechado") + "<span>" + (L.aberta ? (L.ate ? "até " + L.ate : L.desde ? "desde " + L.desde : "") : "abre " + L.curto + ", " + L.abre) + "</span>";
     $("#quando").innerHTML = L.antes ? "<strong>A loja abre hoje às " + L.abre + ".</strong> Seu pedido é preparado a partir dessa hora." : "<strong>Funcionamento:</strong> " + FUNCIONA + ".";
     document.body.classList.toggle("loja-fechada", !L.vende);
-    if (N(6)) { var s = $("#selo-hora"); s.className = L.aberta ? "sim" : ""; s.textContent = L.aberta ? "Aberto agora" : L.antes ? "Abre às " + L.abre : "Fechado agora"; }
+    var s = $("#selo-hora"); s.className = L.aberta ? "sim" : ""; s.textContent = L.aberta ? "Aberto agora" : L.antes ? "Abre às " + L.abre : "Fechado agora";
     $$("[data-abre-quando]").forEach(function (x) { x.textContent = "Abrimos " + L.quando + ", a partir das " + L.abre + "."; });
     if (L.vende && !vendia && $("#carga.fechada")) $("#ver-cardapio").click();
   }
-  if (N(6)) {
-    $(".base").insertAdjacentHTML("afterend", '<ul class="selos"><li id="selo-hora"></li><li>Só delivery</li><li><a href="#loja">' + ic("estrela") + S.loja.nota + ' no Google</a></li><li>Taxa: a loja confirma no WhatsApp</li></ul>');
-    $("#trios").insertAdjacentHTML("afterend", '<a class="forca" href="#loja" aria-label="Ver as avaliações da loja"><span><b>' + ic("estrela") + S.loja.nota + "</b>" + S.loja.avaliacoes + ' avaliações no Google</span><span><b>4.318</b>pedidos analisados</span><span><b>+5 mil</b>pessoas no Instagram</span></a>');
-  }
-  if (N(4)) $(".zap").innerHTML = '<img src="assets/img/zap-creme.webp" width="156" height="156" alt="">';
-  if (N(4)) ["#enviar", ".fala"].forEach(function (q) { var a = $(q); a.classList.add("zapbar"); a.setAttribute("aria-label", "Pedir no WhatsApp"); a.innerHTML = '<img class="face" src="assets/img/pedir-zap.webp" width="1440" height="180" alt=""><img class="marca" src="assets/img/logo-320.webp" width="320" height="320" alt="">'; });
   status(); setInterval(status, 30000);
   $$("[data-loja]").forEach(function (x) { x.textContent = S.loja[x.dataset.loja]; });
   if (S.loja.historia) { $("#historia").textContent = S.loja.historia; $("#historia").hidden = false; }
@@ -88,9 +79,9 @@
 
   /* entrega: só mostra número que a loja confirmou */
   (function () {
-    var e = S.entrega, d = [["Quando", FUNCIONA.charAt(0).toUpperCase() + FUNCIONA.slice(1)], ["Como", "Só delivery, sem retirada no local"], ["Onde", e.bairros || (N(3) ? "Casimiro de Abreu<small>A loja confirma na conversa se chega no seu bairro.</small>" : "Casimiro de Abreu. A loja confirma na conversa se chega no seu bairro")], ["Taxa", e.taxa || (N(3) ? "A loja confirma no WhatsApp" : "A loja confirma na conversa, antes de sair")]];
+    var e = S.entrega, d = [["Quando", FUNCIONA.charAt(0).toUpperCase() + FUNCIONA.slice(1)], ["Como", "Só delivery, sem retirada no local"], ["Onde", e.bairros || "Casimiro de Abreu<small>A loja confirma na conversa se chega no seu bairro.</small>"], ["Taxa", e.taxa || "A loja confirma no WhatsApp"]];
     if (e.tempo) d.push(["Tempo", e.tempo]); if (e.minimo) d.push(["Pedido mínimo", e.minimo]);
-    d.push(["Pagamento", "Pix, dinheiro, débito ou crédito" + (N(3) ? " na entrega" : ", na hora da entrega")]);
+    d.push(["Pagamento", "Pix, dinheiro, débito ou crédito na entrega"]);
     $("#entrega-dados").innerHTML = d.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("");
   })();
 
@@ -285,11 +276,11 @@
       var r = trilho.getBoundingClientRect(), w = trilho.firstElementChild.offsetWidth; faixa.scrollLeft = (e.clientX - r.left - w / 2) / Math.max(1, r.width - w) * (faixa.scrollWidth - faixa.clientWidth);
     });
   });
-  var nomeDe = function (l) { return porId[l.f].n + (l.f === "egg-cheddar-frango" ? " (frango)" : ""); };
+  var nomeDe = function (l) { return porId[l.f].n; };
   /* cada dado em uma linha, igual na mensagem e na notinha */
   function dados() {
     var v = valorTroco(), d = [["Nome", val("nome")], ["Endereço", val("rua")], ["Número", val("num")], ["Bairro", val("bairro")], ["Referência", val("ref")], ["Pagamento", pag() && pag() + ", na entrega"]];
-    if (v) d.push(["Troco para", brl(v) + (N(7) ? ", calculado sobre o valor final com a taxa" : "")]); if (v > soma() && !N(7)) d.push(["Troco", brl(v - soma()) + ", menos a taxa de entrega"]);
+    if (v) d.push(["Troco para", brl(v) + ", calculado sobre o valor final com a taxa"]);
     d.push(["Observação", val("obs")]);
     return d.filter(function (x) { return x[1]; });
   }
@@ -301,10 +292,10 @@
       adicionados(l).forEach(function (x) { t.push("+ " + x); });
       t.push(risco);
     });
-    if (N(7)) t.push("*SUBTOTAL (sem a taxa): " + brl(soma()) + "*", "Taxa de entrega: a loja confirma aqui na conversa"); else t.push("*TOTAL: " + brl(soma()) + "*", "Sem a taxa de entrega");
+    t.push("*SUBTOTAL (sem a taxa): " + brl(soma()) + "*", "Taxa de entrega: a loja confirma aqui na conversa");
     t.push(risco, ""); dados().forEach(function (x) { t.push("*" + x[0] + ":* " + x[1]); });
     $("#troco").hidden = pag() !== "Dinheiro"; dicaTroco();
-    $("#taxa").textContent = S.entrega.taxa ? "Mais a taxa de entrega: " + S.entrega.taxa + "." : N(7) ? "A loja confirma a taxa no WhatsApp." : "Sem a taxa de entrega. A loja confirma o valor na conversa.";
+    $("#taxa").textContent = S.entrega.taxa ? "Mais a taxa de entrega: " + S.entrega.taxa + "." : "A loja confirma a taxa no WhatsApp.";
     var a = $("#enviar"); a.href = zap(t.join("\n")); a.target = "_blank"; a.rel = "noopener";
   }
   var cola = function (t) { return t.replace(/R\$ /g, "R$\u00a0"); }; /* o valor não quebra de linha */
@@ -316,7 +307,7 @@
   function dicaTroco() { /* o erro só aparece quando a pessoa sai do campo, para não brigar com quem ainda digita */
     var p = $("#dica-troco"), v = valorTroco(), e = erroTroco(); if (e && document.activeElement === campo("troco")) e = v = null;
     p.classList.toggle("ruim", !!e); p.hidden = v === null; campo("troco").setAttribute("aria-invalid", !!e);
-    if (!p.hidden) p.textContent = cola(e || (N(7) ? "Você paga com " + brl(v) + ". A loja calcula o troco sobre o valor final, com a taxa." : v > soma() ? "Seu troco: " + brl(v - soma()) + ", menos a taxa de entrega." : "É o valor certo dos lanches. Separe também o da taxa de entrega."));
+    if (!p.hidden) p.textContent = cola(e || "Você paga com " + brl(v) + ". A loja calcula o troco sobre o valor final, com a taxa.");
   }
   function confere() { /* devolve true quando dá para fechar */
     var fim = pedido.filter(function (l) { return porId[l.f].esgotado; })[0];
@@ -400,7 +391,7 @@
   var perto = false, prontas = [], jeito = function (k) { return perto && k < 5 ? 'decoding="sync"' : 'loading="lazy"'; };
   function adianta() {
     var rede = navigator.connection || {}, f = []; perto = true; if (rede.saveData || /2g/.test(rede.effectiveType)) return;
-    S.cardapio.forEach(function (c) { if (c.foto) f.push("assets/img/cat/" + c.id + ".webp"); c.itens.slice().sort(function (x, y) { return N(2) ? !!x.esgotado - !!y.esgotado : 0; }).slice(0, 4).forEach(function (i) { f.push(foto(i.f)); }); });
+    S.cardapio.forEach(function (c) { if (c.foto) f.push("assets/img/cat/" + c.id + ".webp"); c.itens.slice().sort(function (x, y) { return !!x.esgotado - !!y.esgotado; }).slice(0, 4).forEach(function (i) { f.push(foto(i.f)); }); });
     (function outra() { if (!f.length) return; var m = new Image(); prontas.push(m); m.onload = m.onerror = outra; m.src = f.shift(); })();
   }
   if ("IntersectionObserver" in window) new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { o.disconnect(); adianta(); } }, { rootMargin: "300px" }).observe($("#lista"));
@@ -418,8 +409,8 @@
       if (!b && filtro !== "tudo" && !aberto(c.id)) return "";
       var it = c.itens.filter(function (i) { return !b || acha(b, i.n + " " + i.d + " " + c.nome); });
       n += it.length; if (!it.length) return "";
-      if (N(2)) { var fora = it.filter(function (i) { return i.esgotado; }); it = it.filter(function (i) { return !i.esgotado; }); } /* esgotado vai para o fim da categoria */
-      return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.frase && !b ? "<p>" + c.frase + "</p>" : "") + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" ' + jeito(0) + ' alt="">' : "") + "</div><ul>" + it.map(linha).join("") + (fora && fora.length ? '<li class="acabaram">Esgotado no momento</li>' + fora.map(linha).join("") : "") + "</ul></div>";
+      var fora = it.filter(function (i) { return i.esgotado; }); it = it.filter(function (i) { return !i.esgotado; }); /* esgotado vai para o fim da categoria */
+      return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.frase && !b ? "<p>" + c.frase + "</p>" : "") + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" ' + jeito(0) + ' alt="">' : "") + "</div><ul>" + it.map(linha).join("") + (fora.length ? '<li class="acabaram">Esgotado no momento</li>' + fora.map(linha).join("") : "") + "</ul></div>";
     }).join("") || '<p class="nada">Nada com esse nome. Tente "bacon", "frango" ou "batata".</p>';
     $("#achados").textContent = b ? (n === 1 ? "1 item encontrado" : n + " itens encontrados") : "";
     ultimoEstado = null; rolou(); /* trocou de categoria sem rolar: o botão do rodapé acompanha */
@@ -466,7 +457,7 @@
     $("#papel-corpo").innerHTML = "<h3>" + S.nome + "</h3><p class=\"meio\">Delivery em Casimiro de Abreu - RJ</p><hr>" +
       l(d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + "<hr>" +
       pedido.map(function (x) { return l("<b>" + x.q + "x " + nomeDe(x) + "</b>", brl(preco(x))) + (nAdic(x) && x.q > 1 ? '<p class="extra">Em cada um:</p>' : "") + adicionados(x).map(function (a) { return '<p class="extra">+ ' + a + "</p>"; }).join("") + "<hr>"; }).join("") +
-      '<p class="par soma"><span>' + (N(7) ? "Subtotal" : "Total") + "</span><span>" + brl(soma()) + "</span></p><p>" + (N(7) ? "Sem a taxa. A loja confirma o valor da taxa na conversa." : "Sem a taxa de entrega") + "</p><hr>" + dados().map(function (x) { return '<p class="dado"><b>' + x[0] + "</b><span>" + esc(x[1]) + "</span></p>"; }).join("") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
+      '<p class="par soma"><span>Subtotal</span><span>' + brl(soma()) + "</span></p><p>Sem a taxa. A loja confirma o valor da taxa na conversa.</p><hr>" + dados().map(function (x) { return '<p class="dado"><b>' + x[0] + "</b><span>" + esc(x[1]) + "</span></p>"; }).join("") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
   }
   function imprimir() {
     nota(); if (imprime) imprime.cancel(); recibo.scrollTop = 0; $("#r-outro").hidden = true; $("#r-mudar").hidden = false;
@@ -486,7 +477,7 @@
   $("#sacola").addEventListener("close", function () { if (imprime) { imprime.cancel(); imprime = null; } tela(false); });
 
   /* cliques */
-  var dlg = $("#sacola"); if (N(7)) $("#sacola-pe p span").textContent = "Subtotal (sem a taxa)";
+  var dlg = $("#sacola");
   function foco(raiz, sel, reserva) { var a = raiz.querySelector(sel) || (reserva && raiz.querySelector(reserva)); if (a) a.focus({ preventScroll: true }); } /* o botão foi redesenhado */
   document.addEventListener("click", function (e) {
     var b, t = e.target;
@@ -522,6 +513,8 @@
   $("#campos").addEventListener("input", function (e) { if (e.target.value) e.target.removeAttribute("aria-invalid"); $("#falta").hidden = true; if (e.target.name === "pag") $("#pagar").classList.remove("ruim"); guardar(); link(); });
 
   /* entrada curta ao rolar */
+  /* no celular, segurar um link, foto ou texto não abre o menu do navegador; no computador o botão direito continua */
+  if (matchMedia("(pointer: coarse)").matches) document.addEventListener("contextmenu", function (e) { if (!e.target.closest("input, textarea")) e.preventDefault(); });
   document.addEventListener("touchstart", function () {}, { passive: true }); /* o iPhone só escurece o botão tocado se a página escuta o toque */
   if ("IntersectionObserver" in window && !calmo) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("visto"); io.unobserve(x.target); } }); }, { threshold: .01, rootMargin: "0px 0px -8% 0px" });
