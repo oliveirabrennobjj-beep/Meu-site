@@ -64,3 +64,19 @@ Em 30/12/2026 estavam esgotados no Brendi e aparecem como "Esgotado": nhoques, C
 
 ## De onde vieram as fotos
 Instagram @biju_lanches (mural, parte dos banners, placa Diamante, logo). A foto da placa foi endireitada e o reflexo do celular saiu; os números são os da placa e cardápio da loja no Brendi (70 itens).
+
+## Versão nova do visual (em teste desde 31/12/2026)
+O site oficial não muda até o Brenno aprovar. A versão nova é a mesma página com `?nova` no fim do link (atalho: `/nova/`).
+`?nova=1,3` liga só essas mudanças. Visual em `assets/css/nova.css`; textos e ordem no `main.js`, onde aparece `N(número)`.
+
+1. Cardápio com foto quadrada no fundo marrom (`assets/img/marrom/`), cartão e "+" vermelho
+2. Esgotados juntos no fim da categoria, pequenos e sem botão
+3. Entrega com rótulo pequeno e valor forte
+4. Barra creme "Pedir no WhatsApp" com a logo. É imagem (`pedir-zap.webp`), porque o Samsung Internet repinta cor
+5. Vermelho para ação, amarelo só em preço e nota, verde só no ponto de aberto
+6. Selos embaixo dos banners e números da loja depois dos trios
+7. "Subtotal (sem a taxa)" e troco sobre o valor final
+8. Títulos e campo do troco longe das barras fixas
+9. Um "Egg Cheddar Burguer" só (sai o de R$ 22) e tamanho das bebidas
+
+Recusou uma? Tire o número da lista no começo do `index.html`. Aprovou tudo? Passe o CSS para o `styles.css`, tire os `N()` e apague `/nova/`.

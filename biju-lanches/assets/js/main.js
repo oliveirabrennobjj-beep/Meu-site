@@ -6,6 +6,10 @@
   var brl = function (v) { var c = Math.round(v * 100); return "R$ " + (c % 100 ? (c / 100).toFixed(2).replace(".", ",") : String(c / 100)).replace(/(\d)(?=\d{3}(,|$))/, "$1."); };
   var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
   var limpo = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/mucarela|muzarela|mozarela/g, "mussarela"); };
+  /* versão nova em teste: N(3) = a mudança 3 está ligada */
+  var N = function (n) { return (window.NOVA || []).indexOf(n) >= 0; };
+  if (N(9)) S.cardapio.forEach(function (c) { c.itens = c.itens.filter(function (i) { return S.nova.tirar.indexOf(i.f) < 0; }); c.itens.forEach(function (i) { i.d = i.d || S.nova.d[i.f] || ""; }); });
+  var foto = function (f) { return "assets/img/" + (N(1) ? "marrom/" : "itens/") + f + ".webp"; };
   var porId = {}, cat = {};
   S.cardapio.forEach(function (c) { cat[c.id] = c; c.itens.forEach(function (i) { porId[i.f] = i; i.cat = c.nome; }); });
   var palco = function (f, sizes, extra) {
@@ -45,9 +49,15 @@
     e.innerHTML = L.antes ? "<em>abre <i>às </i>" + L.abre + "</em>" : (L.aberta ? "aberto" : "fechado") + "<span>" + (L.aberta ? (L.ate ? "até " + L.ate : L.desde ? "desde " + L.desde : "") : "abre " + L.curto + ", " + L.abre) + "</span>";
     $("#quando").innerHTML = L.antes ? "<strong>A loja abre hoje às " + L.abre + ".</strong> Seu pedido é preparado a partir dessa hora." : "<strong>Funcionamento:</strong> " + FUNCIONA + ".";
     document.body.classList.toggle("loja-fechada", !L.vende);
+    if (N(6)) { var s = $("#selo-hora"); s.className = L.aberta ? "sim" : ""; s.textContent = L.aberta ? "Aberto agora" : L.antes ? "Abre às " + L.abre : "Fechado agora"; }
     $$("[data-abre-quando]").forEach(function (x) { x.textContent = "Abrimos " + L.quando + ", a partir das " + L.abre + "."; });
     if (L.vende && !vendia && $("#carga.fechada")) $("#ver-cardapio").click();
   }
+  if (N(6)) {
+    $(".base").insertAdjacentHTML("afterend", '<ul class="selos"><li id="selo-hora"></li><li>Só delivery</li><li><a href="#loja">' + ic("estrela") + S.loja.nota + ' no Google</a></li><li>Taxa: a loja confirma no WhatsApp</li></ul>');
+    $("#trios").insertAdjacentHTML("afterend", '<a class="forca" href="#loja" aria-label="Ver as avaliações da loja"><span><b>' + ic("estrela") + S.loja.nota + "</b>" + S.loja.avaliacoes + ' avaliações no Google</span><span><b>4.318</b>pedidos analisados</span><span><b>+5 mil</b>pessoas no Instagram</span></a>');
+  }
+  if (N(4)) ["#enviar", ".fala"].forEach(function (q) { var a = $(q); a.classList.add("zapbar"); a.setAttribute("aria-label", "Pedir no WhatsApp"); a.innerHTML = '<img class="face" src="assets/img/pedir-zap.webp" width="1440" height="180" alt=""><img class="marca" src="assets/img/logo-320.webp" width="320" height="320" alt="">'; });
   status(); setInterval(status, 30000);
   $$("[data-loja]").forEach(function (x) { x.textContent = S.loja[x.dataset.loja]; });
   if (S.loja.historia) { $("#historia").textContent = S.loja.historia; $("#historia").hidden = false; }
@@ -77,9 +87,9 @@
 
   /* entrega: só mostra número que a loja confirmou */
   (function () {
-    var e = S.entrega, d = [["Quando", FUNCIONA.charAt(0).toUpperCase() + FUNCIONA.slice(1)], ["Como", "Só delivery, sem retirada no local"], ["Onde", e.bairros || "Casimiro de Abreu. A loja confirma na conversa se chega no seu bairro"], ["Taxa", e.taxa || "A loja confirma na conversa, antes de sair"]];
+    var e = S.entrega, d = [["Quando", FUNCIONA.charAt(0).toUpperCase() + FUNCIONA.slice(1)], ["Como", "Só delivery, sem retirada no local"], ["Onde", e.bairros || (N(3) ? "Casimiro de Abreu<small>A loja confirma na conversa se chega no seu bairro.</small>" : "Casimiro de Abreu. A loja confirma na conversa se chega no seu bairro")], ["Taxa", e.taxa || (N(3) ? "A loja confirma no WhatsApp" : "A loja confirma na conversa, antes de sair")]];
     if (e.tempo) d.push(["Tempo", e.tempo]); if (e.minimo) d.push(["Pedido mínimo", e.minimo]);
-    d.push(["Pagamento", "Pix, dinheiro, débito ou crédito, na hora da entrega"]);
+    d.push(["Pagamento", "Pix, dinheiro, débito ou crédito" + (N(3) ? " na entrega" : ", na hora da entrega")]);
     $("#entrega-dados").innerHTML = d.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("");
   })();
 
@@ -215,7 +225,7 @@
   var escolha = $("#escolha"), novo = null;
   function escolher(f) {
     novo = { k: 0, f: f, q: 1, a: {} }; var i = porId[f];
-    $("#e-foto").src = "assets/img/itens/" + f + ".webp"; $("#e-nome").textContent = i.n; $("#e-desc").textContent = i.d; $("#e-preco").textContent = brl(i.p);
+    $("#e-foto").src = foto(f); $("#e-nome").textContent = i.n; $("#e-desc").textContent = i.d; $("#e-preco").textContent = brl(i.p);
     pintarEscolha(); escolha.showModal(); $("#e-corpo").scrollTop = 0; $("#e-add").focus({ preventScroll: true });
   }
   function pintarEscolha() { $("#e-adic").innerHTML = grupos(novo); $("#e-q").textContent = novo.q; $("#e-menos").disabled = novo.q < 2; $("#e-add").textContent = "Adicionar " + brl(preco(novo)); }
@@ -239,7 +249,7 @@
     $("#total").textContent = brl(soma());
     $("#linhas").innerHTML = pedido.map(function (l) {
       var i = porId[l.f], n = nAdic(l), ab = aberta === l.k;
-      return '<li' + (i.esgotado ? ' class="acabou"' : "") + '><img src="assets/img/itens/' + l.f + '.webp" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + (i.esgotado ? "Acabou. Tire da sacola" : n ? (l.q > 1 ? "cada um com " : "com ") + listaAdic(l) : i.cat) + "</small><span>" + brl(preco(l)) + '</span></div><span class="controle"><button type="button" class="quad" data-lin="' + l.k + '" data-d="-1" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + l.q + '</b><button type="button" class="quad mais" data-lin="' + l.k + '" data-d="1" aria-label="Mais um ' + i.n + '">' + ic("plus") + "</button></span>" +
+      return '<li' + (i.esgotado ? ' class="acabou"' : "") + '><img src="' + foto(l.f) + '" width="64" height="64" alt=""><div><strong>' + i.n + "</strong><small>" + (i.esgotado ? "Acabou. Tire da sacola" : n ? (l.q > 1 ? "cada um com " : "com ") + listaAdic(l) : i.cat) + "</small><span>" + brl(preco(l)) + '</span></div><span class="controle"><button type="button" class="quad" data-lin="' + l.k + '" data-d="-1" aria-label="Tirar um ' + i.n + '">' + ic("minus") + "</button><b>" + l.q + '</b><button type="button" class="quad mais" data-lin="' + l.k + '" data-d="1" aria-label="Mais um ' + i.n + '">' + ic("plus") + "</button></span>" +
         (aceita(l.f) ? '<button type="button" class="abre-adic" data-abre="' + l.k + '" aria-expanded="' + ab + '" aria-controls="adic-' + l.k + '">' + (ab ? "Pronto" : n ? "Mudar adicionais" : "Pôr adicionais") + "</button>" + (ab ? painel(l) : "") : "") + "</li>";
     }).join("");
     var u = q ? [] : ultimo(); $("#repetir").hidden = !u.length;
@@ -258,7 +268,7 @@
     var op = S.levaJunto.filter(function (f) { return porId[f] && !porId[f].esgotado && !dentro[f]; }), ja = function (f) { return S.cardapio.some(function (c) { return tem[c.id] && c.itens.indexOf(porId[f]) >= 0; }); };
     op = op.filter(function (f) { return !ja(f); }).concat(op.filter(ja));
     var x = faixa.scrollLeft; $("#junto").hidden = !pedido.length || !op.length;
-    faixa.innerHTML = op.map(function (f) { var i = porId[f]; return '<li><button type="button" data-add="' + f + '"><img src="assets/img/itens/' + f + '.webp" width="480" height="480" loading="lazy" alt=""><i>' + ic("plus") + "</i><span>" + i.n + "</span><b>" + brl(i.p) + '</b><span class="so-leitor">Pôr na sacola</span></button></li>'; }).join("");
+    faixa.innerHTML = op.map(function (f) { var i = porId[f]; return '<li><button type="button" data-add="' + f + '"><img src="' + foto(f) + '" width="480" height="480" loading="lazy" alt=""><i>' + ic("plus") + "</i><span>" + i.n + "</span><b>" + brl(i.p) + '</b><span class="so-leitor">Pôr na sacola</span></button></li>'; }).join("");
     faixa.scrollLeft = x; barrinha();
   }
   function barrinha() {
@@ -278,7 +288,7 @@
   /* cada dado em uma linha, igual na mensagem e na notinha */
   function dados() {
     var v = valorTroco(), d = [["Nome", val("nome")], ["Endereço", val("rua")], ["Número", val("num")], ["Bairro", val("bairro")], ["Referência", val("ref")], ["Pagamento", pag() && pag() + ", na entrega"]];
-    if (v) d.push(["Troco para", brl(v)]); if (v > soma()) d.push(["Troco", brl(v - soma()) + ", menos a taxa de entrega"]);
+    if (v) d.push(["Troco para", brl(v) + (N(7) ? ", calculado sobre o valor final com a taxa" : "")]); if (v > soma() && !N(7)) d.push(["Troco", brl(v - soma()) + ", menos a taxa de entrega"]);
     d.push(["Observação", val("obs")]);
     return d.filter(function (x) { return x[1]; });
   }
@@ -290,10 +300,10 @@
       adicionados(l).forEach(function (x) { t.push("+ " + x); });
       t.push(risco);
     });
-    t.push("*TOTAL: " + brl(soma()) + "*", "Sem a taxa de entrega");
+    if (N(7)) t.push("*SUBTOTAL (sem a taxa): " + brl(soma()) + "*", "Taxa de entrega: a loja confirma aqui na conversa"); else t.push("*TOTAL: " + brl(soma()) + "*", "Sem a taxa de entrega");
     t.push(risco, ""); dados().forEach(function (x) { t.push("*" + x[0] + ":* " + x[1]); });
     $("#troco").hidden = pag() !== "Dinheiro"; dicaTroco();
-    $("#taxa").textContent = S.entrega.taxa ? "Mais a taxa de entrega: " + S.entrega.taxa + "." : "Sem a taxa de entrega. A loja confirma o valor na conversa.";
+    $("#taxa").textContent = S.entrega.taxa ? "Mais a taxa de entrega: " + S.entrega.taxa + "." : N(7) ? "A loja confirma a taxa no WhatsApp." : "Sem a taxa de entrega. A loja confirma o valor na conversa.";
     var a = $("#enviar"); a.href = zap(t.join("\n")); a.target = "_blank"; a.rel = "noopener";
   }
   var cola = function (t) { return t.replace(/R\$ /g, "R$\u00a0"); }; /* o valor não quebra de linha */
@@ -305,7 +315,7 @@
   function dicaTroco() { /* o erro só aparece quando a pessoa sai do campo, para não brigar com quem ainda digita */
     var p = $("#dica-troco"), v = valorTroco(), e = erroTroco(); if (e && document.activeElement === campo("troco")) e = v = null;
     p.classList.toggle("ruim", !!e); p.hidden = v === null; campo("troco").setAttribute("aria-invalid", !!e);
-    if (!p.hidden) p.textContent = cola(e || (v > soma() ? "Seu troco: " + brl(v - soma()) + ", menos a taxa de entrega." : "É o valor certo dos lanches. Separe também o da taxa de entrega."));
+    if (!p.hidden) p.textContent = cola(e || (N(7) ? "Você paga com " + brl(v) + ". A loja calcula o troco sobre o valor final, com a taxa." : v > soma() ? "Seu troco: " + brl(v - soma()) + ", menos a taxa de entrega." : "É o valor certo dos lanches. Separe também o da taxa de entrega."));
   }
   function confere() { /* devolve true quando dá para fechar */
     var fim = pedido.filter(function (l) { return porId[l.f].esgotado; })[0];
@@ -386,7 +396,7 @@
   }
   $("#cats").innerHTML = $("#tira").innerHTML = S.cardapio.map(function (c) { return '<button type="button" data-cat="' + c.id + '">' + c.nome + "<sup>" + c.itens.length + "</sup></button>"; }).join("") + '<button type="button" data-cat="tudo">Tudo<sup>' + Object.keys(porId).length + "</sup></button>";
   function linha(i) {
-    return '<li class="linha' + (i.esgotado ? " fora" : "") + '"><img src="assets/img/itens/' + i.f + '.webp" width="480" height="480" loading="lazy" alt=""><div class="linha-texto"><h4>' + i.n + "</h4>" + (i.d ? "<p>" + i.d + "</p>" : "") + '</div><div class="linha-compra"><b class="linha-preco">' + brl(i.p) + "</b>" + (i.esgotado ? "<em>Esgotado</em>" : controle(i)) + "</div></li>";
+    return '<li class="linha' + (i.esgotado ? " fora" : "") + '"><img src="' + foto(i.f) + '" width="480" height="480" loading="lazy" alt=""><div class="linha-texto"><h4>' + i.n + "</h4>" + (i.d ? "<p>" + i.d + "</p>" : "") + '</div><div class="linha-compra"><b class="linha-preco">' + brl(i.p) + "</b>" + (i.esgotado ? "<em>Esgotado</em>" : controle(i)) + "</div></li>";
   }
   /* busca: "x tudo", "xtudo" e "X-Tudo" acham o mesmo; "ovo bacon" acha quem tem os dois; "burger" vale "burguer" */
   var chave = function (t) { return limpo(t).replace(/burg(?=er)/g, "burgu").replace(/[^a-z0-9]+/g, " ").trim(); };
@@ -399,7 +409,8 @@
       if (!b && filtro !== "tudo" && !aberto(c.id)) return "";
       var it = c.itens.filter(function (i) { return !b || acha(b, i.n + " " + i.d + " " + c.nome); });
       n += it.length; if (!it.length) return "";
-      return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.frase && !b ? "<p>" + c.frase + "</p>" : "") + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" loading="lazy" alt="">' : "") + "</div><ul>" + it.map(linha).join("") + "</ul></div>";
+      if (N(2)) { var fora = it.filter(function (i) { return i.esgotado; }); it = it.filter(function (i) { return !i.esgotado; }); } /* esgotado vai para o fim da categoria */
+      return '<div class="grupo"><div class="grupo-topo"><h3>' + c.nome + "</h3>" + (c.frase && !b ? "<p>" + c.frase + "</p>" : "") + (c.foto && !b ? '<img src="assets/img/cat/' + c.id + '.webp" width="900" height="640" loading="lazy" alt="">' : "") + "</div><ul>" + it.map(linha).join("") + (fora && fora.length ? '<li class="acabaram">Esgotado no momento</li>' + fora.map(linha).join("") : "") + "</ul></div>";
     }).join("") || '<p class="nada">Nada com esse nome. Tente "bacon", "frango" ou "batata".</p>';
     $("#achados").textContent = b ? (n === 1 ? "1 item encontrado" : n + " itens encontrados") : "";
     ultimoEstado = null; rolou(); /* trocou de categoria sem rolar: o botão do rodapé acompanha */
@@ -446,7 +457,7 @@
     $("#papel-corpo").innerHTML = "<h3>" + S.nome + "</h3><p class=\"meio\">Delivery em Casimiro de Abreu - RJ</p><hr>" +
       l(d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + "<hr>" +
       pedido.map(function (x) { return l("<b>" + x.q + "x " + nomeDe(x) + "</b>", brl(preco(x))) + (nAdic(x) && x.q > 1 ? '<p class="extra">Em cada um:</p>' : "") + adicionados(x).map(function (a) { return '<p class="extra">+ ' + a + "</p>"; }).join("") + "<hr>"; }).join("") +
-      '<p class="par soma"><span>Total</span><span>' + brl(soma()) + "</span></p><p>Sem a taxa de entrega</p><hr>" + dados().map(function (x) { return '<p class="dado"><b>' + x[0] + "</b><span>" + esc(x[1]) + "</span></p>"; }).join("") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
+      '<p class="par soma"><span>' + (N(7) ? "Subtotal" : "Total") + "</span><span>" + brl(soma()) + "</span></p><p>" + (N(7) ? "Sem a taxa. A loja confirma o valor da taxa na conversa." : "Sem a taxa de entrega") + "</p><hr>" + dados().map(function (x) { return '<p class="dado"><b>' + x[0] + "</b><span>" + esc(x[1]) + "</span></p>"; }).join("") + '<svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">' + barras + '</svg><p class="meio">Falta só enviar no WhatsApp.<br>Não vale como nota fiscal.</p>';
   }
   function imprimir() {
     nota(); if (imprime) imprime.cancel(); recibo.scrollTop = 0; $("#r-outro").hidden = true; $("#r-mudar").hidden = false;
@@ -466,7 +477,7 @@
   $("#sacola").addEventListener("close", function () { if (imprime) { imprime.cancel(); imprime = null; } tela(false); });
 
   /* cliques */
-  var dlg = $("#sacola");
+  var dlg = $("#sacola"); if (N(7)) $("#sacola-pe p span").textContent = "Subtotal (sem a taxa)";
   function foco(raiz, sel, reserva) { var a = raiz.querySelector(sel) || (reserva && raiz.querySelector(reserva)); if (a) a.focus({ preventScroll: true }); } /* o botão foi redesenhado */
   document.addEventListener("click", function (e) {
     var b, t = e.target;
